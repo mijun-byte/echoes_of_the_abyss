@@ -103,9 +103,64 @@ const server = createGameServer(`{get game(){return game},Enemy,Weapon,updateHud
       'Gelée des profondeurs',
     ]);
 
+    // Sauvegarde portable : exporter ici, importer dans un navigateur vierge.
+    await page.evaluate(() => __test.game && (__test.game.paused = false));
+    await page.goto('http://127.0.0.1:' + server.address().port);
+    await page.waitForFunction(() => window.__test);
+    await page.locator('[data-action=options]').click();
+    await page.locator('#transferOpt').click();
+    const code = await page.locator('#exportCode').inputValue();
+    assert.match(code, /^ECHOES1\./);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#downloadCode').click(),
+    ]);
+    assert.match(
+      download.suggestedFilename(),
+      /^echoes-of-the-abyss-sauvegarde-\d{4}-\d\d-\d\d\.txt$/,
+    );
+    const file = await download.path();
+    assert.equal(require('node:fs').readFileSync(file, 'utf8').trim(), code);
+
+    const fresh = await browser.newContext({ viewport: { width: 1280, height: 900 } }),
+      other = await fresh.newPage();
+    other.on('pageerror', e => errors.push(e.message));
+    await other.goto('http://127.0.0.1:' + server.address().port);
+    await other.waitForFunction(() => window.__test);
+    assert.match(await other.locator('#metaMoney').innerText(), /Banque : 0 PO/);
+    await other.locator('[data-action=options]').click();
+    await other.locator('#transferOpt').click();
+    // Un code abîmé est refusé sans rien changer.
+    await other.locator('#importCode').fill(code.slice(0, -20) + 'AAAAAAAAAAAAAAAAAAAA');
+    await other.locator('#checkImport').click();
+    assert.match(await other.locator('#importStatus').innerText(), /incomplet ou abîmé/);
+    // Le bon code : comparaison, puis remplacement confirmé.
+    await other.locator('#importCode').fill(code);
+    await other.locator('#checkImport').click();
+    const table = await other.locator('.transfer-compare').innerText();
+    assert.match(table, /Banque\s+0 PO\s+2\s500 PO/);
+    await other.locator('#confirmImport').click();
+    await other.waitForSelector('#importDone');
+    await other.locator('#importDone').click();
+    assert.match(await other.locator('#metaMoney').innerText(), /Banque : 2\s500 PO/);
+    // La progression d'avant reste récupérable, puis l'import par fichier fonctionne aussi.
+    await other.locator('[data-action=options]').click();
+    await other.locator('#transferOpt').click();
+    await other.locator('#undoImport').click();
+    await other.locator('#confirmImport').click();
+    await other.locator('#importDone').click();
+    assert.match(await other.locator('#metaMoney').innerText(), /Banque : 0 PO/);
+    await other.locator('[data-action=options]').click();
+    await other.locator('#transferOpt').click();
+    await other.locator('#importFile').setInputFiles(file);
+    await other.locator('#confirmImport').click();
+    await other.locator('#importDone').click();
+    assert.match(await other.locator('#metaMoney').innerText(), /Banque : 2\s500 PO/);
+    await fresh.close();
+
     assert.deepEqual(errors, []);
     console.log(
-      'Comfort browser checks passed: shop and sanctuary tabs, echo choice with 1/2/3 and R, DPS comparison tooltip, death recap.',
+      'Comfort browser checks passed: shop and sanctuary tabs, echo choice with 1/2/3 and R, DPS comparison tooltip, death recap, save export and import (code, file, undo).',
     );
   } finally {
     if (browser) await browser.close();

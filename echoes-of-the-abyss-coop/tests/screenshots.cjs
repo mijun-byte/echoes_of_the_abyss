@@ -9,7 +9,7 @@ const { createGameServer, chromiumOptions, ROOT } = require('./harness.cjs');
 
 const outDir = path.resolve(ROOT, process.argv[2] || 'captures');
 const server = createGameServer(
-  `{get game(){return game},loop,mainMenu,bankShop,options,metaMenu,inventory,pauseMenu,hideModal,updateHud,mouse,keys,Enemy,Weapon}`,
+  `{get game(){return game},loop,mainMenu,bankShop,options,metaMenu,inventory,pauseMenu,hideModal,updateHud,mouse,keys,Enemy,Weapon,exportSaveCode}`,
 );
 
 (async () => {
@@ -164,6 +164,23 @@ const server = createGameServer(
       }
     });
     await shot('13-fin-expedition');
+
+    // Sauvegarde : un code venu d'un autre appareil, vérifié et prêt à remplacer.
+    await page.evaluate(() => {
+      __test.mainMenu();
+      const mine = localStorage.getItem('echoesAbyssMetaV2');
+      localStorage.setItem(
+        'echoesAbyssMetaV2',
+        JSON.stringify({ bank: 48210, shards: 37, records: { bestScore: 15420 } }),
+      );
+      const code = __test.exportSaveCode();
+      localStorage.setItem('echoesAbyssMetaV2', mine);
+      __test.options();
+      document.getElementById('transferOpt').click();
+      document.getElementById('importCode').value = code;
+      document.getElementById('checkImport').click();
+    });
+    await shot('14-sauvegarde');
 
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(

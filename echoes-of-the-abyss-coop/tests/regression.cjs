@@ -76,11 +76,15 @@ const sandbox = {
   console,
   Math,
   Date,
+  TextEncoder,
+  TextDecoder,
+  btoa,
+  atob,
 };
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS}`,
 );
 
 let count = 0;
@@ -1959,5 +1963,142 @@ test('shop and sanctuary share tabs, and the menu shows both balances', () => {
   assert.match(html, /data-tab="meta" aria-selected="true"/);
   t.mainMenu();
   assert.match(el('#shopHint').textContent, /1\s?500 PO · 7 éclats/);
+});
+/* ---------- Sauvegarde portable (étape 2) ---------- */
+function backupProfile() {
+  data.clear();
+  storage.setItem(t.META, JSON.stringify({ bank: 4321, shards: 17, records: { bestScore: 9876 } }));
+  storage.setItem(t.SETTINGS, JSON.stringify({ masterVolume: 35, quality: 'low' }));
+  storage.setItem(t.APPEARANCE, JSON.stringify({ head: 'gold', body: 'red' }));
+  storage.setItem(
+    t.COOP_PREFS,
+    JSON.stringify({ name: 'Éloïse 🐚', url: 'wss://exemple.test/coop' }),
+  );
+  storage.setItem('autreJeu', 'à ne pas toucher');
+  t.resetSettingsCache();
+}
+function craftCode(payload) {
+  const json = JSON.stringify(payload);
+  return `ECHOES1.${t.backupChecksum(json)}.${t.backupToBase64(json)}`;
+}
+test('save code: round trip keeps the five keys exactly, accents and emoji included', () => {
+  backupProfile();
+  t.startGame();
+  t.game.floor = 3;
+  const code = t.exportSaveCode();
+  assert.match(code, /^ECHOES1\.[0-9a-f]{8}\.[A-Za-z0-9+/]+=*$/);
+  assert.equal(
+    JSON.parse(data.get(t.SAVE)).floor,
+    3,
+    'l’expédition en cours est enregistrée avant l’export',
+  );
+  const res = t.parseSaveCode(code);
+  assert.equal(res.error, undefined);
+  assert.deepEqual(Object.keys(res.data), [...t.BACKUP_KEYS]);
+  for (const key of t.BACKUP_KEYS) assert.equal(res.data[key], data.get(key), key);
+  assert.ok(Math.abs(res.at - Date.now()) < 60000);
+  // Retours à la ligne et espaces d'un copier-coller : toujours valide.
+  const wrapped = code.replace(/(.{60})/g, '$1\n  ');
+  assert.equal(t.parseSaveCode(wrapped).error, undefined);
+  assert.deepEqual(
+    { ...t.backupSummary(res.data) },
+    { bank: 4321, shards: 17, best: 9876, floor: 3 },
+  );
+});
+test('save code: damaged, truncated, foreign or newer codes are refused with a clear reason', () => {
+  backupProfile();
+  const code = t.exportSaveCode(),
+    body = code.split('.')[2],
+    flip = body.slice(0, 40) + (body[40] === 'A' ? 'B' : 'A') + body.slice(41);
+  assert.match(t.parseSaveCode('').error, /Colle d’abord/);
+  assert.match(t.parseSaveCode('bonjour').error, /n’est pas un code/);
+  assert.match(t.parseSaveCode(code.replace(body, flip)).error, /incomplet ou abîmé/);
+  assert.match(t.parseSaveCode(code.slice(0, -12)).error, /incomplet ou abîmé|n’est pas un code/);
+  assert.match(t.parseSaveCode(code.replace('ECHOES1', 'ECHOES2')).error, /plus récente/);
+  assert.match(t.parseSaveCode('ECHOES1.00000000.' + 'A'.repeat(2000001)).error, /trop long/);
+  assert.match(t.parseSaveCode(craftCode({ game: 'autre', v: 1, data: {} })).error, /ne vient pas/);
+  assert.match(
+    t.parseSaveCode(craftCode({ game: 'echoes-of-the-abyss', v: 2, data: {} })).error,
+    /ne vient pas/,
+  );
+  assert.match(
+    t.parseSaveCode(craftCode({ game: 'echoes-of-the-abyss', v: 1, data: {} })).error,
+    /aucune progression/,
+  );
+  for (const bad of ['[1,2]', '"texte"', '{cassé', 42])
+    assert.match(
+      t.parseSaveCode(craftCode({ game: 'echoes-of-the-abyss', v: 1, data: { [t.META]: bad } }))
+        .error,
+      /ne reconnaît pas/,
+    );
+});
+test('save code: HTML, special keys and unknown keys from a shared code are neutralised', () => {
+  const res = t.parseSaveCode(
+    craftCode({
+      game: 'echoes-of-the-abyss',
+      v: 1,
+      data: {
+        [t.META]:
+          '{"bank":50,"__proto__":{"pirate":1},"constructor":2,"note":"<img src=x onerror=alert(1)>","big":1e999}',
+        [t.COOP_PREFS]: '{"name":"<b>Moi</b>"}',
+        autreCle: '{"x":1}',
+      },
+    }),
+  );
+  assert.equal(res.error, undefined);
+  assert.deepEqual(Object.keys(res.data), [...t.BACKUP_KEYS]);
+  const meta = JSON.parse(res.data[t.META]);
+  assert.equal(meta.bank, 50);
+  assert.equal(meta.note, '‹img src=x onerror=alert(1)›');
+  assert.equal(meta.big, 0);
+  assert.ok(!Object.hasOwn(meta, '__proto__') && !Object.hasOwn(meta, 'constructor'));
+  assert.equal(JSON.parse(res.data[t.COOP_PREFS]).name, '‹b›Moi‹/b›');
+  assert.equal(res.data[t.SAVE], null);
+});
+test('import replaces only the five keys, refreshes settings, and can be undone without loss', () => {
+  backupProfile();
+  const mine = t.backupSnapshot();
+  const theirs = t.parseSaveCode(
+    craftCode({
+      game: 'echoes-of-the-abyss',
+      v: 1,
+      data: { [t.META]: '{"bank":99999,"shards":3}', [t.SETTINGS]: '{"masterVolume":10}' },
+    }),
+  );
+  assert.equal(t.settings().masterVolume, 35);
+  assert.ok(t.applySaveData(theirs.data));
+  assert.equal(JSON.parse(data.get(t.META)).bank, 99999);
+  assert.equal(t.settings().masterVolume, 10, 'les réglages en mémoire sont relus');
+  assert.equal(data.get(t.APPEARANCE), undefined, 'une clé absente du code est retirée');
+  assert.equal(data.get('autreJeu'), 'à ne pas toucher');
+  assert.equal(t.look.head, 'mint', 'l’apparence en mémoire est relue');
+  // La copie gardée permet de revenir en arrière… et d'échanger encore.
+  const undo = t.backupUndo();
+  assert.deepEqual({ ...undo.data }, { ...mine });
+  assert.ok(t.applySaveData(undo.data));
+  for (const key of t.BACKUP_KEYS) assert.equal(data.get(key) ?? null, mine[key], key);
+  assert.equal(JSON.parse(t.backupUndo().data[t.META]).bank, 99999);
+});
+test('import keeps the old progression when the browser storage refuses to write', () => {
+  backupProfile();
+  const mine = t.backupSnapshot(),
+    realSet = storage.setItem;
+  storage.setItem = (k, v) => {
+    if (k === t.SETTINGS && v.includes('"masterVolume":1')) throw new Error('QuotaExceededError');
+    return realSet(k, v);
+  };
+  try {
+    const res = t.parseSaveCode(
+      craftCode({
+        game: 'echoes-of-the-abyss',
+        v: 1,
+        data: { [t.META]: '{"bank":1}', [t.SETTINGS]: '{"masterVolume":1}' },
+      }),
+    );
+    assert.equal(t.applySaveData(res.data), false);
+  } finally {
+    storage.setItem = realSet;
+  }
+  for (const key of t.BACKUP_KEYS) assert.equal(data.get(key) ?? null, mine[key], key);
 });
 console.log(`${count} regression checks passed.`);
