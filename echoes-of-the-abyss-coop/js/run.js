@@ -167,7 +167,7 @@ class Game {
     let opts = rollUpgrades(p);
     const render = () => {
       showModal(
-        `<div class="eyebrow">Un écho remonte des profondeurs</div><h2>Niveau ${p.level}</h2><p>Choisis un écho. Il reste actif jusqu’à la fin de l’expédition.</p><div class="choices">${opts.map((u, i) => echoCard(u, `data-up="${i}"`, p)).join('')}</div>${p.rerolls > 0 ? `<button id="reroll" class="reroll">Relancer les échos (${p.rerolls} relance${p.rerolls > 1 ? 's' : ''})</button>` : ''}`,
+        `<div class="eyebrow">Un écho remonte des profondeurs</div><h2>Niveau ${p.level}</h2><p>Choisis un écho. Il reste actif jusqu’à la fin de l’expédition.</p><div class="choices">${opts.map((u, i) => echoCard(u, `data-up="${i}"`, p, i + 1)).join('')}</div>${p.rerolls > 0 ? `<button id="reroll" class="reroll"><kbd aria-hidden="true">R</kbd> Relancer les échos (${p.rerolls} relance${p.rerolls > 1 ? 's' : ''})</button>` : ''}<p class="choice-hint">Touches 1, 2 et 3 pour choisir${p.rerolls > 0 ? ', R pour relancer' : ''}.</p>`,
       );
       $('#modalCard')
         .querySelectorAll('[data-up]')
@@ -224,7 +224,10 @@ class Game {
       h.t -= dt;
       if (h.armed > 0) h.armed -= dt;
       if (h.t > 0 && h.armed <= 0 && dist(h, this.player) < h.r + this.player.r) {
-        this.player.hit(h.damage || (h.spike ? 10 : 16) * difficulty(this.floor).damage);
+        this.player.hit(
+          h.damage || (h.spike ? 10 : 16) * difficulty(this.floor).damage,
+          h.from || (h.spike ? 'trap' : null),
+        );
         h.armed = h.spike ? 0.8 : 99;
       }
     }
@@ -343,6 +346,7 @@ class Game {
     audio('floor');
     saveRun();
   }
+  /** Écran de fin : ce qui t'a vaincu et les dégâts subis par type d'ennemi. */
   gameOver() {
     this.paused = true;
     audio('player-death');
@@ -363,7 +367,7 @@ class Game {
     const echoes = [...new Set((this.player.echoes || []).filter(i => echoMeta(i).rank > 0))],
       daily = this.daily && this.daily === todayKey() ? this.daily : null;
     showModal(
-      `<div class="eyebrow">${this.daily ? 'Expédition du jour' : 'Fin de l’expédition'}</div><h2>L’abîme t’a englouti</h2><div class="run-score"><small>Score</small><b>${scoreFmt(rec.score)}</b>${rec.newBest ? '<span class="badge">Nouveau record</span>' : ''}${rec.dailyBest ? '<span class="badge">Meilleur score du jour</span>' : ''}</div><div class="stat-grid"><div><small>Étage atteint</small><b>${this.floor}</b></div><div><small>Ennemis vaincus</small><b>${this.stats.kills}</b></div><div><small>Gardiens</small><b>${this.stats.bosses}</b></div><div><small>Survie</small><b>${Math.floor(secs / 60)} min ${secs % 60} s</b></div><div><small>Dégâts infligés</small><b>${scoreFmt(this.stats.damage)}</b></div><div><small>Éclats gagnés</small><b>${shards}</b></div></div>${echoes.length ? `<p class="echo-recap">Échos de cette descente : ${echoes.map(i => UPGRADES[i][0]).join(', ')}</p>` : ''}<div class="custom-actions"><button data-go="menu">Menu principal</button><button data-go="retry" class="btn-primary">${daily ? 'Retenter l’expédition du jour' : 'Redescendre'}</button></div>`,
+      `<div class="eyebrow">${this.daily ? 'Expédition du jour' : 'Fin de l’expédition'}</div><h2>L’abîme t’a englouti</h2><div class="run-score"><small>Score</small><b>${scoreFmt(rec.score)}</b>${rec.newBest ? '<span class="badge">Nouveau record</span>' : ''}${rec.dailyBest ? '<span class="badge">Meilleur score du jour</span>' : ''}</div><div class="stat-grid"><div><small>Étage atteint</small><b>${this.floor}</b></div><div><small>Ennemis vaincus</small><b>${this.stats.kills}</b></div><div><small>Gardiens</small><b>${this.stats.bosses}</b></div><div><small>Survie</small><b>${Math.floor(secs / 60)} min ${secs % 60} s</b></div><div><small>Dégâts infligés</small><b>${scoreFmt(this.stats.damage)}</b></div><div><small>Éclats gagnés</small><b>${shards}</b></div></div><div class="death-recap">${deathRecap(this)}${echoes.length ? `<h3>Échos de cette descente</h3><div class="echo-chips">${echoChips(echoes)}</div>` : ''}</div><div class="custom-actions"><button data-go="menu">Menu principal</button><button data-go="retry" class="btn-primary">${daily ? 'Retenter l’expédition du jour' : 'Redescendre'}</button></div>`,
     );
     $('#modalCard [data-go=retry]').onclick = () => startGame(daily ? { daily } : {});
     $('#modalCard [data-go=menu]').onclick = () => mainMenu();

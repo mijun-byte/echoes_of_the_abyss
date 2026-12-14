@@ -193,6 +193,8 @@ function mainMenu() {
     `Banque : ${money(m.bank)} · Éclats : ${m.shards || 0}` +
     (best ? ` · Record : ${scoreFmt(best)}` : '');
   $('[data-action="continue"]').disabled = !localStorage.getItem(SAVE);
+  const sh = $('#shopHint');
+  if (sh) sh.textContent = `${money(m.bank)} · ${m.shards || 0} éclats`;
   const ph = $('#pactHint');
   if (ph) ph.textContent = threat ? 'Menace ' + threat : '';
   const dh = $('#dailyHint');
@@ -255,11 +257,12 @@ function metaMenu() {
     costRare = 5 + (m.rare || 0) * 3,
     costRoll = 6 + (m.rerolls || 0) * 6,
     maxRoll = (m.rerolls || 0) >= 3;
-  showModal(`<div class="eyebrow">Sanctuaire</div><h2>Les éclats se souviennent</h2><p class="bank-balance">${m.shards || 0} éclats</p><p>Chaque expédition rapporte des éclats, même quand l’abîme t’engloutit. Ces bénédictions sont permanentes.</p><div class="sanctuary">
+  showModal(`${counterTabs('meta')}<div class="eyebrow">Sanctuaire</div><h2>Les éclats se souviennent</h2><p class="bank-balance">${m.shards || 0} éclats</p><p>Chaque expédition rapporte des éclats, même quand l’abîme t’engloutit. Ces bénédictions sont permanentes.</p><div class="sanctuary">
  <button data-buy="hp">Vitalité : +5 PV au départ<small>Niveau ${m.hp || 0} · ${costHp} éclats</small></button>
  <button data-buy="rare">Chance de rareté : +1%<small>Niveau ${m.rare || 0} · ${costRare} éclats</small></button>
  <button data-buy="reroll" ${maxRoll ? 'disabled' : ''}>Relance d’écho supplémentaire<small>${m.rerolls || 0} / 3 · ${maxRoll ? 'maximum atteint' : costRoll + ' éclats'}</small></button>
  <button data-buy="bow" ${m.bowUnlocked ? 'disabled' : ''}>Arc de départ<small>${m.bowUnlocked ? 'Débloqué' : '8 éclats'}</small></button></div><button id="metaBack">Retour</button>`);
+  bindCounterTabs();
   $('#metaBack').onclick = () => hideModal();
   $('#modalCard')
     .querySelectorAll('[data-buy]')
@@ -483,11 +486,29 @@ function rouletteMenu() {
     requestAnimationFrame(animate);
   };
 }
+/** Onglets communs à la boutique (or) et au sanctuaire (éclats). */
+function counterTabs(active) {
+  const m = loadMeta();
+  return `<div class="counter-tabs" role="tablist" aria-label="Boutique et Sanctuaire">${[
+    ['shop', 'Boutique', money(m.bank)],
+    ['meta', 'Sanctuaire', (m.shards || 0) + ' éclats'],
+  ]
+    .map(
+      ([id, label, sub]) =>
+        `<button role="tab" data-tab="${id}" aria-selected="${id === active}" class="${id === active ? 'active' : ''}">${label}<small>${sub}</small></button>`,
+    )
+    .join('')}</div>`;
+}
+function bindCounterTabs() {
+  $('#modalCard')
+    .querySelectorAll('[data-tab]')
+    .forEach(b => (b.onclick = () => (b.dataset.tab === 'shop' ? bankShop() : metaMenu())));
+}
 function bankShop(message = '') {
   const m = loadMeta(),
     catalog = [...SHOP_ITEMS, ...SHOP_WEAPONS, ...SPELLS];
   showModal(
-    `<div class="eyebrow">LE COMPTOIR DU SANCTUAIRE</div><h2>Boutique permanente</h2><p class="bank-balance">${money(m.bank)}</p><p>Achats uniques et cumulables, actifs à chaque <b>nouvelle expédition</b>.<br>Une partie sauvegardée garde son équipement actuel.</p><p class="currency-note">PO = pièces d’or · Tes soldes et achats sont conservés.</p><label class="loadout-label" for="startingWeapon">Arme de la prochaine expédition</label><select id="startingWeapon">${startingWeapons(
+    `${counterTabs('shop')}<div class="eyebrow">LE COMPTOIR DU SANCTUAIRE</div><h2>Boutique permanente</h2><p class="bank-balance">${money(m.bank)}</p><p>Achats uniques et cumulables, actifs à chaque <b>nouvelle expédition</b>.<br>Une partie sauvegardée garde son équipement actuel.</p><p class="currency-note">PO = pièces d’or · Tes soldes et achats sont conservés.</p><label class="loadout-label" for="startingWeapon">Arme de la prochaine expédition</label><select id="startingWeapon">${startingWeapons(
       m,
     )
       .map(
@@ -504,6 +525,7 @@ function bankShop(message = '') {
       })
       .join('')}</div><button id="shopBack">Retour au menu</button>`,
   );
+  bindCounterTabs();
   $('#startingWeapon').onchange = e => {
     chooseStartingWeapon(e.target.value);
   };

@@ -92,6 +92,7 @@ function echoOnKill(e) {
       arm0: 0.7,
       damage: e.damage * 1.2,
       blast: true,
+      from: damageSource(e),
     });
     audio('explosion', { x: e.x, delay: 0.7, big: true });
   }
@@ -157,6 +158,11 @@ class FloatText {
   draw() {
     drawFloatText(this);
   }
+}
+/** Tir ennemi : retient qui l'a lancé, pour le résumé de fin. */
+function enemyShot(shooter, projectile) {
+  projectile.from = damageSource(shooter);
+  return projectile;
 }
 class Projectile {
   constructor(x, y, a, speed, damage, owner, c = '#ddd', r = 5, source = null) {
@@ -236,7 +242,7 @@ class Projectile {
       Math.hypot(this.x - game.player.x, this.y - game.player.y) <
       this.r + game.player.r
     ) {
-      game.player.hit(this.damage);
+      game.player.hit(this.damage, this.from);
       this.life = 0;
     }
   }
@@ -377,7 +383,7 @@ class Player {
     if (this.downed) return;
     this.hp = Math.min(this.maxHp, this.hp + v * this.healMul);
   }
-  hit(d) {
+  hit(d, from = null) {
     if (
       this.downed ||
       this.ward > 0 ||
@@ -398,6 +404,7 @@ class Player {
     d = Math.max(1, d * (this.incomingMul || 1) - this.armor);
     if (game.boss && !game.boss.dead) game.boss.damageTaken = (game.boss.damageTaken || 0) + d;
     this.hp -= d;
+    recordDamageTaken(from, d);
     this.inv = 0.55;
     game.shake = Math.max(game.shake, 5);
     game.texts.push(new FloatText(this.x - 10, this.y - 24, `-${Math.round(d)}`, '#ff6b6b'));
@@ -762,22 +769,33 @@ class Enemy {
       this.cool = 3.3;
       for (let i = 0; i < 5; i++)
         game.projectiles.push(
-          new Projectile(
-            this.x,
-            this.y,
-            a + (i - 2) * 0.23,
-            220,
-            this.damage,
-            'enemy',
-            '#ba9dff',
-            5,
+          enemyShot(
+            this,
+            new Projectile(
+              this.x,
+              this.y,
+              a + (i - 2) * 0.23,
+              220,
+              this.damage,
+              'enemy',
+              '#ba9dff',
+              5,
+            ),
           ),
         );
       audio('enemy-shot', { x: this.x, kind: 'magic' });
     }
     if (this.type === 'bomber' && d < 115 && this.cool <= 0) {
       this.cool = 3;
-      game.hazards.push({ x: p.x, y: p.y, r: 68, t: 1.4, armed: 0.85, damage: this.damage });
+      game.hazards.push({
+        x: p.x,
+        y: p.y,
+        r: 68,
+        t: 1.4,
+        armed: 0.85,
+        damage: this.damage,
+        from: damageSource(this),
+      });
       audio('explosion', { x: p.x, delay: 0.85 });
     }
     if (this.type === 'sentinel' && this.cool <= 0) {
@@ -793,7 +811,7 @@ class Enemy {
           Math.cos(this.chargeAngle) * 470 * (this.slowLeft > 0 ? 0.45 : 1) * dt,
           Math.sin(this.chargeAngle) * 470 * (this.slowLeft > 0 ? 0.45 : 1) * dt,
         );
-      if (d < 45) p.hit(this.damage);
+      if (d < 45) p.hit(this.damage, this);
       return;
     }
     if (this.type === 'wraith') {
@@ -811,15 +829,18 @@ class Enemy {
       if (this.cool <= 0 && d < 480) {
         this.cool = this.type === 'mage' ? 1.25 : 1.45;
         game.projectiles.push(
-          new Projectile(
-            this.x,
-            this.y,
-            a,
-            this.type === 'mage' ? 330 : 390,
-            this.damage,
-            'enemy',
-            this.type === 'mage' ? '#b35cff' : '#e06b58',
-            6,
+          enemyShot(
+            this,
+            new Projectile(
+              this.x,
+              this.y,
+              a,
+              this.type === 'mage' ? 330 : 390,
+              this.damage,
+              'enemy',
+              this.type === 'mage' ? '#b35cff' : '#e06b58',
+              6,
+            ),
           ),
         );
         audio('enemy-shot', { x: this.x, kind: this.type === 'mage' ? 'magic' : 'arrow' });
@@ -833,7 +854,7 @@ class Enemy {
       dx = Math.cos(a + wob);
       dy = Math.sin(a + wob);
       if (d < this.r + p.r + 7 && this.cool <= 0) {
-        p.hit(this.damage);
+        p.hit(this.damage, this);
         this.cool = 0.8;
       }
     }
@@ -876,7 +897,7 @@ class Boss extends Enemy {
     this.damageTaken = 0;
     this.cool = 1;
     this.special = 2;
-    this.name = ['Chevalier Corrompu', 'Mage du Néant', 'Créature du Labyrinthe'][kind];
+    this.name = GUARDIAN_NAMES[kind];
     if (pactActive('stone')) this.maxHp = this.hp = this.maxHp * 1.4;
     if (pactActive('guardians')) this.maxHp = this.hp = this.maxHp * 1.5;
     if (pactActive('fangs')) this.damage *= 1.3;
@@ -958,7 +979,7 @@ class Boss extends Enemy {
       moveEntity(this, Math.cos(action.angle) * distance, Math.sin(action.angle) * distance);
       for (const target of coop?.active ? game.coopPlayers.filter(p => !p.downed) : [p])
         if (pointSegmentDistance(target, from, this) < this.r + target.r + 8)
-          target.hit(this.damage * 1.25);
+          target.hit(this.damage * 1.25, this);
       spellEffect({
         type: 'laser',
         x: from.x,
@@ -978,7 +999,7 @@ class Boss extends Enemy {
     }
     if (action.type === 'shockwave') {
       for (const target of coop?.active ? game.coopPlayers.filter(p => !p.downed) : [p])
-        if (dist(action, target) < action.r + target.r) target.hit(this.damage * 1.3);
+        if (dist(action, target) < action.r + target.r) target.hit(this.damage * 1.3, this);
       spellEffect({
         type: 'earth',
         x: action.x,
@@ -997,7 +1018,15 @@ class Boss extends Enemy {
     }
     if (action.points) {
       for (const q of action.points) {
-        game.hazards.push({ x: q.x, y: q.y, r: action.r, t: 0.4, armed: 0, damage: this.damage });
+        game.hazards.push({
+          x: q.x,
+          y: q.y,
+          r: action.r,
+          t: 0.4,
+          armed: 0,
+          damage: this.damage,
+          from: damageSource(this),
+        });
         spellEffect({
           type: action.type === 'roots' ? 'earth' : 'fire',
           x: q.x,
@@ -1017,15 +1046,18 @@ class Boss extends Enemy {
     const count = this.bossPhase === 2 ? 12 : 8;
     for (let i = 0; i < count; i++)
       game.projectiles.push(
-        new Projectile(
-          this.x,
-          this.y,
-          (i * Math.PI * 2) / count + offset,
-          220,
-          this.damage * 0.65,
-          'enemy',
-          '#bb94f4',
-          6,
+        enemyShot(
+          this,
+          new Projectile(
+            this.x,
+            this.y,
+            (i * Math.PI * 2) / count + offset,
+            220,
+            this.damage * 0.65,
+            'enemy',
+            '#bb94f4',
+            6,
+          ),
         ),
       );
   }
@@ -1070,7 +1102,7 @@ class Boss extends Enemy {
     if (this.kind !== 1 && d > 65)
       moveEntity(this, Math.cos(a) * enemySpeed(this) * dt, Math.sin(a) * enemySpeed(this) * dt);
     if (d < 60 && this.cool <= 0) {
-      p.hit(this.damage);
+      p.hit(this.damage, this);
       this.cool = 1;
     }
   }

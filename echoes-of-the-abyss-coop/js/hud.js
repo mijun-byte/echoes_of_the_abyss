@@ -1,10 +1,45 @@
 /* Echoes of the Abyss — Interface en jeu : HUD, barres de sorts et pouvoirs, fenêtres modales. */
 'use strict';
-function echoCard(i, attr, p) {
+function echoCard(i, attr, p, hotkey) {
   const u = UPGRADES[i],
     m = echoMeta(i),
     n = p ? echoCount(p, i) : 0;
-  return `<button ${attr} class="echo-card rank-${m.rank}" style="--rar:${ECHO_RARITY[m.rank].c}"><img src="assets/icons/${m.icon}.svg" alt=""><span class="echo-rarity">${ECHO_RARITY[m.rank].n}${m.tag ? ' · ' + m.tag : ''}</span><b>${u[0]}</b><small>${u[1]}</small>${n ? `<span class="echo-rank">Rang ${n + 1}</span>` : ''}</button>`;
+  return `<button ${attr} class="echo-card rank-${m.rank}" style="--rar:${ECHO_RARITY[m.rank].c}">${hotkey ? `<kbd class="echo-key" aria-hidden="true">${hotkey}</kbd>` : ''}<img src="assets/icons/${m.icon}.svg" alt=""><span class="echo-rarity">${ECHO_RARITY[m.rank].n}${m.tag ? ' · ' + m.tag : ''}</span><b>${u[0]}</b><small>${u[1]}</small>${n ? `<span class="echo-rank">Rang ${n + 1}</span>` : ''}</button>`;
+}
+/** Ce qui a vaincu le joueur et les dégâts subis par source, du plus au moins dangereux. */
+function deathRecap(g) {
+  const taken = Object.entries(g.stats?.taken || {})
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1]),
+    total = taken.reduce((s, [, v]) => s + v, 0),
+    last = g.stats?.lastHit;
+  const tag = last?.elite
+    ? `<span class="killer-tag">élite${last.affix && affixOf(last.affix) ? ' · ' + affixOf(last.affix).name : ''}</span>`
+    : '';
+  const killer = last?.key
+    ? `<p class="killer">Vaincu par <b>${damageSourceName(last.key)}</b>${tag}</p>`
+    : '';
+  if (!taken.length) return killer;
+  const rows = taken
+    .slice(0, 5)
+    .map(
+      ([k, v]) =>
+        `<li><span>${damageSourceName(k)}</span><i style="--w:${Math.max(3, Math.round((100 * v) / taken[0][1]))}%"></i><b>${Math.round(v)}<small>${Math.round((100 * v) / total)} %</small></b></li>`,
+    )
+    .join('');
+  const more =
+    taken.length > 5
+      ? `<p class="recap-more">Et ${taken.length - 5} autre${taken.length > 6 ? 's' : ''} source${taken.length > 6 ? 's' : ''}.</p>`
+      : '';
+  return `${killer}<h3>Dégâts subis</h3><ul class="damage-bars">${rows}</ul>${more}`;
+}
+function echoChips(ids) {
+  return ids
+    .map(i => {
+      const m = echoMeta(i);
+      return `<span class="echo-chip" style="--rar:${ECHO_RARITY[m.rank].c}"><img src="assets/icons/${m.icon}.svg" alt="">${UPGRADES[i][0]}</span>`;
+    })
+    .join('');
 }
 function echoList(p) {
   const counts = {};
@@ -85,12 +120,33 @@ function drawWeaponSlots() {
 function statCells(entries) {
   return entries.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
 }
-function weaponStats(w, p) {
+/** Dégâts par coup, vitesse et cadence d'une arme pour un joueur (hors critiques et pouvoirs). */
+function weaponNumbers(w, p) {
   const damage = w.base.damage * w.bonus * (w.extra === 'element' ? 1.1 : 1) * (p?.damageMul || 1),
     speed = (p?.attackMul || 1) * (w.extra === 'speed' ? 1.12 : 1),
     charge = w.type === 'laser' ? Math.max(0.25, w.base.charge / speed) : 0,
-    cycle = charge + w.base.rate / speed,
-    rate = 1 / cycle;
+    rate = 1 / (charge + w.base.rate / speed);
+  return { damage, speed, charge, rate, dps: damage * rate };
+}
+const weaponDps = (w, p) => weaponNumbers(w, p).dps;
+const dpsFmt = n => n.toLocaleString('fr-FR', { maximumFractionDigits: n >= 100 ? 0 : 1 });
+/** Ligne de la bulle du butin : DPS de l'arme au sol comparé à l'arme en main. */
+function dpsComparison(w, p) {
+  const next = weaponDps(w, p),
+    now = weaponDps(p.weapon, p),
+    diff = next - now,
+    ratio = now > 0 ? diff / now : 0,
+    kind = Math.abs(ratio) < 0.005 ? 'same' : diff > 0 ? 'up' : 'down',
+    sign = diff > 0 ? '+' : '−',
+    delta =
+      kind === 'same'
+        ? 'identique'
+        : `${sign}${dpsFmt(Math.abs(diff))} (${sign}${Math.round(Math.abs(ratio) * 100)} %)`,
+    fate = p.reserveWeapon ? 'restera au sol' : 'passera en réserve';
+  return `<span class="dps-compare dps-${kind}">DPS ${dpsFmt(next)} · <em>${delta}</em></span><small class="dps-note">Ton arme en main (${p.weapon.base.name}, DPS ${dpsFmt(now)}) ${fate}.</small>`;
+}
+function weaponStats(w, p) {
+  const { damage, speed, charge, rate } = weaponNumbers(w, p);
   const rows = [
     ['Dégâts de base', fmt(w.base.damage * w.bonus)],
     ['Dégâts par coup', fmt(damage)],
@@ -185,13 +241,26 @@ function updateHud() {
       const m = echoMeta(near.boon);
       html = `<img class="item-icon" src="assets/icons/${m.icon}.svg" alt=""><b style="color:${dropColor(near)}">${name}</b><small>${ECHO_RARITY[m.rank].n}${m.tag ? ' · ' + m.tag : ''}</small><small>${UPGRADES[near.boon][1]}</small><strong>[E] ${near.blood ? 'Offrir 20% de tes PV max' : 'Choisir cet écho'} · les autres s’effacent</strong>`;
     } else
-      html = `${near.type === 'weapon' ? `<img class="item-icon" src="${WEAPON_SPRITE_PATHS[near.weapon.type]}" alt="">` : itemIcon(name)}<b>${isCurse(name) ? 'Relique maudite · ' : ''}${name}</b><small>${near.type === 'weapon' ? near.weapon.desc().replace(/\n/g, '<br>') : near.item[1]}</small><strong>[E] ${near.price ? 'Acheter · ' + money(near.price) : 'Ramasser'}</strong>`;
+      html = `${near.type === 'weapon' ? `<img class="item-icon" src="${WEAPON_SPRITE_PATHS[near.weapon.type]}" alt="">` : itemIcon(name)}<b>${isCurse(name) ? 'Relique maudite · ' : ''}${name}</b><small>${near.type === 'weapon' ? near.weapon.desc().replace(/\n/g, '<br>') : near.item[1]}</small>${near.type === 'weapon' ? dpsComparison(near.weapon, game.player) : ''}<strong>[E] ${near.price ? 'Acheter · ' + money(near.price) : 'Ramasser'}</strong>`;
     tooltip.classList.remove('hidden');
     if (tooltip.dataset.k !== html) {
       tooltip.dataset.k = html;
       tooltip.innerHTML = html;
     }
   } else $('#tooltip').classList.add('hidden');
+}
+/** Choix d'écho au clavier : 1, 2 et 3 prennent une carte, R relance. Renvoie true si utilisée. */
+function echoChoiceKey(k) {
+  if ($('#modal').classList.contains('hidden')) return false;
+  const card = $('#modalCard'),
+    target = /^[123]$/.test(k)
+      ? card.querySelector(`[data-up="${+k - 1}"], [data-coop-up="${+k - 1}"]`)
+      : k === 'r'
+        ? card.querySelector('#reroll')
+        : null;
+  if (!target || target.disabled) return false;
+  target.click();
+  return true;
 }
 function showModal(html) {
   if (game) game.player.laserCharge = 0;

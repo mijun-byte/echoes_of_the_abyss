@@ -321,6 +321,9 @@ kbd {
   text-align: left;
   font-size: 16px;
 }
+.menu-secondary .menu-wide {
+  grid-column: span 2;
+}
 .menu-primary button small,
 .menu-secondary button small {
   display: block;
@@ -779,6 +782,15 @@ kbd {
   font: 700 12px var(--ui);
   color: var(--rar);
 }
+.echo-card .echo-key {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--foam);
+  border-color: rgba(125, 243, 225, 0.35);
+}
 .echo-card.rank-2 {
   box-shadow: inset 0 0 40px color-mix(in srgb, var(--rar) 18%, transparent);
 }
@@ -787,8 +799,124 @@ kbd {
   margin: 16px auto 0;
   padding: 9px 18px;
 }
-.echo-recap {
-  font-style: italic;
+.reroll kbd {
+  margin-right: 6px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--foam);
+}
+.choice-hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Comparaison de DPS dans la bulle du butin ---------- */
+.tooltip .dps-compare {
+  display: block;
+  clear: both;
+  margin-top: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.tooltip .dps-compare em {
+  font-style: normal;
+}
+.tooltip .dps-up em {
+  color: var(--amber);
+}
+.tooltip .dps-down em {
+  color: var(--ruby);
+}
+.tooltip .dps-same em {
+  color: var(--muted);
+}
+.tooltip .dps-note {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Résumé de fin : ce qui t’a vaincu ---------- */
+.death-recap {
+  margin: 4px 0 14px;
+  text-align: left;
+}
+.death-recap h3 {
+  margin: 14px 0 6px;
+  font: 600 18px var(--display);
+  color: var(--amber);
+}
+.death-recap .killer {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+}
+.death-recap .killer b {
+  color: var(--ruby);
+  font-weight: 700;
+}
+.death-recap .killer-tag {
+  margin-left: 8px;
+  padding: 1px 8px;
+  font-size: 12.5px;
+  color: var(--ruby);
+  border: 1px solid rgba(224, 70, 110, 0.45);
+}
+.damage-bars {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.damage-bars li {
+  display: grid;
+  grid-template-columns: minmax(140px, 190px) 1fr 86px;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.damage-bars i {
+  display: block;
+  width: var(--w);
+  height: 8px;
+  background: linear-gradient(90deg, rgba(224, 70, 110, 0.55), var(--ruby));
+  box-shadow: 0 0 10px rgba(224, 70, 110, 0.35);
+}
+.damage-bars b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.damage-bars b small {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.recap-more {
+  margin: 4px 0 0;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+}
+.echo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.echo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 5px;
+  font-size: 13.5px;
+  border: 1px solid color-mix(in srgb, var(--rar) 50%, transparent);
+  background: color-mix(in srgb, var(--rar) 10%, #08121c);
+}
+.echo-chip img {
+  width: 20px;
+  height: 20px;
 }
 
 /* ---------- Pactes, chroniques, fin d’expédition ---------- */
@@ -991,6 +1119,42 @@ table.runs i {
 }
 
 /* ---------- Boutique, inventaire ---------- */
+/* Onglets Boutique / Sanctuaire : l’onglet actif est souligné d’écume. */
+.counter-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: -6px auto 14px;
+  border-bottom: 1px solid var(--line);
+}
+.counter-tabs button {
+  width: auto;
+  min-width: 170px;
+  margin: 0;
+  padding: 8px 18px 7px;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  clip-path: none;
+  font-size: 16px;
+  color: var(--muted);
+}
+.counter-tabs button small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.counter-tabs button:hover {
+  color: var(--text);
+}
+.counter-tabs button.active {
+  color: var(--text);
+  border-bottom-color: var(--foam);
+}
+.counter-tabs button.active small {
+  color: var(--amber);
+}
 .bank-balance {
   font: 700 34px/1.1 var(--display) !important;
   color: var(--amber) !important;

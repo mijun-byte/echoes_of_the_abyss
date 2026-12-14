@@ -333,6 +333,45 @@ const UPGRADES = [
   ['Onde', '+20% dégâts de zone', p => (p.aoe += 0.2)],
   ['Sangsue', '+3% vol de vie', p => (p.lifesteal += 0.03)],
 ];
+/** Noms affichés des créatures (types internes) et des gardiens. */
+const ENEMY_NAMES = {
+  slime: 'Gelée des profondeurs',
+  skeleton: 'Noyé',
+  archer: 'Archer noyé',
+  bat: 'Raie des abysses',
+  mage: 'Acolyte',
+  tank: 'Colosse de corail',
+  wraith: 'Spectre',
+  sentinel: 'Sentinelle',
+  bomber: 'Oursin explosif',
+  oracle: 'Œil-oracle',
+};
+const GUARDIAN_NAMES = ['Chevalier Corrompu', 'Mage du Néant', 'Créature du Labyrinthe'];
+/** D'où vient un coup reçu : { key, elite, affix } à partir d'un ennemi, d'un gardien ou d'un nom. */
+function damageSource(from) {
+  if (!from) return null;
+  if (typeof from === 'string') return { key: from };
+  if (typeof from.key === 'string') return from;
+  if (from instanceof Boss) return { key: 'boss' + from.kind };
+  if (typeof from.type !== 'string') return null;
+  const src = { key: from.type };
+  if (from.elite) src.elite = true;
+  if (from.affix) src.affix = from.affix;
+  return src;
+}
+function damageSourceName(key) {
+  if (key === 'trap') return 'Piège';
+  if (/^boss\d+$/.test(key)) return GUARDIAN_NAMES[+key.slice(4)] || 'Gardien';
+  return ENEMY_NAMES[key] || 'Créature inconnue';
+}
+/** Additionne les dégâts subis par source et retient le dernier coup (résumé de fin). */
+function recordDamageTaken(from, d) {
+  const src = damageSource(from);
+  if (!src || !game?.stats || !(d > 0)) return;
+  const taken = (game.stats.taken = game.stats.taken || {});
+  taken[src.key] = (taken[src.key] || 0) + d;
+  game.stats.lastHit = src;
+}
 const ENEMY = {
   slime: [36, 70, 8],
   skeleton: [48, 92, 11],

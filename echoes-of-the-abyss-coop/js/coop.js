@@ -623,7 +623,10 @@ function coopHostTick(dt, input) {
       let hit = false;
       for (const p of game.coopPlayers)
         if (!p.downed && dist(h, p) < h.r + p.r) {
-          p.hit(h.damage || (h.spike ? 10 : 16) * difficulty(game.floor).damage);
+          p.hit(
+            h.damage || (h.spike ? 10 : 16) * difficulty(game.floor).damage,
+            h.from || (h.spike ? 'trap' : null),
+          );
           hit = true;
         }
       if (hit) h.armed = h.spike ? 0.8 : 99;
@@ -887,7 +890,7 @@ function coopUI() {
   }
   if (p.choices) {
     showModal(
-      `<h2>Niveau ${p.level}</h2><p>Choisis ton amélioration. Le combat reprend après vos deux choix.</p><div class="choices">${p.choices.map((n, i) => echoCard(n, `data-coop-up="${i}"`, p)).join('')}</div>`,
+      `<h2>Niveau ${p.level}</h2><p>Choisis ton amélioration. Le combat reprend après vos deux choix.</p><div class="choices">${p.choices.map((n, i) => echoCard(n, `data-coop-up="${i}"`, p, i + 1)).join('')}</div>`,
     );
     $('#modalCard')
       .querySelectorAll('[data-coop-up]')
@@ -942,6 +945,10 @@ document.addEventListener(
       return;
     const k = e.key.toLowerCase();
     e.stopImmediatePropagation();
+    if (!e.repeat && echoChoiceKey(k)) {
+      e.preventDefault();
+      return;
+    }
     if (['tab', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k))
       e.preventDefault();
     keys[k] = true;

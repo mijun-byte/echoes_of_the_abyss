@@ -10,6 +10,10 @@ document.addEventListener('keydown', e => {
   )
     return;
   let k = e.key.toLowerCase();
+  if (!e.repeat && echoChoiceKey(k)) {
+    e.preventDefault();
+    return;
+  }
   keys[k] = true;
   if (k === 'tab' && game && !game.paused) {
     e.preventDefault();
