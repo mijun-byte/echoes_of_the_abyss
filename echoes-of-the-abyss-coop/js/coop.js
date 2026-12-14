@@ -32,7 +32,7 @@ function coopMenu(message = '') {
     prefs = JSON.parse(localStorage.getItem(COOP_PREFS)) || {};
   } catch {}
   showModal(
-    `<div class="eyebrow">ENSEMBLE DANS LES PROFONDEURS</div><h2>Coop en ligne</h2><p>Deux aventuriers, un donjon. Tes couleurs, accessoires et achats permanents te suivent.<br>Le butin et l’or sont individuels. Maintiens <b>E</b> près de ton partenaire à terre pour le réanimer.</p><div class="coop-form"><label for="coopName">Ton pseudo</label><input id="coopName" maxlength="20" value="${coopEscape(prefs.name || 'Aventurier')}"><label for="coopServer">Adresse du serveur</label><input id="coopServer" placeholder="wss://ton-serveur.onrender.com/coop" value="${coopEscape(window.ABYSS_COOP_SERVER || prefs.url || '')}"><small>Vous devez utiliser le même serveur. L’adresse sera mémorisée sur cet appareil.</small><button id="coopCreate">Créer un salon privé</button><label for="coopCode">Code reçu de ton pote</label><input id="coopCode" maxlength="10" placeholder="EX. A1B2C3D4E5" autocomplete="off"><button id="coopJoin">Rejoindre le salon</button></div><p id="coopStatus" role="status">${coopEscape(message)}</p><p class="coop-note">Version coop 1 : l’hôte dirige les changements de salle et la décision après un boss. Les expéditions coop ne sont pas reprises après une déconnexion. Les défis cosmétiques se gagnent en solo.</p><button id="coopBack">Retour</button>`,
+    `<div class="eyebrow">ENSEMBLE DANS LES PROFONDEURS</div><h2>Coop en ligne</h2><p>Deux aventuriers, un donjon. Tes couleurs, accessoires et achats permanents te suivent.<br>Le butin et l’or sont individuels. Maintiens <b>${keyHtml('interact')}</b> près de ton partenaire à terre pour le réanimer.</p><div class="coop-form"><label for="coopName">Ton pseudo</label><input id="coopName" maxlength="20" value="${coopEscape(prefs.name || 'Aventurier')}"><label for="coopServer">Adresse du serveur</label><input id="coopServer" placeholder="wss://ton-serveur.onrender.com/coop" value="${coopEscape(window.ABYSS_COOP_SERVER || prefs.url || '')}"><small>Vous devez utiliser le même serveur. L’adresse sera mémorisée sur cet appareil.</small><button id="coopCreate">Créer un salon privé</button><label for="coopCode">Code reçu de ton pote</label><input id="coopCode" maxlength="10" placeholder="EX. A1B2C3D4E5" autocomplete="off"><button id="coopJoin">Rejoindre le salon</button></div><p id="coopStatus" role="status">${coopEscape(message)}</p><p class="coop-note">Version coop 1 : l’hôte dirige les changements de salle et la décision après un boss. Les expéditions coop ne sont pas reprises après une déconnexion. Les défis cosmétiques se gagnent en solo.</p><button id="coopBack">Retour</button>`,
   );
   $('#coopServer').value = prefs.url || window.ABYSS_COOP_SERVER || '';
   $('.coop-note').textContent =
@@ -458,7 +458,7 @@ function coopDown(p) {
   p.revive = 0;
   p.laserCharge = 0;
   p.dashing = 0;
-  spellNotice(p.name + ' est à terre ! Maintiens E à proximité.');
+  spellNotice(p.name + ' est à terre ! Maintiens ' + keyName('interact') + ' à proximité.');
   audio('downed', { x: p.x });
   if (game.coopPlayers.every(p => p.downed)) coopFinish(false);
 }
@@ -943,15 +943,22 @@ document.addEventListener(
       e.altKey
     )
       return;
-    const k = e.key.toLowerCase();
+    // Touches choisies par le joueur, traduites en touches canoniques : le protocole ne change pas.
+    const raw = String(e.key || '').toLowerCase(),
+      k = controlKey(e);
     e.stopImmediatePropagation();
-    if (!e.repeat && echoChoiceKey(k)) {
+    if (!e.repeat && echoChoiceKey(raw, k)) {
       e.preventDefault();
       return;
     }
-    if (['tab', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k))
+    if (
+      ['tab', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(raw) ||
+      k === 'tab' ||
+      k === ' '
+    )
       e.preventDefault();
-    keys[k] = true;
+    if (k === null) return;
+    controlPress(e);
     if (e.repeat) return;
     const map = {
       ' ': 'dash',

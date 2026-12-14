@@ -408,7 +408,7 @@ function drawChest(ch) {
     X.textAlign = 'center';
     X.fillStyle = '#f3dfb2';
     X.globalAlpha = 0.75 + 0.25 * Math.sin(t * 3);
-    X.fillText('E · Ouvrir', ch.x, ch.y + 42);
+    X.fillText(keyName('interact') + ' · Ouvrir', ch.x, ch.y + 42);
     X.globalAlpha = 1;
     X.textAlign = 'left';
   }
@@ -513,7 +513,7 @@ function drawPortal(d, t) {
   X.font = '600 13px ' + UI_FONT;
   X.textAlign = 'center';
   X.fillStyle = '#f6e2b8';
-  X.fillText('E · Portail', d.x, d.y + 48);
+  X.fillText(keyName('interact') + ' · Portail', d.x, d.y + 48);
   X.textAlign = 'left';
 }
 function dropName(d) {

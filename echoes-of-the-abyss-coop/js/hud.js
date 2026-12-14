@@ -67,7 +67,7 @@ function updateSoulHud() {
     bar.innerHTML = owned
       .map(k => {
         const s = SOULS[k];
-        return `<button class="soul slot unlocked ${p.selectedSoul === k ? 'selected' : ''}" data-soul="${k}" title="${s.name} : ${s.desc} (clic droit)" style="--soul:${s.color}"><kbd>${k + 1}</kbd><span class="glyph">${s.icon}</span><small></small></button>`;
+        return `<button class="soul slot unlocked ${p.selectedSoul === k ? 'selected' : ''}" data-soul="${k}" title="${s.name} : ${s.desc} (clic droit)" style="--soul:${s.color}"><kbd>${keyHtml('soul' + (k + 1))}</kbd><span class="glyph">${s.icon}</span><small></small></button>`;
       })
       .join('');
   }
@@ -92,7 +92,7 @@ function updateSpellHud() {
     bar.innerHTML = owned
       .map(
         s =>
-          `<button class="spell slot unlocked" data-spell="${s.id}" style="--spell:${s.color}" title="${s.name} : ${s.desc}"><kbd>${s.key}</kbd>${itemIcon(s.name, 'slot-icon')}<small></small></button>`,
+          `<button class="spell slot unlocked" data-spell="${s.id}" style="--spell:${s.color}" title="${s.name} : ${s.desc}"><kbd>${keyHtml(s.id)}</kbd>${itemIcon(s.name, 'slot-icon')}<small></small></button>`,
       )
       .join('');
   }
@@ -110,7 +110,7 @@ function drawWeaponSlots() {
   const p = game.player,
     w = p.weapon,
     r = p.reserveWeapon,
-    html = `<div class="wslot active" style="--rar:${RARITIES[w.rarity].c}"><img src="${WEAPON_SPRITE_PATHS[w.type]}" alt=""><span><small>${RARITIES[w.rarity].n}</small><b>${w.base.name}</b></span></div><div class="wslot" style="--rar:${r ? RARITIES[r.rarity].c : '#3a5468'}">${r ? `<img src="${WEAPON_SPRITE_PATHS[r.type]}" alt=""><span><small>Réserve</small><b>${r.base.name}</b></span>` : '<span><small>Réserve</small><b>Vide</b></span>'}</div><kbd>Tab</kbd>`;
+    html = `<div class="wslot active" style="--rar:${RARITIES[w.rarity].c}"><img src="${WEAPON_SPRITE_PATHS[w.type]}" alt=""><span><small>${RARITIES[w.rarity].n}</small><b>${w.base.name}</b></span></div><div class="wslot" style="--rar:${r ? RARITIES[r.rarity].c : '#3a5468'}">${r ? `<img src="${WEAPON_SPRITE_PATHS[r.type]}" alt=""><span><small>Réserve</small><b>${r.base.name}</b></span>` : '<span><small>Réserve</small><b>Vide</b></span>'}</div><kbd>${keyHtml('swap')}</kbd>`;
   const el = $('#weaponSlots');
   if (el.dataset.k !== html) {
     el.dataset.k = html;
@@ -239,9 +239,9 @@ function updateHud() {
     let html;
     if (near.type === 'boon') {
       const m = echoMeta(near.boon);
-      html = `<img class="item-icon" src="assets/icons/${m.icon}.svg" alt=""><b style="color:${dropColor(near)}">${name}</b><small>${ECHO_RARITY[m.rank].n}${m.tag ? ' · ' + m.tag : ''}</small><small>${UPGRADES[near.boon][1]}</small><strong>[E] ${near.blood ? 'Offrir 20% de tes PV max' : 'Choisir cet écho'} · les autres s’effacent</strong>`;
+      html = `<img class="item-icon" src="assets/icons/${m.icon}.svg" alt=""><b style="color:${dropColor(near)}">${name}</b><small>${ECHO_RARITY[m.rank].n}${m.tag ? ' · ' + m.tag : ''}</small><small>${UPGRADES[near.boon][1]}</small><strong>[${keyHtml('interact')}] ${near.blood ? 'Offrir 20% de tes PV max' : 'Choisir cet écho'} · les autres s’effacent</strong>`;
     } else
-      html = `${near.type === 'weapon' ? `<img class="item-icon" src="${WEAPON_SPRITE_PATHS[near.weapon.type]}" alt="">` : itemIcon(name)}<b>${isCurse(name) ? 'Relique maudite · ' : ''}${name}</b><small>${near.type === 'weapon' ? near.weapon.desc().replace(/\n/g, '<br>') : near.item[1]}</small>${near.type === 'weapon' ? dpsComparison(near.weapon, game.player) : ''}<strong>[E] ${near.price ? 'Acheter · ' + money(near.price) : 'Ramasser'}</strong>`;
+      html = `${near.type === 'weapon' ? `<img class="item-icon" src="${WEAPON_SPRITE_PATHS[near.weapon.type]}" alt="">` : itemIcon(name)}<b>${isCurse(name) ? 'Relique maudite · ' : ''}${name}</b><small>${near.type === 'weapon' ? near.weapon.desc().replace(/\n/g, '<br>') : near.item[1]}</small>${near.type === 'weapon' ? dpsComparison(near.weapon, game.player) : ''}<strong>[${keyHtml('interact')}] ${near.price ? 'Acheter · ' + money(near.price) : 'Ramasser'}</strong>`;
     tooltip.classList.remove('hidden');
     if (tooltip.dataset.k !== html) {
       tooltip.dataset.k = html;
@@ -250,11 +250,13 @@ function updateHud() {
   } else $('#tooltip').classList.add('hidden');
 }
 /** Choix d'écho au clavier : 1, 2 et 3 prennent une carte, R relance. Renvoie true si utilisée. */
-function echoChoiceKey(k) {
+function echoChoiceKey(k, canon = k) {
   if ($('#modal').classList.contains('hidden')) return false;
-  const card = $('#modalCard'),
-    target = /^[123]$/.test(k)
-      ? card.querySelector(`[data-up="${+k - 1}"], [data-coop-up="${+k - 1}"]`)
+  // 1, 2 et 3 (ou les touches des pouvoirs, & é " en AZERTY) choisissent ; R relance.
+  const n = /^[123]$/.test(canon) ? canon : k,
+    card = $('#modalCard'),
+    target = /^[123]$/.test(n)
+      ? card.querySelector(`[data-up="${+n - 1}"], [data-coop-up="${+n - 1}"]`)
       : k === 'r'
         ? card.querySelector('#reroll')
         : null;

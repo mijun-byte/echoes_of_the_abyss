@@ -18,6 +18,7 @@
     'js/render-fx.js',
     'js/hud.js',
     'js/menus.js',
+    'js/controls.js',
     'js/input.js',
     'js/coop.js',
     'js/backup.js',

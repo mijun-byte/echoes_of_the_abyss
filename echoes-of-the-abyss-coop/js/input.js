@@ -9,12 +9,15 @@ document.addEventListener('keydown', e => {
     e.altKey
   )
     return;
-  let k = e.key.toLowerCase();
-  if (!e.repeat && echoChoiceKey(k)) {
+  // Touche canonique (voir controls.js) : celle que le joueur a choisie, traduite.
+  const raw = String(e.key || '').toLowerCase(),
+    k = controlKey(e);
+  if (!e.repeat && echoChoiceKey(raw, k)) {
     e.preventDefault();
     return;
   }
-  keys[k] = true;
+  if (k === null) return;
+  controlPress(e);
   if (k === 'tab' && game && !game.paused) {
     e.preventDefault();
     if (!e.repeat) game.player.swapWeapon();
@@ -25,7 +28,7 @@ document.addEventListener('keydown', e => {
     game.player.castSpell(spell.id);
   }
   if (k === 'e' && game && !game.paused && !e.repeat) keys.ePress = true;
-  if (e.code === 'Space' && game && !game.paused) {
+  if (k === ' ' && game && !game.paused) {
     e.preventDefault();
     game.player.dash();
   }
@@ -40,7 +43,7 @@ document.addEventListener('keydown', e => {
       ? ''
       : 'scale(1.7) translate(-20px,15px)';
 });
-document.addEventListener('keyup', e => (keys[e.key.toLowerCase()] = false));
+document.addEventListener('keyup', controlRelease);
 C.addEventListener('mousemove', e => {
   let r = C.getBoundingClientRect();
   mouse.x = ((e.clientX - r.left) * W) / r.width;

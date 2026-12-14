@@ -213,7 +213,7 @@ function options() {
     slider = ([id, label]) =>
       `<label class="volume-row" for="${id}"><span>${label}</span><input id="${id}" type="range" min="0" max="100" step="5" value="${volumeSetting(id)}"><output id="${id}Out" for="${id}">${volumeSetting(id)} %</output></label>`;
   showModal(
-    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select></div><div class="custom-actions"><button id="transferOpt">Sauvegarde : exporter ou importer</button><button id="saveOpt" class="btn-primary">Enregistrer</button></div>`,
+    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select></div><div class="custom-actions"><button id="controlsOpt">Commandes : clavier et manette</button><button id="transferOpt">Sauvegarde : exporter ou importer</button></div><button id="saveOpt" class="btn-primary">Enregistrer</button>`,
   );
   // Les volumes s'appliquent pendant le glissement et sont enregistrés au relâchement.
   for (const [id] of VOLUME_OPTIONS) {
@@ -247,14 +247,18 @@ function options() {
     keep();
     saveTransferMenu();
   };
+  $('#controlsOpt').onclick = () => {
+    keep();
+    controlsMenu();
+  };
 }
 function help() {
   showModal(`<div class="eyebrow">Comment jouer</div><h2>Descendre, survivre, remonter</h2>
- <p><span class="kbd">ZQSD</span> se déplacer · <span class="kbd">Souris</span> viser · <span class="kbd">Clic gauche</span> attaquer · <span class="kbd">Espace</span> dash · <span class="kbd">Tab</span> changer d’arme · <span class="kbd">E</span> interagir · <span class="kbd">I</span> inventaire · <span class="kbd">M</span> carte · <span class="kbd">Échap</span> pause</p>
+ <p><span class="kbd">${['up', 'left', 'down', 'right'].map(keyHtml).join('')}</span> se déplacer · <span class="kbd">Souris</span> viser · <span class="kbd">Clic gauche</span> attaquer · <span class="kbd">${keyHtml('dash')}</span> dash · <span class="kbd">${keyHtml('swap')}</span> changer d’arme · <span class="kbd">${keyHtml('interact')}</span> interagir · <span class="kbd">${keyHtml('inventory')}</span> inventaire · <span class="kbd">${keyHtml('map')}</span> carte · <span class="kbd">${keyHtml('pause')}</span> pause</p><p>Une manette se branche à tout moment. Les touches se changent dans Options, Commandes.</p>
  <h3>Les échos</h3><p>À chaque niveau, choisis un écho parmi trois. Les échos rares et épiques changent ta façon de jouer : orbes gardiens, ricochets, arc statique, nova funèbre… Tu peux relancer le tirage (une relance au départ, une de plus à chaque étage et à chaque gardien). Au début de l’expédition, trois autels t’offrent un premier écho : un seul peut être pris.</p>
  <h3>Les salles</h3><p>Les portes s’illuminent de la couleur de la salle voisine : rubis pour un gardien ou un autel de sang, ambre pour un marchand ou un trésor, écume pour une fontaine. Les piliers bloquent les tirs ; les bassins ralentissent les marcheurs mais pas les créatures volantes. Les élites peuvent porter un affixe : Véloce, Blindé, Explosif ou Scissipare.</p>
  <h3>Pactes et expédition du jour</h3><p>Les pactes rendent l’abîme plus cruel et augmentent l’or, les éclats et le score. L’expédition du jour propose le même donjon à tout le monde, sans achats permanents : compare ton score avec tes amis.</p>
- <h3>Pouvoirs et sorts</h3><p>Chaque gardien vaincu t’offre son pouvoir : 1, 2, 3 pour choisir, clic droit pour lancer. Sorts achetés : F boule de feu, R foudre, T terre. Feu puis foudre : surcharge. Terre puis laser : +25% de dégâts. Après un gardien, encaisse ton or ou poursuis la descente ; la mort fait perdre l’or non encaissé.</p>
+ <h3>Pouvoirs et sorts</h3><p>Chaque gardien vaincu t’offre son pouvoir : ${keyHtml('soul1')}, ${keyHtml('soul2')}, ${keyHtml('soul3')} pour choisir, clic droit pour lancer. Sorts achetés : ${keyHtml('fireball')} boule de feu, ${keyHtml('lightning')} foudre, ${keyHtml('earth')} terre. Feu puis foudre : surcharge. Terre puis laser : +25% de dégâts. Après un gardien, encaisse ton or ou poursuis la descente ; la mort fait perdre l’or non encaissé.</p>
  <p><a href="CREDITS-IMAGES.html" target="_blank" rel="noopener">Crédits des images et polices</a></p><button id="closeHelp">Retour</button>`);
   $('#closeHelp').onclick = () => hideModal();
 }
@@ -592,7 +596,7 @@ function inventory() {
   for (const name of p.passives) counts[name] = (counts[name] || 0) + 1;
   showModal(`<div class="eyebrow">ÉQUIPEMENT & ATTRIBUTS</div><h2>Inventaire</h2>
  <div class="equipment"><img src="${WEAPON_SPRITE_PATHS[w.type]}" alt=""><div><h3 style="color:${RARITIES[w.rarity].c}">${w.name}</h3>${stats}</div></div>
- <div class="reserve-equipment"><h3>Arme en réserve</h3>${p.reserveWeapon ? `<div class="equipment"><img src="${WEAPON_SPRITE_PATHS[p.reserveWeapon.type]}" alt=""><div><b>${p.reserveWeapon.name}</b><p>${p.reserveWeapon.desc().replace(/\n/g, '<br>')}</p></div></div><button id="invSwap">Échanger les armes (Tab en jeu)</button>` : '<p>Ramasse une seconde arme.</p>'}</div><h3>Statistiques actuelles</h3><div class="stat-grid">${statCells(
+ <div class="reserve-equipment"><h3>Arme en réserve</h3>${p.reserveWeapon ? `<div class="equipment"><img src="${WEAPON_SPRITE_PATHS[p.reserveWeapon.type]}" alt=""><div><b>${p.reserveWeapon.name}</b><p>${p.reserveWeapon.desc().replace(/\n/g, '<br>')}</p></div></div><button id="invSwap">Échanger les armes (${keyHtml('swap')} en jeu)</button>` : '<p>Ramasse une seconde arme.</p>'}</div><h3>Statistiques actuelles</h3><div class="stat-grid">${statCells(
    [
      ['PV', `${Math.ceil(p.hp)} / ${Math.round(p.maxHp)}`],
      ['Armure', fmt(p.armor)],
@@ -615,7 +619,7 @@ function inventory() {
    SPELLS.filter(s => p.spells.includes(s.id))
      .map(
        s =>
-         `<div class="slot" style="border-color:${s.color}">${itemIcon(s.name)}<b>${s.key} · ${s.name}</b><small>${s.desc}</small><small>Recharge actuelle : ${fmt(s.cd * (p.cooldownMul || 1))} s · Dégâts actuels : ${fmt(s.damage * p.damageMul)}${s.id === 'lightning' ? ' sur la première cible' : ''} · ${p.spellCd[s.id] > 0 ? fmt(p.spellCd[s.id]) + ' s restantes' : 'Prêt'}</small></div>`,
+         `<div class="slot" style="border-color:${s.color}">${itemIcon(s.name)}<b>${keyHtml(s.id)} · ${s.name}</b><small>${s.desc}</small><small>Recharge actuelle : ${fmt(s.cd * (p.cooldownMul || 1))} s · Dégâts actuels : ${fmt(s.damage * p.damageMul)}${s.id === 'lightning' ? ' sur la première cible' : ''} · ${p.spellCd[s.id] > 0 ? fmt(p.spellCd[s.id]) + ' s restantes' : 'Prêt'}</small></div>`,
      )
      .join('') || '<small>Achète des sorts au menu, puis lance une nouvelle expédition.</small>'
  }</div><h3>Objets passifs</h3><div class="inventory">${

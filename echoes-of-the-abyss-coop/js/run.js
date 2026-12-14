@@ -61,6 +61,7 @@ function startGame(opts = {}) {
 function loop(t) {
   requestAnimationFrame(loop);
   soundFrame();
+  controlFrame();
   if (coop?.active) {
     coopFrame(t);
     return;

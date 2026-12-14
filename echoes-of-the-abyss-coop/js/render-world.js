@@ -880,7 +880,11 @@ function drawFountain(f, b, t) {
   X.font = '600 13px ' + UI_FONT;
   X.textAlign = 'center';
   X.fillStyle = used ? '#7d8c95' : '#bff7ee';
-  X.fillText(used ? 'Fontaine tarie' : 'E · Boire (soigne 50% de tes PV)', f.x, f.y + 82);
+  X.fillText(
+    used ? 'Fontaine tarie' : keyName('interact') + ' · Boire (soigne 50% de tes PV)',
+    f.x,
+    f.y + 82,
+  );
   X.textAlign = 'left';
 }
 // ---------- Lumière : l’obscurité est la règle, la lumière révèle ----------

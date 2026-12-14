@@ -121,6 +121,7 @@ const SETTINGS_DEFAULTS = {
   masterVolume: 80,
   sfxVolume: 85,
   musicVolume: 55,
+  bindings: null, // null : touches par défaut (voir CONTROL_ACTIONS dans controls.js)
 };
 function settings() {
   if (!settingsCache) {
