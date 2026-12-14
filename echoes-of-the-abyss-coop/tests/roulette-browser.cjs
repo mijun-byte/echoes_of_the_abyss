@@ -5,40 +5,11 @@ const fs = require('node:fs'),
   http = require('node:http'),
   assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { createGameServer } = require('./harness.cjs');
 const root = path.resolve(__dirname, '..');
-const server = http.createServer((req, res) => {
-  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  const file = path.join(root, pathname === '/' ? 'index.html' : pathname);
-  if (!file.startsWith(root + path.sep)) {
-    res.writeHead(403).end();
-    return;
-  }
-  try {
-    let content = fs.readFileSync(file);
-    if (file.endsWith('game.js'))
-      content = content
-        .toString()
-        .replace(
-          /\}\)\(\);\s*$/,
-          `window.__test={get game(){return game},Enemy,Boss,Weapon,PASSIVES,CURSES,pickup,inventory,saveRun,updateHud,get look(){return {...playerLook}}};})();`,
-        );
-    res.setHeader(
-      'Content-Type',
-      file.endsWith('.html')
-        ? 'text/html'
-        : file.endsWith('.css')
-          ? 'text/css'
-          : file.endsWith('.svg')
-            ? 'image/svg+xml'
-            : file.endsWith('.js')
-              ? 'text/javascript'
-              : 'application/octet-stream',
-    );
-    res.end(content);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
+const server = createGameServer(
+  `{get game(){return game},Enemy,Boss,Weapon,PASSIVES,CURSES,pickup,inventory,saveRun,updateHud,get look(){return {...playerLook}}}`,
+);
 
 (async () => {
   let browser;

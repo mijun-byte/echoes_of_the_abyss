@@ -1,0 +1,142 @@
+/* Echoes of the Abyss — Socle : canevas, outils, état global, réglages, hasard déterministe et stockage. */
+'use strict';
+const C = document.querySelector('#game'),
+  X = C.getContext('2d'),
+  W = C.width,
+  H = C.height;
+const $ = s => document.querySelector(s),
+  clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+  rnd = (a, b) => a + Math.random() * (b - a),
+  irnd = (a, b) => Math.floor(rnd(a, b + 1));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+  pick = a => a[Math.floor(Math.random() * a.length)];
+const keys = {},
+  mouse = { x: W / 2, y: H / 2, down: false, right: false };
+const SAVE = 'echoesAbyssRebornV1',
+  META = 'echoesAbyssMetaV2',
+  SETTINGS = 'echoesAbyssSettingsV2';
+let game = null,
+  last = performance.now();
+let coop = null,
+  coopBuildMeta = null;
+function shadeColor(hex, factor) {
+  return (
+    '#' +
+    [1, 3, 5]
+      .map(i =>
+        Math.round(parseInt(hex.slice(i, i + 2), 16) * factor)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
+}
+// Hasard déterministe pour l’expédition du jour (même donjon pour tout le monde).
+function hashSeed(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function seededRandom(key) {
+  let a = hashSeed(String(key));
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function withSeed(key, fn) {
+  if (!key) return fn();
+  const prev = Math.random;
+  Math.random = seededRandom(key);
+  try {
+    return fn();
+  } finally {
+    Math.random = prev;
+  }
+}
+function todayKey() {
+  const d = new Date();
+  return (
+    d.getFullYear() +
+    '-' +
+    String(d.getMonth() + 1).padStart(2, '0') +
+    '-' +
+    String(d.getDate()).padStart(2, '0')
+  );
+}
+const scoreFmt = n => Math.floor(n || 0).toLocaleString('fr-FR');
+function tone(hex, f) {
+  const n = parseInt(String(hex).slice(1, 7), 16);
+  if (Number.isNaN(n)) return hex;
+  return (
+    '#' +
+    [16, 8, 0]
+      .map(s =>
+        Math.round(clamp(((n >> s) & 255) * f, 0, 255))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
+}
+function hexA(hex, a) {
+  let h = String(hex);
+  if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+  const n = parseInt(h.slice(1, 7), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${clamp(a, 0, 1)})`;
+}
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+}
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+let settingsCache = null;
+function settings() {
+  if (!settingsCache) {
+    let s = {};
+    try {
+      s = JSON.parse(localStorage.getItem(SETTINGS) || '{}') || {};
+    } catch {}
+    settingsCache = { shake: true, quality: 'high', flashes: true, ...s };
+  }
+  return settingsCache;
+}
+const hq = () => settings().quality !== 'low';
+const money = n => Math.floor(n || 0).toLocaleString('fr-FR') + ' PO',
+  fmt = n => Number(n.toFixed(2)).toLocaleString('fr-FR'),
+  pct = n => fmt(n * 100) + '%';
+function angleDiff(a, b) {
+  return Math.atan2(Math.sin(a - b), Math.cos(a - b));
+}
+function insideRoom(x, y, p = 0) {
+  return x > 55 + p && x < W - 55 - p && y > 55 + p && y < H - 55 - p;
+}
+function loadMeta() {
+  try {
+    return JSON.parse(localStorage.getItem(META)) || { shards: 0 };
+  } catch {
+    return { shards: 0 };
+  }
+}

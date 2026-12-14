@@ -1,0 +1,241 @@
+/* Echoes of the Abyss — Salles : obstacles, peuplement, déplacements et génération du donjon. */
+'use strict';
+// Dispositions de salles : piliers, colonnades, éboulis, bassins. Le centre et les axes des portes restent libres.
+function makeObstacles() {
+  const sym = (pts, r, kind) =>
+    pts
+      .flatMap(([x, y]) => [
+        [x, y],
+        [W - x, y],
+        [x, H - y],
+        [W - x, H - y],
+      ])
+      .map(([x, y]) => ({ x, y, r, kind }));
+  const layout = pick(['nave', 'colonnade', 'rubble', 'pools', 'open', 'ruins']);
+  if (layout === 'nave') return sym([[330, 212]], 34, 'pillar');
+  if (layout === 'colonnade')
+    return sym(
+      [
+        [250, 205],
+        [420, 205],
+      ],
+      23,
+      'pillar',
+    );
+  if (layout === 'pools') return sym([[320, 200]], 62, 'pool');
+  if (layout === 'ruins')
+    return [...sym([[300, 200]], 28, 'broken'), ...sym([[470, 235]], 16, 'rubble')];
+  if (layout === 'rubble') {
+    const out = [];
+    for (let i = 0; i < 40 && out.length < 8; i++) {
+      const p = { x: rnd(170, W - 170), y: rnd(150, H - 150), r: irnd(14, 24), kind: 'rubble' };
+      if (
+        Math.abs(p.y - H / 2) < 95 ||
+        Math.abs(p.x - W / 2) < 125 ||
+        out.some(o => Math.hypot(o.x - p.x, o.y - p.y) < o.r + p.r + 46)
+      )
+        continue;
+      out.push(p);
+    }
+    return out;
+  }
+  return [];
+}
+function blockedAt(r, x, y, pad = 0) {
+  return (r.obstacles || []).some(o => Math.hypot(x - o.x, y - o.y) < o.r + pad);
+}
+function freeSpot(r, pad = 34) {
+  let p;
+  for (let i = 0; i < 30; i++) {
+    p = { x: rnd(150, W - 150), y: rnd(130, H - 130) };
+    if (!blockedAt(r, p.x, p.y, pad)) return p;
+  }
+  return p;
+}
+function hitsObstacle(x, y, rad = 0) {
+  const obs = game?.room?.obstacles;
+  if (!obs) return null;
+  for (const o of obs) if (o.kind !== 'pool' && Math.hypot(x - o.x, y - o.y) < o.r + rad) return o;
+  return null;
+}
+function makeAltars(p, kind) {
+  const group = kind + ':' + Math.floor(Math.random() * 1e9);
+  return rollUpgrades(p, 3, 'altar').map((boon, i) => ({
+    type: 'boon',
+    boon,
+    group,
+    blood: kind === 'blood',
+    x: W / 2 + (i - 1) * 175,
+    y: H / 2 - 150,
+    r: 16,
+    taken: false,
+  }));
+}
+function populateRoom(g, r) {
+  const f = g.floor;
+  if (r.type === 'start') {
+    if (f === 1) r.boons = makeAltars(g.player, 'start');
+    return;
+  }
+  if (r.type === 'boss') {
+    const b = new Boss((f - 1) % 3, W / 2, H / 2 - 120);
+    g.enemies = [b];
+    g.boss = b;
+    r.locked = true;
+    return;
+  }
+  if (['enemy', 'elite', 'trap'].includes(r.type)) {
+    r.obstacles = makeObstacles();
+    let n = irnd(4, 6) + Math.min(8, Math.floor(f / 2));
+    if (g.pacts?.includes('hordes')) n = Math.round(n * 1.4);
+    const pool = enemyPool(f),
+      eliteChance = Math.min(
+        0.85,
+        Math.min(0.55, 0.025 + (f - 1) * 0.045) +
+          (g.player.eliteBonus || 0) +
+          (g.pacts?.includes('elites') ? 0.2 : 0),
+      );
+    for (let i = 0; i < n; i++) {
+      const pos = freeSpot(r),
+        e = new Enemy(
+          pick(pool),
+          pos.x,
+          pos.y,
+          (r.type === 'elite' && i === 0) || Math.random() < eliteChance,
+        );
+      if (e.elite && (g.pacts?.includes('elites') || Math.random() < 0.5)) {
+        e.affix = pick(AFFIXES).id;
+        if (e.affix === 'swift') e.speed *= 1.4;
+      }
+      g.enemies.push(e);
+    }
+    if (r.type === 'trap') r.traps = Array.from({ length: 5 }, () => freeSpot(r, 40));
+    r.locked = true;
+    return;
+  }
+  if (r.type === 'chest') {
+    r.chest = { x: W / 2, y: H / 2 - 40, open: false, rare: Math.random() < 0.3 };
+    return;
+  }
+  if (r.type === 'shop') {
+    r.shop = [
+      makeDrop(W / 2 - 150, H / 2 - 30),
+      makeDrop(W / 2, H / 2 - 30),
+      makeCurseDrop(W / 2 + 150, H / 2 - 30),
+    ];
+    for (const d of r.shop)
+      d.price = Math.round(
+        (22 + f * 4) * 30 * difficulty(f).gold * RARITIES[d.weapon?.rarity || 0].m,
+      );
+    return;
+  }
+  if (r.type === 'shrine') {
+    r.boons = makeAltars(g.player, 'blood');
+    return;
+  }
+  if (r.type === 'fountain') r.fountain = { x: W / 2, y: H / 2 - 20, used: [] };
+}
+// ---------- Fonctions réécrites (menus, HUD, boucle) ----------
+function moveEntity(e, dx, dy) {
+  e.x = clamp(e.x + dx, 65 + e.r, W - 65 - e.r);
+  e.y = clamp(e.y + dy, 65 + e.r, H - 65 - e.r);
+  const obs = game?.room?.obstacles;
+  if (!obs || !obs.length) return;
+  const fly = e.type === 'bat' || e.type === 'wraith';
+  for (const o of obs) {
+    if (o.kind === 'pool' && fly) continue;
+    const ox = e.x - o.x,
+      oy = e.y - o.y,
+      d = Math.hypot(ox, oy),
+      min = o.r + e.r;
+    if (d < min) {
+      if (d < 0.01) {
+        e.x += min;
+        continue;
+      }
+      e.x = o.x + (ox / d) * min;
+      e.y = o.y + (oy / d) * min;
+    }
+  }
+}
+function nearestDrop(range) {
+  return [...game.drops, ...(game.room.shop || []), ...(game.room.boons || [])]
+    .filter(
+      d =>
+        !d.taken &&
+        !d.bought &&
+        d.type !== 'exit' &&
+        (!coop?.active || d.coopOwner === game.player.coopId) &&
+        dist(game.player, d) < range,
+    )
+    .sort((a, b) => dist(game.player, a) - dist(game.player, b))[0];
+}
+class Room {
+  constructor(x, y, type = 'normal') {
+    this.gx = x;
+    this.gy = y;
+    this.type = type;
+    this.visited = false;
+    this.cleared = type === 'start' || type === 'shop';
+    this.locked = false;
+    this.spawned = false;
+    this.chest = null;
+    this.shop = null;
+  }
+}
+class DungeonGenerator {
+  static make(floor) {
+    const rooms = new Map(),
+      key = (x, y) => x + ',' + y;
+    let x = 0,
+      y = 0;
+    rooms.set(key(x, y), new Room(x, y, 'start'));
+    let target = 9 + Math.min(7, floor);
+    for (let i = 1; i < target; i++) {
+      let dirs = [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ],
+        placed = false;
+      for (let t = 0; t < 20 && !placed; t++) {
+        let [dx, dy] = pick(dirs),
+          nx = x + dx,
+          ny = y + dy;
+        if (!rooms.has(key(nx, ny))) {
+          x = nx;
+          y = ny;
+          rooms.set(key(x, y), new Room(x, y, 'enemy'));
+          placed = true;
+        } else if (Math.random() < 0.35) {
+          x = nx;
+          y = ny;
+        }
+      }
+    }
+    let arr = [...rooms.values()],
+      start = rooms.get('0,0');
+    arr.sort((a, b) => Math.abs(b.gx) + Math.abs(b.gy) - (Math.abs(a.gx) + Math.abs(a.gy)));
+    arr[0].type = 'boss';
+    for (const r of arr.slice(1)) {
+      if (r === start) continue;
+      let q = Math.random();
+      r.type =
+        q < 0.09
+          ? 'shop'
+          : q < 0.19
+            ? 'chest'
+            : q < 0.27
+              ? 'trap'
+              : q < 0.35
+                ? 'elite'
+                : q < 0.41
+                  ? 'shrine'
+                  : q < 0.47
+                    ? 'fountain'
+                    : 'enemy';
+    }
+    return rooms;
+  }
+}

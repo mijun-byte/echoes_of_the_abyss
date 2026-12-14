@@ -1,0 +1,837 @@
+/* Echoes of the Abyss — Données et règles : armes, objets, échos, pactes, boutique, sorts, apparences et défis. */
+'use strict';
+const ACCESSORIES = [
+  { id: 'cap', slot: 'hat', name: 'Casquette', free: true },
+  { id: 'round', slot: 'face', name: 'Lunettes rondes', free: true },
+  { id: 'party', slot: 'hat', name: 'Chapeau de fête', challenge: 'first_boss' },
+  { id: 'crown', slot: 'hat', name: 'Couronne', challenge: 'clean_boss' },
+  { id: 'viking', slot: 'hat', name: 'Casque viking', challenge: 'axe_master' },
+  { id: 'goggles', slot: 'face', name: 'Lunettes laser', challenge: 'laser_line' },
+  { id: 'wizard', slot: 'hat', name: 'Chapeau de mage', challenge: 'element_master' },
+  { id: 'flower', slot: 'hat', name: 'Fleur', challenge: 'explorer' },
+  { id: 'monocle', slot: 'face', name: 'Monocle maudit', challenge: 'cursed' },
+  { id: 'halo', slot: 'hat', name: 'Auréole', challenge: 'three_bosses' },
+];
+const CHALLENGES = [
+  {
+    id: 'first_boss',
+    name: 'Premier gardien',
+    desc: 'Vaincre un boss.',
+    goal: 1,
+    accessory: 'party',
+  },
+  {
+    id: 'clean_boss',
+    name: 'Intouchable',
+    desc: 'Vaincre un boss sans subir de dégâts pendant son combat.',
+    goal: 1,
+    accessory: 'crown',
+  },
+  {
+    id: 'axe_master',
+    name: 'Maître de la hache',
+    desc: 'Éliminer 25 ennemis à la hache dans une expédition.',
+    goal: 25,
+    accessory: 'viking',
+  },
+  {
+    id: 'laser_line',
+    name: 'Alignement parfait',
+    desc: 'Toucher 3 ennemis avec un seul tir de laser.',
+    goal: 1,
+    accessory: 'goggles',
+  },
+  {
+    id: 'element_master',
+    name: 'Alchimiste',
+    desc: 'Déclencher 10 surcharges Feu + Foudre dans une expédition.',
+    goal: 10,
+    accessory: 'wizard',
+  },
+  {
+    id: 'explorer',
+    name: 'Au plus profond',
+    desc: 'Atteindre l’étage 5.',
+    goal: 5,
+    accessory: 'flower',
+  },
+  {
+    id: 'cursed',
+    name: 'Le prix du pouvoir',
+    desc: 'Porter 3 reliques maudites différentes dans une expédition.',
+    goal: 3,
+    accessory: 'monocle',
+  },
+  {
+    id: 'three_bosses',
+    name: 'Cycle accompli',
+    desc: 'Vaincre 3 boss dans une expédition.',
+    goal: 3,
+    accessory: 'halo',
+  },
+];
+function unlockedAccessory(id) {
+  const a = ACCESSORIES.find(a => a.id === id);
+  return id === 'none' || (!!a && (a.free || loadMeta().achievements?.includes(a.challenge)));
+}
+function challengeProgress(id) {
+  const s = game?.stats || {};
+  return (
+    {
+      first_boss: s.bosses || 0,
+      clean_boss: s.cleanBoss ? 1 : 0,
+      axe_master: s.weaponKills?.axe || 0,
+      laser_line: s.laserTriple ? 1 : 0,
+      element_master: s.combos || 0,
+      explorer: game?.floor || 0,
+      cursed: new Set((game?.player.passives || []).filter(n => CURSES.some(c => c[0] === n))).size,
+      three_bosses: s.bosses || 0,
+    }[id] || 0
+  );
+}
+function checkChallenges() {
+  if (coop?.active) return;
+  if (!game) return;
+  const m = loadMeta(),
+    owned = m.achievements || [],
+    won = CHALLENGES.filter(c => !owned.includes(c.id) && challengeProgress(c.id) >= c.goal);
+  if (!won.length) return;
+  m.achievements = [...owned, ...won.map(c => c.id)];
+  try {
+    localStorage.setItem(META, JSON.stringify(m));
+  } catch {
+    return;
+  }
+  game.newAccessories = [
+    ...(game.newAccessories || []),
+    ...won.map(c => ACCESSORIES.find(a => a.id === c.accessory).name),
+  ];
+  game.achievementUntil = performance.now() + 7000;
+  $('#achievementToast').textContent =
+    'ACCESSOIRE DÉBLOQUÉ · ' +
+    won.map(c => ACCESSORIES.find(a => a.id === c.accessory).name).join(' · ');
+}
+const APPEARANCE = 'echoesAbyssAppearanceV1';
+const CHARACTER_COLORS = [
+  { id: 'mint', name: 'Menthe', hex: '#65e0d1' },
+  { id: 'red', name: 'Rouge', hex: '#f27e79' },
+  { id: 'blue', name: 'Bleu', hex: '#71aaff' },
+  { id: 'green', name: 'Vert', hex: '#8bd278' },
+  { id: 'gold', name: 'Or', hex: '#edc66e' },
+  { id: 'purple', name: 'Violet', hex: '#b695f3' },
+  { id: 'pink', name: 'Rose', hex: '#ed96c9' },
+  { id: 'white', name: 'Blanc', hex: '#e2e9ec' },
+  { id: 'orange', name: 'Orange', hex: '#f3a66c' },
+  { id: 'slate', name: 'Ardoise', hex: '#8795ac' },
+];
+function normalizeLook(value) {
+  return {
+    head: CHARACTER_COLORS.some(c => c.id === value?.head) ? value.head : 'mint',
+    body: CHARACTER_COLORS.some(c => c.id === value?.body) ? value.body : 'mint',
+    ...Object.fromEntries(
+      ['hat', 'face']
+        .filter(slot => ACCESSORIES.some(a => a.slot === slot && a.id === value?.[slot]))
+        .map(slot => [slot, value[slot]]),
+    ),
+  };
+}
+function loadLook() {
+  try {
+    const look = normalizeLook(JSON.parse(localStorage.getItem(APPEARANCE)));
+    for (const slot of ['hat', 'face'])
+      if (look[slot] && !unlockedAccessory(look[slot])) delete look[slot];
+    return look;
+  } catch {
+    return normalizeLook(null);
+  }
+}
+let playerLook = loadLook();
+function saveLook(value) {
+  const next = normalizeLook(value);
+  if (['hat', 'face'].some(slot => next[slot] && !unlockedAccessory(next[slot]))) return false;
+  try {
+    localStorage.setItem(APPEARANCE, JSON.stringify(next));
+    playerLook = next;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function lookColor(id) {
+  return CHARACTER_COLORS.find(c => c.id === id) || CHARACTER_COLORS[0];
+}
+const WEAPON_SPRITE_PATHS = {
+  sword: 'assets/weapon_sword.png',
+  great: 'assets/weapon_great.png',
+  bow: 'assets/weapon_bow.png',
+  staff: 'assets/weapon_staff.png',
+  daggers: 'assets/weapon_daggers.png',
+  laser: 'assets/icons/ray-gun.svg',
+  axe: 'assets/icons/battle-axe.svg',
+};
+const WEAPON_SPRITES = {};
+for (const [name, src] of Object.entries(WEAPON_SPRITE_PATHS)) {
+  const img = new Image();
+  img.src = src;
+  WEAPON_SPRITES[name] = img;
+}
+const RARITIES = [
+  { n: 'Commun', c: '#c9c9c9', m: 1 },
+  { n: 'Peu commun', c: '#6bd66b', m: 1.15 },
+  { n: 'Rare', c: '#5a9cff', m: 1.35 },
+  { n: 'Épique', c: '#b56cff', m: 1.6 },
+  { n: 'Légendaire', c: '#ffb33f', m: 2 },
+];
+const WEAPONS = {
+  sword: { name: 'Épée', kind: 'melee', damage: 18, rate: 0.38, range: 72, arc: 1.7, knock: 130 },
+  great: {
+    name: 'Grande épée',
+    kind: 'melee',
+    damage: 36,
+    rate: 0.78,
+    range: 92,
+    arc: 1.45,
+    knock: 260,
+  },
+  bow: { name: 'Arc', kind: 'ranged', damage: 16, rate: 0.48, speed: 650, knock: 80 },
+  staff: { name: 'Bâton du néant', kind: 'magic', damage: 20, rate: 0.55, speed: 500, knock: 60 },
+  daggers: {
+    name: 'Dagues',
+    kind: 'melee',
+    damage: 10,
+    rate: 0.18,
+    range: 55,
+    arc: 1.25,
+    knock: 70,
+  },
+  laser: {
+    name: 'Canon laser',
+    kind: 'laser',
+    damage: 240,
+    rate: 0.8,
+    charge: 1.4,
+    range: 1100,
+    width: 12,
+    knock: 60,
+  },
+  axe: {
+    name: 'Hache du tourbillon',
+    kind: 'melee',
+    damage: 52,
+    rate: 1.1,
+    range: 105,
+    arc: Math.PI * 2,
+    knock: 230,
+    moveMul: 0.75,
+  },
+};
+const PASSIVES = [
+  ['Anneau fendu', '+6% critique', p => (p.crit += 0.06)],
+  ['Bottes du rôdeur', '+9% vitesse', p => (p.speed *= 1.09)],
+  [
+    'Cœur de pierre',
+    '+22 PV max',
+    p => {
+      p.maxHp += 22;
+      p.hp += 22;
+    },
+  ],
+  ['Amulette rouge', '+12% dégâts', p => (p.damageMul *= 1.12)],
+  ['Cape spectrale', '+5% esquive', p => (p.dodge += 0.05)],
+  ['Relique sanglante', '+3% vol de vie', p => (p.lifesteal += 0.03)],
+  ['Œil du chasseur', '+20% dégâts critiques', p => (p.critMul += 0.2)],
+  ['Gants véloces', "+12% vitesse d'attaque", p => (p.attackMul *= 1.12)],
+  ['Rune du vent', 'Dash récupère plus vite', p => (p.dashCdMax *= 0.88)],
+  ['Carquois double', '+1 projectile', p => p.extraProj++],
+  ['Cendre vive', 'Les attaques enflamment pendant 3 s', p => (p.element = 1)],
+  ['Égide ancienne', '+3 armure', p => (p.armor += 3)],
+  ['Fiole verte', '+15% soins', p => (p.healMul *= 1.15)],
+  ['Pièce maudite', '+20% or', p => (p.goldMul *= 1.2)],
+  [
+    'Crâne explosif',
+    'Explosion tous les 8 kills',
+    p => (p.explodeEvery = Math.max(4, p.explodeEvery - 2)),
+  ],
+];
+const CURSES = [
+  [
+    'Pacte de verre',
+    '+65% dégâts · CONTREPARTIE : −30% PV maximum',
+    p => {
+      p.damageMul *= 1.65;
+      p.maxHp = Math.max(1, Math.round(p.maxHp * 0.7));
+      p.hp = Math.min(p.hp, p.maxHp);
+    },
+  ],
+  [
+    'Bourse du chaos',
+    '+75% or · CONTREPARTIE : +18 points de chance d’élites dans les prochaines salles (maximum 85%)',
+    p => {
+      p.goldMul *= 1.75;
+      p.eliteBonus = (p.eliteBonus || 0) + 0.18;
+    },
+  ],
+  [
+    'Sang du berserker',
+    '+45% vitesse d’attaque · CONTREPARTIE : −35% efficacité des soins',
+    p => {
+      p.attackMul *= 1.45;
+      p.healMul *= 0.65;
+    },
+  ],
+  [
+    'Bottes du sacrifice',
+    '+30% vitesse · CONTREPARTIE : +30% dégâts reçus avant armure',
+    p => {
+      p.speed *= 1.3;
+      p.incomingMul = (p.incomingMul || 1) * 1.3;
+    },
+  ],
+  [
+    'Éclat instable',
+    '+40% dégâts · CONTREPARTIE : +30% recharge des sorts et pouvoirs',
+    p => {
+      p.damageMul *= 1.4;
+      p.cooldownMul = (p.cooldownMul || 1) * 1.3;
+    },
+  ],
+];
+const ALL_PASSIVES = [...PASSIVES, ...CURSES];
+function isCurse(name) {
+  return CURSES.some(c => c[0] === name);
+}
+function makeCurseDrop(x, y) {
+  const available = CURSES.filter(c => !game.player.passives.includes(c[0]));
+  return available.length
+    ? { type: 'passive', item: pick(available), x, y, r: 13, taken: false, rarity: 3 }
+    : makeDrop(x, y, 'rare');
+}
+const UPGRADES = [
+  ['Fureur', '+20% dégâts', p => (p.damageMul *= 1.2)],
+  ['Agilité', '+10% vitesse', p => (p.speed *= 1.1)],
+  [
+    'Vitalité',
+    '+25 PV maximum',
+    p => {
+      p.maxHp += 25;
+      p.hp += 25;
+    },
+  ],
+  ['Frénésie', "+15% vitesse d'attaque", p => (p.attackMul *= 1.15)],
+  ['Précision', '+5% critique', p => (p.crit += 0.05)],
+  [
+    'Pas spectral',
+    'Dash + rapide',
+    p => {
+      p.dashCdMax *= 0.85;
+      p.dashPower *= 1.08;
+    },
+  ],
+  ['Second souffle', 'Récupère 25% PV', p => p.heal(p.maxHp * 0.25)],
+  ['Échos', '+1 projectile', p => p.extraProj++],
+  ['Onde', '+20% dégâts de zone', p => (p.aoe += 0.2)],
+  ['Sangsue', '+3% vol de vie', p => (p.lifesteal += 0.03)],
+];
+const ENEMY = {
+  slime: [36, 70, 8],
+  skeleton: [48, 92, 11],
+  archer: [35, 78, 9],
+  bat: [24, 150, 7],
+  mage: [42, 75, 12],
+  tank: [105, 48, 16],
+  wraith: [32, 125, 10],
+  sentinel: [80, 62, 14],
+  bomber: [28, 105, 19],
+  oracle: [55, 55, 11],
+};
+// =====================================================================
+//  REJOUABILITÉ — Échos, pactes, expédition du jour, salles variées
+// =====================================================================
+const ECHO_RARITY = [
+  { n: 'Commun', c: '#b9c6cc' },
+  { n: 'Rare', c: '#62b8ff' },
+  { n: 'Épique', c: '#c48bff' },
+];
+[
+  'battle-axe',
+  'leather-boot',
+  'mineral-heart',
+  'gauntlet',
+  'eyeball',
+  'cloak',
+  'round-potion',
+  'quiver',
+  'whirlwind',
+  'bleeding-heart',
+].forEach((icon, i) => {
+  if (UPGRADES[i]) UPGRADES[i][3] = { id: 'base' + i, rank: 0, icon, tag: 'Attribut' };
+});
+UPGRADES.push(
+  [
+    'Écho du givre',
+    'Tes coups ont 30% de chance de ralentir l’ennemi de 55% pendant 1,2 s. Le laser inflige +25% aux cibles ralenties.',
+    p => (p.frost = (p.frost || 0) + 1),
+    { id: 'frost', rank: 1, max: 2, icon: 'crystal-cluster', tag: 'Contrôle' },
+  ],
+  [
+    'Faucheur',
+    'Chaque ennemi vaincu te rend 2% de tes PV maximum.',
+    p => (p.reaper = (p.reaper || 0) + 1),
+    { id: 'reaper', rank: 1, max: 3, icon: 'skull-crossed-bones', tag: 'Survie' },
+  ],
+  [
+    'Élan',
+    'Après chaque élimination, +35% de vitesse d’attaque pendant 2,5 s.',
+    p => (p.momentum = 1),
+    { id: 'momentum', rank: 1, max: 1, icon: 'whirlwind', tag: 'Rythme' },
+  ],
+  [
+    'Ricochet',
+    'Tes projectiles rebondissent une fois de plus sur les murs et les piliers.',
+    p => (p.ricochet = (p.ricochet || 0) + 1),
+    { id: 'ricochet', rank: 1, max: 2, icon: 'quiver', tag: 'Distance' },
+  ],
+  [
+    'Percée',
+    'Tes projectiles traversent un ennemi de plus.',
+    p => (p.pierce = (p.pierce || 0) + 1),
+    { id: 'pierce', rank: 1, max: 2, icon: 'ray-gun', tag: 'Distance' },
+  ],
+  [
+    'Sillage de braises',
+    'Ton dash enflamme les ennemis traversés et leur inflige 30 dégâts.',
+    p => (p.ember = 1),
+    { id: 'ember', rank: 1, max: 1, icon: 'flame', tag: 'Feu' },
+  ],
+  [
+    'Rempart',
+    'Une bulle bloque un coup, puis se reforme après 9 s (7 s au rang 2).',
+    p => {
+      p.bulwark = (p.bulwark || 0) + 1;
+      p.shield = true;
+    },
+    { id: 'bulwark', rank: 1, max: 2, icon: 'round-shield', tag: 'Survie' },
+  ],
+  [
+    'Orbes gardiens',
+    'Des orbes tournent autour de toi : 18 dégâts au contact, et ils détruisent les tirs ennemis.',
+    p => (p.orbs = (p.orbs || 0) + 1),
+    { id: 'orbs', rank: 2, max: 3, icon: 'gem-necklace', tag: 'Défense' },
+  ],
+  [
+    'Arc statique',
+    'Tes coups critiques lancent un arc sur 2 ennemis proches (50% des dégâts). Sur une cible en feu, il déclenche une surcharge.',
+    p => (p.staticArc = 1),
+    { id: 'arc', rank: 2, max: 1, icon: 'lightning-trio', tag: 'Foudre' },
+  ],
+  [
+    'Lame d’écho',
+    'Tes coups de mêlée projettent une onde tranchante (60% des dégâts) qui traverse les ennemis.',
+    p => (p.echoBlade = 1),
+    { id: 'blade', rank: 2, max: 1, icon: 'battle-axe', tag: 'Mêlée' },
+  ],
+  [
+    'Double dash',
+    '+1 charge de dash.',
+    p => (p.extraDash = (p.extraDash || 0) + 1),
+    { id: 'dash2', rank: 2, max: 1, icon: 'cloak', tag: 'Mobilité' },
+  ],
+  [
+    'Nova funèbre',
+    'Les ennemis vaincus explosent et infligent 35 dégâts autour d’eux, en chaîne.',
+    p => (p.nova = 1),
+    { id: 'nova', rank: 2, max: 1, icon: 'fireball', tag: 'Zone' },
+  ],
+);
+function echoMeta(i) {
+  return UPGRADES[i]?.[3] || { rank: 0, icon: 'crystal-cluster', tag: '' };
+}
+function echoCount(p, i) {
+  return (p.echoes || []).filter(n => n === i).length;
+}
+function upgradeAvailable(p, i) {
+  const m = echoMeta(i);
+  return !m.max || echoCount(p, i) < m.max;
+}
+function rollUpgrades(p, count = 3, mode = 'level') {
+  const weights = mode === 'altar' ? [0, 72, 28] : [58, 32, 10],
+    pool = UPGRADES.map((_, i) => i).filter(
+      i => upgradeAvailable(p, i) && weights[echoMeta(i).rank] > 0,
+    ),
+    picks = [];
+  while (picks.length < count && pool.length) {
+    const w = pool.map(i => weights[echoMeta(i).rank]);
+    let r = Math.random() * w.reduce((a, b) => a + b, 0),
+      k = 0;
+    while (k < pool.length - 1 && (r -= w[k]) > 0) k++;
+    picks.push(pool.splice(k, 1)[0]);
+  }
+  return picks;
+}
+function applyUpgrade(p, i) {
+  if (!UPGRADES[i]) return;
+  UPGRADES[i][2](p);
+  p.echoes = [...(p.echoes || []), i];
+}
+// Affixes d’élites : une mécanique visible au-dessus de leur barre de vie.
+const AFFIXES = [
+  { id: 'swift', name: 'Véloce', color: '#7fe9ff' },
+  { id: 'armored', name: 'Blindé', color: '#d6dde4' },
+  { id: 'volatile', name: 'Explosif', color: '#ff8a5c' },
+  { id: 'splitter', name: 'Scissipare', color: '#9be88a' },
+];
+const affixOf = id => AFFIXES.find(a => a.id === id);
+// Pactes : difficulté choisie, récompensée en or, éclats et score.
+const PACTS = [
+  {
+    id: 'hordes',
+    name: 'Hordes',
+    desc: '+40% d’ennemis dans chaque salle.',
+    threat: 1,
+    icon: 'skull-crossed-bones',
+  },
+  {
+    id: 'stone',
+    name: 'Chair de pierre',
+    desc: 'Ennemis et gardiens ont +40% de PV.',
+    threat: 1,
+    icon: 'round-shield',
+  },
+  {
+    id: 'fangs',
+    name: 'Crocs de l’abîme',
+    desc: 'Ennemis et gardiens infligent +30% de dégâts.',
+    threat: 1,
+    icon: 'bleeding-heart',
+  },
+  {
+    id: 'dark',
+    name: 'Ténèbres',
+    desc: 'Ta lumière porte deux fois moins loin.',
+    threat: 1,
+    icon: 'eyeball',
+  },
+  {
+    id: 'frail',
+    name: 'Fragilité',
+    desc: 'Tu commences avec 30% de PV maximum en moins.',
+    threat: 1,
+    icon: 'mineral-heart',
+  },
+  {
+    id: 'elites',
+    name: 'Élites enragées',
+    desc: '+20 points de chance d’élite, et chaque élite porte un affixe.',
+    threat: 2,
+    icon: 'crown',
+  },
+  {
+    id: 'guardians',
+    name: 'Gardiens éveillés',
+    desc: 'Gardiens : +50% de PV, attaques 25% plus fréquentes.',
+    threat: 2,
+    icon: 'crystal-cluster',
+  },
+];
+function validPacts(ids) {
+  return Array.isArray(ids) ? PACTS.map(p => p.id).filter(id => ids.includes(id)) : [];
+}
+function threatOf(ids) {
+  return (ids || []).reduce((s, id) => s + (PACTS.find(p => p.id === id)?.threat || 0), 0);
+}
+function pactActive(id) {
+  return !!game?.pacts?.includes(id);
+}
+function pactGold() {
+  return 1 + 0.12 * threatOf(game?.pacts);
+}
+function dailyPacts(date) {
+  return withSeed('pacts:' + date, () =>
+    PACTS.map(p => p.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 2),
+  );
+}
+function dailyLabel(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+}
+// Biomes : chaque étage a ses créatures. Les cycles suivants les mélangent.
+const BIOME_POOLS = [
+  ['slime', 'skeleton', 'archer', 'bat', 'tank'],
+  ['mage', 'wraith', 'oracle', 'bat', 'skeleton', 'bomber'],
+  ['slime', 'tank', 'sentinel', 'bomber', 'wraith', 'archer'],
+];
+function enemyPool(f) {
+  const b = (Math.max(1, f) - 1) % 3;
+  if (f > 6) return Object.keys(ENEMY);
+  let pool = [...BIOME_POOLS[b]];
+  if (f > 3) pool = [...new Set([...pool, ...BIOME_POOLS[(b + 1) % 3].slice(0, 2)])];
+  return pool;
+}
+// Permanent equipment is bought once and applied only when a new run starts.
+const SHOP_ITEMS = [
+  {
+    id: 'charm',
+    name: 'Talisman du voyageur',
+    price: 1000,
+    desc: '+15 PV maximum',
+    apply: p => {
+      p.maxHp += 15;
+      p.hp += 15;
+    },
+  },
+  {
+    id: 'gloves',
+    name: 'Gants de l’éclaireur',
+    price: 3000,
+    desc: '+10% vitesse d’attaque',
+    apply: p => (p.attackMul *= 1.1),
+  },
+  {
+    id: 'mail',
+    name: 'Cotte du sanctuaire',
+    price: 7500,
+    desc: '+4 armure · +25 PV maximum',
+    apply: p => {
+      p.armor += 4;
+      p.maxHp += 25;
+      p.hp += 25;
+    },
+  },
+  {
+    id: 'ruby',
+    name: 'Rubis de guerre',
+    price: 15000,
+    desc: '+25% dégâts',
+    apply: p => (p.damageMul *= 1.25),
+  },
+  {
+    id: 'boots',
+    name: 'Bottes du crépuscule',
+    price: 30000,
+    desc: '+15% vitesse · recharge du dash −15%',
+    apply: p => {
+      p.speed *= 1.15;
+      p.dashCdMax *= 0.85;
+    },
+  },
+  {
+    id: 'eye',
+    name: 'Œil des profondeurs',
+    price: 60000,
+    desc: '+10 points de critique · +30% dégâts critiques',
+    apply: p => {
+      p.crit += 0.1;
+      p.critMul += 0.3;
+    },
+  },
+  {
+    id: 'crown',
+    name: 'Couronne du Roi déchu',
+    price: 100000,
+    desc: '+60% dégâts · +100 PV maximum · +5 armure',
+    legend: true,
+    apply: p => {
+      p.damageMul *= 1.6;
+      p.maxHp += 100;
+      p.hp += 100;
+      p.armor += 5;
+    },
+  },
+  {
+    id: 'heart',
+    name: 'Cœur du Néant',
+    price: 500000,
+    desc: '+100% dégâts · +40% vitesse d’attaque · +8% vol de vie',
+    legend: true,
+    apply: p => {
+      p.damageMul *= 2;
+      p.attackMul *= 1.4;
+      p.lifesteal += 0.08;
+    },
+  },
+  {
+    id: 'abyss',
+    name: 'Héritage de l’Abîme',
+    price: 1000000,
+    desc: '+200% dégâts · +300 PV maximum · +15 armure · +2 projectiles',
+    legend: true,
+    apply: p => {
+      p.damageMul *= 3;
+      p.maxHp += 300;
+      p.hp += 300;
+      p.armor += 15;
+      p.extraProj += 2;
+    },
+  },
+];
+const SHOP_WEAPONS = [
+  {
+    id: 'unlock_axe',
+    name: 'Hache du tourbillon',
+    weaponType: 'axe',
+    price: 40000,
+    desc: 'Frappe à 360° · 52 dégâts de base · 1 attaque / 1,1 s. Déplacement −25% tant qu’elle est équipée.',
+  },
+  {
+    id: 'unlock_laser',
+    name: 'Canon laser',
+    weaponType: 'laser',
+    price: 80000,
+    desc: 'Maintiens le clic gauche : charge 1,4 s, puis rayon perforant de 240 dégâts de base. Récupération : 0,8 s.',
+  },
+];
+const ITEM_ART = {
+  'Pacte de verre': 'mineral-heart',
+  'Bourse du chaos': 'coins',
+  'Sang du berserker': 'bleeding-heart',
+  'Bottes du sacrifice': 'leather-boot',
+  'Éclat instable': 'crystal-cluster',
+  'Anneau fendu': 'big-diamond-ring',
+  'Bottes du rôdeur': 'leather-boot',
+  'Cœur de pierre': 'mineral-heart',
+  'Amulette rouge': 'gem-necklace',
+  'Cape spectrale': 'cloak',
+  'Relique sanglante': 'bleeding-heart',
+  'Œil du chasseur': 'eyeball',
+  'Gants véloces': 'gauntlet',
+  'Rune du vent': 'whirlwind',
+  'Carquois double': 'quiver',
+  'Cendre vive': 'flame',
+  'Égide ancienne': 'round-shield',
+  'Fiole verte': 'round-potion',
+  'Pièce maudite': 'coins',
+  'Crâne explosif': 'skull-crossed-bones',
+  'Talisman du voyageur': 'gem-necklace',
+  'Gants de l’éclaireur': 'gauntlet',
+  'Cotte du sanctuaire': 'chain-mail',
+  'Rubis de guerre': 'crystal-cluster',
+  'Bottes du crépuscule': 'leather-boot',
+  'Œil des profondeurs': 'eyeball',
+  'Couronne du Roi déchu': 'crown',
+  'Cœur du Néant': 'bleeding-heart',
+  'Héritage de l’Abîme': 'crystal-cluster',
+  'Boule de feu': 'fireball',
+  'Chaîne de foudre': 'lightning-trio',
+  'Éruption terrestre': 'stone-pile',
+  'Canon laser': 'ray-gun',
+  'Hache du tourbillon': 'battle-axe',
+};
+const ITEM_SPRITES = {};
+for (const icon of new Set(Object.values(ITEM_ART))) {
+  const img = new Image();
+  img.src = `assets/icons/${icon}.svg`;
+  ITEM_SPRITES[icon] = img;
+}
+function itemIcon(name, cls = 'item-icon') {
+  return `<img class="${cls}" src="assets/icons/${ITEM_ART[name] || 'crystal-cluster'}.svg" alt="" aria-hidden="true">`;
+}
+function movementSpeed(p) {
+  return p.speed * (p.weapon.base.moveMul || 1);
+}
+function laserChargeTime(p) {
+  return Math.max(0.25, p.weapon.base.charge / attackSpeed(p));
+}
+function startingWeapons(m) {
+  return [
+    'sword',
+    ...(m.bowUnlocked ? ['bow'] : []),
+    ...SHOP_WEAPONS.filter(w => m.owned?.includes(w.id)).map(w => w.weaponType),
+  ];
+}
+function chooseStartingWeapon(type) {
+  const m = loadMeta();
+  if (!startingWeapons(m).includes(type)) return false;
+  m.startWeapon = type;
+  localStorage.setItem(META, JSON.stringify(m));
+  return true;
+}
+const SPELLS = [
+  {
+    id: 'fireball',
+    name: 'Boule de feu',
+    price: 25000,
+    key: 'F',
+    color: '#ff9757',
+    damage: 90,
+    cd: 4,
+    desc: 'F · Explosion : 90 dégâts, rayon 110. Brûlure : 18 dégâts/s pendant 3 s. Recharge : 4 s.',
+  },
+  {
+    id: 'lightning',
+    name: 'Chaîne de foudre',
+    price: 75000,
+    key: 'R',
+    color: '#8cdfff',
+    damage: 100,
+    cd: 7,
+    desc: 'R · Jusqu’à 5 cibles : 100 dégâts sur la première, puis −20% par rebond. Étourdit 0,7 s (boss : 0,25 s). Recharge : 7 s. Sur une cible en feu : explosion supplémentaire de 60 dégâts (rayon 100).',
+  },
+  {
+    id: 'earth',
+    name: 'Éruption terrestre',
+    price: 150000,
+    key: 'T',
+    color: '#c5b277',
+    damage: 140,
+    cd: 10,
+    desc: 'T · Pics au curseur (portée 300, rayon 120) : 140 dégâts et recul. Ralentit de 55% pendant 4 s (boss : 25%, 2 s), puis laser +25% dégâts. Protection totale pendant 1,5 s. Recharge : 10 s.',
+  },
+];
+function difficulty(floor) {
+  const n = Math.max(0, floor - 1);
+  return {
+    hp: 1.55 ** n,
+    damage: 1.23 ** n,
+    speed: 1 + Math.min(0.55, n * 0.045),
+    gold: 1.5 ** n,
+  };
+}
+function applyOwned(p, m) {
+  for (const item of SHOP_ITEMS)
+    if (m.owned?.includes(item.id)) {
+      item.apply(p);
+      p.passives.push(item.name);
+    }
+}
+function awardGold(amount) {
+  if (coop?.active) {
+    for (const p of game.coopPlayers) {
+      const n = Math.round(amount * p.goldMul);
+      p.gold += n;
+      game.stats.gold += n;
+    }
+    return;
+  }
+  const n = Math.round(amount * game.player.goldMul * pactGold());
+  game.player.gold += n;
+  game.stats.gold += n;
+}
+const SOULS = [
+  {
+    name: 'Brise-serment',
+    icon: 'Ⅰ',
+    color: '#efac79',
+    cd: 8,
+    desc: 'Une onde circulaire frappe les ennemis proches et te protège pendant 1,2 seconde.',
+  },
+  {
+    name: 'Constellation du néant',
+    icon: 'Ⅱ',
+    color: '#ba9dff',
+    cd: 7,
+    desc: 'Une salve d’éclats traverse la salle dans la direction du curseur.',
+  },
+  {
+    name: 'Marée spectrale',
+    icon: 'Ⅲ',
+    color: '#62dfc6',
+    cd: 12,
+    desc: 'Une déflagration repousse les créatures et restaure tes points de vie.',
+  },
+];

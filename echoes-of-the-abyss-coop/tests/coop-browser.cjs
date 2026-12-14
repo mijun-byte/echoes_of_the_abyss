@@ -3,45 +3,16 @@ const fs = require('node:fs'),
   path = require('node:path'),
   http = require('node:http'),
   assert = require('node:assert/strict');
+const { createGameServer } = require('./harness.cjs');
 const { chromium } = require('playwright'),
   { createRelay } = require('../server/index.cjs');
 const root = path.resolve(__dirname, '..');
 const screenshotDir =
   process.env.ABYSS_SCREENSHOTS || path.join(require('node:os').tmpdir(), 'abyss-review');
 fs.mkdirSync(screenshotDir, { recursive: true });
-const server = http.createServer((req, res) => {
-  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname),
-    file = path.join(root, pathname === '/' ? 'index.html' : pathname);
-  if (!file.startsWith(root + path.sep)) {
-    res.writeHead(403).end();
-    return;
-  }
-  try {
-    let content = fs.readFileSync(file);
-    if (file.endsWith('game.js'))
-      content = content
-        .toString()
-        .replace(
-          /\}\)\(\);\s*$/,
-          `window.__test={get game(){return game},get coop(){return coop},Enemy,Boss,Weapon,PASSIVES,CURSES,coopSerialize,coopFinish,coopDown,coopEvent,coopPersonalLoot,coopSend,coopInput,coopReceive,loadMeta,META,SAVE,get look(){return playerLook}};})();`,
-        );
-    res.setHeader(
-      'Content-Type',
-      file.endsWith('.html')
-        ? 'text/html'
-        : file.endsWith('.css')
-          ? 'text/css'
-          : file.endsWith('.svg')
-            ? 'image/svg+xml'
-            : file.endsWith('.js')
-              ? 'text/javascript'
-              : 'application/octet-stream',
-    );
-    res.end(content);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
+const server = createGameServer(
+  `{get game(){return game},get coop(){return coop},Enemy,Boss,Weapon,PASSIVES,CURSES,coopSerialize,coopFinish,coopDown,coopEvent,coopPersonalLoot,coopSend,coopInput,coopReceive,loadMeta,META,SAVE,get look(){return playerLook}}`,
+);
 (async () => {
   let browser, browserGuest, relay;
   try {
