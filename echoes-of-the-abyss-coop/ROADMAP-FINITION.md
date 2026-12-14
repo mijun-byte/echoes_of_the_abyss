@@ -17,7 +17,7 @@ La coopération reste à deux joueurs. Les grands donjons allongent l’explorat
 
 ## État de livraison — 25 septembre 2026
 
-Étape 1 livrée : fond de cathédrale intégré dans `assets/abyss-cathedral.png`, menu responsive, boutons avec états survol/focus/désactivé, lobby remanié, lien d’invitation copiable et code prérempli. `boot.js` lit `build.json` sans cache pour charger les scripts et le style de la même version. Le bouton d’actualisation du menu coop conserve le stockage local. Le pseudo mémorisé est normal et reste modifiable dans le formulaire coop.
+Étape 1 livrée : fond de cathédrale (d’abord une image, aujourd’hui dessiné en Canvas autour de la rosace), menu responsive, boutons avec états survol/focus/désactivé, lobby remanié, lien d’invitation copiable et code prérempli. `boot.js` lit `build.json` sans cache pour charger les scripts et le style de la même version. Le bouton d’actualisation du menu coop conserve le stockage local. Le pseudo mémorisé est normal et reste modifiable dans le formulaire coop.
 
 Validation : 82 contrôles de régression solo/coop, puis deux processus Chrome indépendants pour le salon, l’apparence synchronisée, le bouton prêt, les mouvements et attaques invité, le butin individuel, la pause, la réanimation, les améliorations, les boss, l’encaissement et la conservation des sauvegardes solo.
 
