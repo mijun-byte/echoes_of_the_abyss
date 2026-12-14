@@ -20,6 +20,7 @@
     'js/menus.js',
     'js/input.js',
     'js/coop.js',
+    'js/backup.js',
     'js/main.js',
   ];
   let status = document.getElementById('bootStatus');

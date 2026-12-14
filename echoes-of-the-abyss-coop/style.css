@@ -1913,3 +1913,161 @@ table.runs i {
     transition: none !important;
   }
 }
+
+/* ---------- Sauvegarde : exporter et importer ---------- */
+.btn-danger,
+button.btn-danger {
+  background: linear-gradient(180deg, #e0466e, #a92a4c);
+  border-color: #ff8fab;
+  color: #fff4f6;
+  font-weight: 800;
+}
+.btn-danger:hover,
+button.btn-danger:hover {
+  background: linear-gradient(180deg, #ef5b82, #ba3157);
+  border-color: #ffc2d0;
+}
+button.btn-link {
+  display: inline;
+  width: auto;
+  margin: 0 0 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foam);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.btn-link:hover {
+  background: none;
+  color: #c6fff6;
+}
+.transfer-intro {
+  max-width: 640px;
+  margin: 0 auto 14px;
+}
+.transfer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  text-align: left;
+}
+/* Les paragraphes des cartes sont centrés par défaut (.card p) : ici, alignés à gauche. */
+.transfer-box p {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+.transfer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: rgba(4, 11, 19, 0.7);
+  border: 1px solid var(--line);
+}
+.transfer-box h3 {
+  margin: 0;
+  font: 600 20px var(--display);
+  color: var(--amber);
+}
+.transfer-box textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  padding: 9px 10px;
+  border: 1px solid #36505f;
+  background: #081521;
+  color: var(--text);
+  font:
+    12.5px/1.4 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  word-break: break-all;
+}
+.transfer-box textarea:focus {
+  border-color: var(--foam);
+  outline: none;
+}
+.transfer-actions {
+  display: flex;
+  gap: 8px;
+}
+.transfer-actions > * {
+  flex: 1;
+  margin: 0;
+}
+.transfer-actions .btn-danger {
+  flex: 1.7;
+}
+.file-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 11px 16px;
+  border: 1px solid rgba(125, 243, 225, 0.18);
+  background: rgba(18, 38, 56, 0.88);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.file-pick:hover,
+.file-pick:focus-within {
+  background: rgba(32, 62, 84, 0.95);
+  border-color: rgba(125, 243, 225, 0.55);
+}
+.file-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.transfer-status {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.transfer-error {
+  color: var(--ruby);
+}
+.transfer-ok {
+  margin: 0;
+  color: var(--foam);
+}
+.transfer-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.transfer-compare th,
+.transfer-compare td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.transfer-compare thead th {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.transfer-compare td {
+  font-variant-numeric: tabular-nums;
+}
+.transfer-compare td:last-child {
+  color: var(--amber);
+  font-weight: 700;
+}
+.transfer-warning {
+  margin: 0;
+  font-size: 13.5px;
+  color: #f2c9d3;
+}
+.transfer-undo {
+  margin: 12px 0 0;
+  font-size: 14px;
+}

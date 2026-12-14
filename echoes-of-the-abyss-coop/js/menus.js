@@ -213,7 +213,7 @@ function options() {
     slider = ([id, label]) =>
       `<label class="volume-row" for="${id}"><span>${label}</span><input id="${id}" type="range" min="0" max="100" step="5" value="${volumeSetting(id)}"><output id="${id}Out" for="${id}">${volumeSetting(id)} %</output></label>`;
   showModal(
-    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select></div><button id="saveOpt" class="btn-primary">Enregistrer</button>`,
+    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select></div><div class="custom-actions"><button id="transferOpt">Sauvegarde : exporter ou importer</button><button id="saveOpt" class="btn-primary">Enregistrer</button></div>`,
   );
   // Les volumes s'appliquent pendant le glissement et sont enregistrés au relâchement.
   for (const [id] of VOLUME_OPTIONS) {
@@ -231,14 +231,21 @@ function options() {
       if (id !== 'musicVolume') playSound('pickup', { rarity: 2 });
     };
   }
-  $('#saveOpt').onclick = () => {
+  const keep = () =>
     saveSettings({
       shake: $('#shakeOpt').checked,
       flashes: $('#flashOpt').checked,
       quality: $('#qualityOpt').value,
     });
+  $('#saveOpt').onclick = () => {
+    keep();
     hideModal();
     if (game) game.paused = false;
+  };
+  // Les cases cochées sont gardées avant d'ouvrir l'écran de sauvegarde.
+  $('#transferOpt').onclick = () => {
+    keep();
+    saveTransferMenu();
   };
 }
 function help() {
