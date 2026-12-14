@@ -747,6 +747,46 @@ const SFX = {
       return sTone(ac, o, t, { f: 80, to: 60, dur: 0.45, gain: 0.12 });
     },
   },
+  toll: {
+    gap: 0.12,
+    play(ac, o, t, p) {
+      if (p.kind === 'bell') {
+        sNoise(ac, o, t, { filter: 'lowpass', f: 2200, to: 200, dur: 0.25, gain: 0.2 });
+        return sBell(ac, o, t, { f: 392, ratio: 2.76, index: 2.2, dur: 1, gain: 0.13 });
+      }
+      const low = p.kind === 'dirge' ? 98 : 131;
+      sBell(ac, o, t, { f: low, ratio: 2.76, index: 2.5, dur: 1.8, gain: 0.2 });
+      sBell(ac, o, t, { f: low * 2.4, ratio: 1.4, index: 1.2, dur: 1.4, gain: 0.06 });
+      return sTone(ac, o, t, { f: low / 2, to: low / 2.2, dur: 1.1, gain: 0.16 });
+    },
+  },
+  tome: {
+    gap: 0.1,
+    play(ac, o, t, p) {
+      if (p.kind === 'beam') {
+        sNoise(ac, o, t, {
+          filter: 'bandpass',
+          f: 900,
+          to: 2600,
+          glide: 1,
+          dur: 1.1,
+          gain: 0.12,
+          attack: 0.05,
+        });
+        return sTone(ac, o, t, {
+          type: 'sawtooth',
+          f: 220,
+          to: 330,
+          dur: 1.1,
+          gain: 0.05,
+          attack: 0.05,
+        });
+      }
+      for (let i = 0; i < 3; i++)
+        sNoise(ac, o, t, { filter: 'highpass', f: 2500, dur: 0.12, gain: 0.12, delay: i * 0.05 });
+      return sTone(ac, o, t, { f: 180, to: 90, dur: 0.3, gain: 0.18 });
+    },
+  },
   choir: {
     gap: 0.4,
     play(ac, o, t) {

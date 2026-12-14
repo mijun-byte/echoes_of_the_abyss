@@ -1064,12 +1064,11 @@ class Boss extends Enemy {
     this.phaseShift = 1.2;
     this.action = null;
     this.windup = null;
+    this.buried = false;
     this.special = 1;
     this.pattern = 0;
     this.spiralBursts = 0;
-    spellNotice(
-      `${this.name} · PHASE II — ${['Rage du chevalier', 'Constellation brisée', 'Prison de racines'][this.kind]}`,
-    );
+    spellNotice(`${this.name} · PHASE II — ${GUARDIAN_PHASES[this.kind]}`);
     burst(this.x, this.y, '#f6ce86', 30);
     game.flash = 0.3;
     game.shake = Math.max(game.shake, 10);
@@ -1080,6 +1079,12 @@ class Boss extends Enemy {
       phase = this.bossPhase || 1,
       index = this.pattern || 0;
     this.pattern = index + 1;
+    // Gardiens du deuxième cycle : leurs attaques sont décrites dans js/guardians.js.
+    if (GUARDIAN_PLANS[this.kind]) {
+      this.action = GUARDIAN_PLANS[this.kind](this, p, phase, index);
+      audio('boss-warn', { x: this.x });
+      return;
+    }
     if (this.kind === 0) {
       this.action =
         phase === 2 && index % 2
@@ -1130,6 +1135,7 @@ class Boss extends Enemy {
       p = game.player;
     if (!action) return;
     this.action = null;
+    if (GUARDIAN_RESOLVE[action.type]) return resolveGuardianAttack(this, action);
     if (action.type === 'charge') {
       const from = { x: this.x, y: this.y },
         distance = this.bossPhase === 2 ? 255 : 190;
@@ -1246,6 +1252,8 @@ class Boss extends Enemy {
       }
     }
     if (this.action) {
+      const tick = GUARDIAN_TICKS[this.action.type];
+      if (tick && tick(this, this.action, dt)) return;
       this.action.left -= dt;
       if (this.action.left <= 0) this.resolveAttack();
       return;
@@ -1262,7 +1270,12 @@ class Boss extends Enemy {
     const p = game.player,
       a = Math.atan2(p.y - this.y, p.x - this.x),
       d = dist(this, p);
-    if (this.kind !== 1 && d > 65)
+    if (this.kind === 4) {
+      // Le Grand Archiviste flotte à distance de lecture.
+      const m = keepDistance(d, a, GUARDIAN_TUNING.archivistRange, 40),
+        s = enemySpeed(this) * 0.8 * dt;
+      moveEntity(this, m.x * s, m.y * s);
+    } else if (this.kind !== 1 && d > 65)
       moveEntity(this, Math.cos(a) * enemySpeed(this) * dt, Math.sin(a) * enemySpeed(this) * dt);
     // Coup de griffe annoncé quand un joueur s'approche, comme les autres créatures.
     if (this.cool <= 0 && d < meleeTrigger(this, p)) this.startWindup(a);
@@ -1271,7 +1284,8 @@ class Boss extends Enemy {
   die() {
     if (this.dead) return;
     super.die();
-    game.grantSoul(this.kind);
+    // Chaque biome donne son pouvoir, quel que soit le cycle du gardien.
+    game.grantSoul(this.kind % 3);
     game.stats.bosses++;
     if (this.damageTaken === 0) game.stats.cleanBoss = true;
     checkChallenges();

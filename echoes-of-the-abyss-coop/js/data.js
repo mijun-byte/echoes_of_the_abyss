@@ -353,7 +353,30 @@ const ENEMY_NAMES = {
   sporecap: 'Vesse-de-loup',
   thorn: 'Ronce rampante',
 };
-const GUARDIAN_NAMES = ['Chevalier Corrompu', 'Mage du Néant', 'Créature du Labyrinthe'];
+const GUARDIAN_NAMES = [
+  'Chevalier Corrompu',
+  'Mage du Néant',
+  'Créature du Labyrinthe',
+  'Sonneur de Glas',
+  'Grand Archiviste',
+  'Mère des Spores',
+];
+const GUARDIAN_PHASES = [
+  'Rage du chevalier',
+  'Constellation brisée',
+  'Prison de racines',
+  'Glas funèbre',
+  'Index interdit',
+  'Floraison noire',
+];
+const GUARDIAN_COLORS = ['#ff6a5a', '#b48cff', '#62dfc6', '#e8845a', '#8fb8ff', '#ff8fc8'];
+const GUARDIAN_ART = ['knight', 'voidmage', 'rootbeast', 'bellringer', 'archivist', 'sporemother'];
+/** Gardien d'un étage : les trois premiers aux étages 1 à 3, les trois nouveaux aux étages
+ *  4 à 6, puis les cycles alternent (7 à 9 comme 1 à 3, 10 à 12 comme 4 à 6…). */
+function guardianKind(floor) {
+  const f = Math.max(1, floor) - 1;
+  return (f % 3) + (Math.floor(f / 3) % 2 ? 3 : 0);
+}
 /** D'où vient un coup reçu : { key, elite, affix } à partir d'un ennemi, d'un gardien ou d'un nom. */
 function damageSource(from) {
   if (!from) return null;

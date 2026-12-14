@@ -1137,8 +1137,9 @@ function drawEnemy(e) {
 }
 function drawBoss(b) {
   if (b.dead) return;
+  if (b.buried) return drawGuardianMound(b);
   const t = performance.now() / 1000,
-    col = ['#ff6a5a', '#b48cff', '#62dfc6'][b.kind] || '#ff6a5a',
+    col = GUARDIAN_COLORS[b.kind] || '#ff6a5a',
     lean = windupLean(b, 9),
     size =
       104 *
@@ -1165,7 +1166,7 @@ function drawBoss(b) {
   X.restore();
   if (b.phaseShift > 0) glowAt(b.x, b.y, 120, '#fff1a4', 0.6 + 0.3 * Math.sin(t * 20));
   drawCreature(
-    ['knight', 'voidmage', 'rootbeast'][b.kind] || 'knight',
+    GUARDIAN_ART[b.kind] || 'knight',
     b.x + lean.x,
     b.y + lean.y,
     size,
@@ -1173,7 +1174,7 @@ function drawBoss(b) {
     null,
     undefined,
     X,
-    { face: game.player && game.player.x < b.x ? -1 : 1, phase: b.bossPhase },
+    { face: game.player && game.player.x < b.x ? -1 : 1, phase: b.bossPhase, e: b },
   );
   if (b.flash > 0) {
     X.globalCompositeOperation = 'lighter';

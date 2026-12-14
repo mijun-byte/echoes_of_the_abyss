@@ -78,7 +78,7 @@ function populateRoom(g, r) {
     return;
   }
   if (r.type === 'boss') {
-    const b = new Boss((f - 1) % 3, W / 2, H / 2 - 120);
+    const b = new Boss(guardianKind(f), W / 2, H / 2 - 120);
     g.enemies = [b];
     g.boss = b;
     r.locked = true;

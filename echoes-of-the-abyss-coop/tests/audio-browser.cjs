@@ -20,6 +20,8 @@ const VARIANTS = {
   'enemy-swing': [{ kind: 'light' }, { kind: 'heavy' }],
   stone: [{ kind: 'wake' }, { kind: 'land' }],
   quill: [{ kind: 'write' }, { kind: 'blink' }],
+  toll: [{ kind: 'toll' }, { kind: 'dirge' }, { kind: 'bell' }],
+  tome: [{ kind: 'lanes' }, { kind: 'beam' }],
   burrow: [{ kind: 'down' }, { kind: 'up' }],
   explosion: [{}, { big: true }],
 };

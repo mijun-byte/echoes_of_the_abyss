@@ -188,6 +188,8 @@ function drawSpellEffects() {
         X.closePath();
         X.fill();
       }
+    } else if (GUARDIAN_EFFECTS[fx.type]) {
+      GUARDIAN_EFFECTS[fx.type](fx, k);
     } else {
       X.globalCompositeOperation = 'lighter';
       X.globalAlpha = k * 0.9;
@@ -353,6 +355,7 @@ function drawBossIntent(b) {
   if (a) {
     a.left0 = a.left0 || Math.max(a.left, 0.01);
     const prog = clamp(1 - a.left / a.left0, 0, 1);
+    GUARDIAN_INTENTS[a.type]?.(b, a, prog, t);
     if (a.type === 'charge') {
       const len = b.bossPhase === 2 ? 255 : 190;
       X.save();

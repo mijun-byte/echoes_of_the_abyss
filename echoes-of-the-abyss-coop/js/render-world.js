@@ -920,7 +920,7 @@ function collectLights() {
   for (const e of game.enemies) {
     if (e.dead) continue;
     if (e instanceof Boss) {
-      add(e.x, e.y, 230, ['#ff6a5a', '#b48cff', '#62dfc6'][e.kind] || '#ff6a5a', 0.8);
+      add(e.x, e.y, 230, GUARDIAN_COLORS[e.kind] || '#ff6a5a', 0.8);
       continue;
     }
     const col = e.elite ? affixOf(e.affix)?.color || '#c48bff' : GLOW_TYPES[e.type];

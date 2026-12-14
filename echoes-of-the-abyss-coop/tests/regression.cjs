@@ -84,7 +84,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects}`,
 );
 
 let count = 0;
@@ -908,7 +908,7 @@ test('burn and slow timers are saved and remain paused in menus', () => {
   assert.equal(t.game.enemies[0].slowLeft, 4);
 });
 test('all bosses enforce a second phase, then become vulnerable again', () => {
-  for (const kind of [0, 1, 2]) {
+  for (const kind of [0, 1, 2, 3, 4, 5]) {
     const g = spellArena(),
       b = new t.Boss(kind, 600, 300);
     g.enemies = [b];
@@ -1545,6 +1545,8 @@ const SOUND_VARIANTS = {
   'enemy-swing': [{ kind: 'light' }, { kind: 'heavy' }],
   stone: [{ kind: 'wake' }, { kind: 'land' }],
   quill: [{ kind: 'write' }, { kind: 'blink' }],
+  toll: [{ kind: 'toll' }, { kind: 'dirge' }, { kind: 'bell' }],
+  tome: [{ kind: 'lanes' }, { kind: 'beam' }],
   burrow: [{ kind: 'down' }, { kind: 'up' }],
   explosion: [{}, { big: true }],
 };
@@ -2835,5 +2837,288 @@ test('new creatures survive a reload, travel to the coop guest and draw in every
     { x: 9, y: 9, r: 56, t: 2, armed: 0.2, arm0: 0.2, every: 0.55, cloud: true },
   ])
     assert.doesNotThrow(() => t.drawHazard(h));
+});
+// ---------- Étape 3 : gardiens du deuxième cycle ----------
+function guardianArena(kind, phase = 1) {
+  const g = meleeArena(),
+    p = g.player,
+    b = new t.Boss(kind, p.x - 200, p.y);
+  Object.assign(b, { spawn: 0, special: 99, cool: 99, bossPhase: phase });
+  g.enemies = [b];
+  g.boss = b;
+  calm(g);
+  return { g, p, b };
+}
+/** Joue l'attaque en cours jusqu'au bout ; compte les coups reçus (l'invulnérabilité est levée). */
+function playAttack(g, b, each = () => {}) {
+  let hits = 0,
+    n = 0;
+  while (b.action && n++ < 900) {
+    const hp = g.player.hp;
+    each(b.action);
+    b.update(1 / 60);
+    if (g.player.hp < hp) hits++;
+    calm(g);
+  }
+  b.special = 99;
+  return hits;
+}
+function attack(kind, phase, pattern, place = () => {}) {
+  const ctx = guardianArena(kind, phase);
+  ctx.b.pattern = pattern;
+  ctx.b.planAttack();
+  ctx.a = ctx.b.action;
+  place(ctx.p, ctx.b, ctx.a);
+  return ctx;
+}
+test('guardians alternate by cycle: floors 4 to 6 bring three new ones, each with its soul', () => {
+  assert.deepEqual(
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(t.guardianKind),
+    [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5],
+  );
+  for (let k = 0; k < 6; k++) {
+    assert.ok(t.GUARDIAN_NAMES[k] && t.GUARDIAN_PHASES[k] && t.GUARDIAN_COLORS[k], 'gardien ' + k);
+    assert.equal(typeof t.CREATURE_ART[t.GUARDIAN_ART[k]], 'function', 'dessin ' + k);
+  }
+  assert.equal(t.damageSourceName('boss4'), 'Grand Archiviste');
+  const g = fresh();
+  g.floor = 3;
+  g.nextFloor();
+  const b = bossRoom(g);
+  assert.equal(b.kind, 3);
+  assert.equal(b.name, 'Sonneur de Glas');
+  b.die();
+  assert.equal(g.player.souls[0], 1, 'la cathédrale donne toujours son pouvoir');
+});
+test('bell-ringer: the toll spares those who hug him or stand far; the dirge leaves one safe band', () => {
+  const at = (phase, d) => {
+    const { g, b } = attack(3, phase, 0);
+    g.player.x = b.x + d;
+    g.player.y = b.y;
+    return playAttack(g, b);
+  };
+  assert.equal(attack(3, 1, 0).a.type, 'ring');
+  assert.deepEqual(
+    [40, 140, 260].map(d => at(1, d)),
+    [0, 1, 0],
+  );
+  assert.deepEqual(
+    [40, 128, 210, 300].map(d => at(2, d)),
+    [1, 0, 1, 0],
+  );
+  // Rien avant la fin de l'avertissement.
+  const { g, b, a } = attack(3, 1, 0);
+  g.player.x = b.x + 140;
+  const hp = g.player.hp;
+  for (let i = 0; i < Math.floor(a.left * 60) - 1; i++) b.update(1 / 60);
+  assert.equal(g.player.hp, hp);
+});
+test('bell-ringer: bells fall one after another where the player stands', () => {
+  for (const [phase, count] of [
+    [1, 3],
+    [2, 5],
+  ]) {
+    const { g, b, a } = attack(3, phase, 1);
+    assert.equal(a.type, 'bells');
+    assert.equal(a.count, count);
+    assert.deepEqual({ ...a.points[0] }, { x: g.player.x, y: g.player.y });
+    assert.equal(playAttack(g, b), count, 'immobile, chaque cloche touche');
+    const moving = attack(3, phase, 1),
+      targets = [];
+    const hits = playAttack(moving.g, moving.b, act => {
+      if (!targets.includes(act)) {
+        targets.push(act);
+        moving.p.y += act.points[0].y > 360 ? -150 : 150;
+      }
+    });
+    assert.equal(hits, 0, 'en bougeant après chaque annonce, on les évite');
+    assert.equal(targets.length, count);
+  }
+});
+test('archivist: shelves of light across the room, with a safe row between each', () => {
+  const { g, p, b, a } = attack(4, 1, 0);
+  assert.equal(a.type, 'lanes');
+  assert.equal(a.dir, 'h');
+  assert.ok(a.centers.includes(Math.round(p.y)), 'une bande passe sous le joueur');
+  assert.ok(a.centers.length >= 3, 'elles couvrent la salle : ' + a.centers);
+  assert.ok(
+    a.centers.every((c, i) => !i || c - a.centers[i - 1] === 2 * a.w),
+    'une rangée sûre entre deux',
+  );
+  assert.equal(playAttack(g, b), 1);
+  const safe = attack(4, 1, 0, pl => (pl.y += 80));
+  assert.equal(playAttack(safe.g, safe.b), 0, 'entre deux bandes, on est à l’abri');
+  assert.equal(attack(4, 1, 2).a.dir, 'v');
+  // Phase II : les rayonnages se croisent (horizontal, puis vertical là où l'on est).
+  const twice = attack(4, 2, 0);
+  const dirs = [];
+  assert.equal(
+    playAttack(twice.g, twice.b, act => dirs.includes(act.dir) || dirs.push(act.dir)),
+    2,
+  );
+  assert.deepEqual(dirs, ['h', 'v']);
+});
+test('archivist: the reading beam is announced, then sweeps once across its arc', () => {
+  const { g, p, b, a } = attack(4, 1, 1);
+  assert.equal(a.type, 'beam');
+  const hp = p.hp;
+  for (let i = 0; i < Math.floor(a.left * 60) - 1; i++) b.update(1 / 60);
+  assert.equal(p.hp, hp, 'l’annonce ne blesse pas');
+  let firing = 0;
+  const hits = playAttack(g, b, act => (firing += act.firing ? 1 : 0));
+  assert.equal(hits, 1, 'le rayon traverse le joueur une fois');
+  assert.ok(Math.abs(firing / 60 - t.GUARDIAN_TUNING.beamTime) < 0.1, 'durée du balayage');
+  assert.equal(b.action, null);
+  const behind = attack(4, 1, 1, (pl, bo) => (pl.x = bo.x - 150));
+  assert.equal(playAttack(behind.g, behind.b), 0, 'hors de l’arc annoncé');
+  assert.ok(attack(4, 2, 1).a.sweep > a.sweep, 'phase II : un balayage plus large');
+});
+test('archivist floats at reading distance instead of walking into melee', () => {
+  const { g, p, b } = guardianArena(4);
+  b.x = p.x - 90;
+  for (let i = 0; i < 180; i++) b.update(1 / 60);
+  assert.ok(Math.hypot(b.x - p.x, b.y - p.y) > 200, 'il recule');
+  b.x = p.x - 600;
+  for (let i = 0; i < 240; i++) b.update(1 / 60);
+  assert.ok(Math.hypot(b.x - p.x, b.y - p.y) < 340, 'il revient à portée');
+});
+test('spore mother: a thorn whip in front of her; in phase II a crown with one gap', () => {
+  const front = attack(5, 1, 0);
+  assert.equal(front.a.type, 'whip');
+  assert.equal(playAttack(front.g, front.b), 1);
+  const behind = attack(5, 1, 0, (pl, bo) => (pl.x = bo.x - 120));
+  assert.equal(playAttack(behind.g, behind.b), 0, 'derrière elle');
+  const far = attack(5, 1, 0, (pl, bo) => (pl.x = bo.x + 260));
+  assert.equal(playAttack(far.g, far.b), 0, 'hors de portée');
+  const crown = attack(5, 2, 0, (pl, bo) => (pl.x = bo.x - 120));
+  assert.ok(crown.a.gap !== undefined && crown.a.arc === Math.PI);
+  assert.equal(playAttack(crown.g, crown.b), 1, 'la couronne frappe aussi derrière');
+  const gap = attack(5, 2, 0, (pl, bo, act) => {
+    pl.x = bo.x + Math.cos(act.gap) * 120;
+    pl.y = bo.y + Math.sin(act.gap) * 120;
+  });
+  assert.equal(playAttack(gap.g, gap.b), 0, 'dans la brèche');
+});
+test('spore mother: blooms leave stinging clouds; underground she hunts, then erupts', () => {
+  const bloom = attack(5, 1, 1);
+  assert.equal(bloom.a.type, 'clouds');
+  assert.equal(bloom.a.points.length, t.GUARDIAN_TUNING.clouds);
+  playAttack(bloom.g, bloom.b);
+  const clouds = bloom.g.hazards.filter(h => h.cloud);
+  assert.equal(clouds.length, t.GUARDIAN_TUNING.clouds);
+  assert.ok(clouds.every(h => h.every > 0 && h.from.key === 'boss5'));
+  // Phase II, troisième attaque : la galerie.
+  const dig = attack(5, 2, 2);
+  assert.equal(dig.a.type, 'burrow');
+  assert.equal(dig.b.buried, true);
+  const hp0 = dig.b.hp;
+  dig.b.hit(100, 0, 0);
+  assert.equal(Math.round(hp0 - dig.b.hp), 30, 'sous terre : 30 % des dégâts');
+  const seen = [];
+  const hits = playAttack(dig.g, dig.b, act => {
+    if (!seen.includes(act.type)) seen.push(act.type);
+    if (act.type === 'erupt') assert.equal(dig.b.buried, true);
+  });
+  assert.deepEqual(seen, ['burrow', 'erupt']);
+  assert.equal(hits, 1, 'elle ressort sous le joueur immobile');
+  assert.equal(dig.b.buried, false);
+  assert.ok(Math.hypot(dig.b.x - dig.p.x, dig.b.y - dig.p.y) < 20, 'elle l’a rejoint');
+  assert.equal(dig.g.hazards.filter(h => h.cloud).length, 4, 'quatre nuages à la sortie');
+  // Qui s'écarte pendant l'annonce de la sortie n'est pas touché.
+  const dodge = attack(5, 2, 2);
+  const hits2 = playAttack(dodge.g, dodge.b, act => {
+    if (act.type === 'erupt' && !act.moved) {
+      act.moved = true;
+      dodge.p.x += 200;
+    }
+  });
+  assert.equal(hits2, 0);
+});
+test('guardian attacks survive a reload, travel to the coop guest and draw in every state', () => {
+  const g = fresh();
+  g.room.obstacles = [];
+  const b = new t.Boss(4, 300, 300);
+  Object.assign(b, { spawn: 0, cool: 99, special: 99 });
+  g.enemies = [b];
+  g.boss = b;
+  b.pattern = 1;
+  b.planAttack();
+  for (let i = 0; i < 70; i++) b.update(1 / 60);
+  assert.ok(b.action.firing);
+  t.saveRun();
+  t.continueRun();
+  const back = t.game.boss;
+  assert.equal(back.kind, 4);
+  assert.ok(back.action.firing && back.action.hits.length >= 0);
+  for (let i = 0; i < 120; i++) back.update(1 / 60);
+  assert.equal(back.action, null, 'le balayage se termine après rechargement');
+  // Coop : le rayon touche chaque joueur debout une seule fois, et l'état reste sérialisable.
+  const cg = coopFixture();
+  try {
+    const [p0, p1] = cg.coopPlayers;
+    Object.assign(p0, { x: 700, y: 300, maxHp: 1e6, hp: 1e6, inv: 0, dodge: 0 });
+    Object.assign(p1, { x: 900, y: 300, maxHp: 1e6, hp: 1e6, inv: 0, dodge: 0 });
+    cg.room.obstacles = [];
+    const cb = new t.Boss(4, 300, 300);
+    Object.assign(cb, { spawn: 0, cool: 99, special: 99, bossPhase: 1 });
+    cg.enemies = [cb];
+    cg.boss = cb;
+    cb.pattern = 1;
+    cb.planAttack();
+    const hp = [p0.hp, p1.hp];
+    for (let i = 0; i < 200 && cb.action; i++) {
+      cb.update(1 / 60);
+      assert.doesNotThrow(() => JSON.stringify(t.coopStateData()));
+    }
+    assert.ok(p0.hp < hp[0] && p1.hp < hp[1], 'les deux joueurs sont balayés');
+  } finally {
+    t.coop = null;
+  }
+  // Dessin de chaque gardien et de chaque attaque (canevas simulé).
+  const g2 = meleeArena();
+  for (let kind = 0; kind < 6; kind++)
+    for (const phase of [1, 2])
+      for (let pattern = 0; pattern < 4; pattern++) {
+        const { b: gb } = attack(kind, phase, pattern);
+        gb.update(0.3);
+        assert.doesNotThrow(() => {
+          t.drawBoss(gb);
+          t.drawBossIntent(gb);
+        }, `gardien ${kind} phase ${phase} attaque ${pattern}`);
+      }
+  const fx = [
+    { type: 'ring', x: 9, y: 9, r0: 0, r1: 85, color: '#fff', life: 0.3, max: 0.55 },
+    { type: 'ring', x: 9, y: 9, r0: 95, r1: 190, color: '#fff', life: 0.3, max: 0.55 },
+    { type: 'bell', x: 9, y: 9, r: 46, color: '#fff', life: 0.3, max: 0.5 },
+    { type: 'lanes', dir: 'v', centers: [100, 260], w: 80, color: '#fff', life: 0.3, max: 0.45 },
+    {
+      type: 'whip',
+      x: 9,
+      y: 9,
+      angle: 0,
+      arc: 1,
+      r: 200,
+      gap: null,
+      gapArc: 0,
+      color: '#fff',
+      life: 0.2,
+      max: 0.35,
+    },
+    {
+      type: 'whip',
+      x: 9,
+      y: 9,
+      angle: 0,
+      arc: Math.PI,
+      r: 200,
+      gap: 2,
+      gapArc: 0.5,
+      color: '#fff',
+      life: 0.2,
+      max: 0.35,
+    },
+  ];
+  g2.spellEffects = fx;
+  assert.doesNotThrow(() => t.drawSpellEffects());
 });
 console.log(`${count} regression checks passed.`);
