@@ -928,6 +928,45 @@ table.runs i {
 .options-list label {
   font-size: 15px;
 }
+.options-list input[type='checkbox'] {
+  accent-color: var(--foam);
+}
+/* Réglages du son : trois curseurs couleur écume (interaction), valeurs alignées. */
+.sound-options {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding: 8px 14px 4px;
+  border: 1px solid var(--line);
+  background: rgba(6, 16, 26, 0.55);
+}
+.sound-options legend {
+  padding: 0 6px;
+  font-family: var(--display);
+  font-size: 19px;
+  color: var(--amber);
+}
+.volume-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 170px) 1fr 48px;
+  align-items: center;
+  gap: 12px;
+}
+.volume-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--foam);
+  cursor: pointer;
+}
+.volume-row output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--foam);
+}
+.option-note {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
 .options-list select {
   width: 100%;
   padding: 10px;

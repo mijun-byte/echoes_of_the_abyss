@@ -201,23 +201,40 @@ function mainMenu() {
     dh.textContent = d ? 'Meilleur score : ' + scoreFmt(d.best) : 'Un nouveau donjon aujourd’hui';
   }
 }
+const VOLUME_OPTIONS = [
+  ['masterVolume', 'Volume général'],
+  ['sfxVolume', 'Effets sonores'],
+  ['musicVolume', 'Musique et ambiance'],
+];
 function options() {
-  const st = settings();
+  const st = settings(),
+    slider = ([id, label]) =>
+      `<label class="volume-row" for="${id}"><span>${label}</span><input id="${id}" type="range" min="0" max="100" step="5" value="${volumeSetting(id)}"><output id="${id}Out" for="${id}">${volumeSetting(id)} %</output></label>`;
   showModal(
-    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select></div><button id="saveOpt" class="btn-primary">Enregistrer</button>`,
+    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select></div><button id="saveOpt" class="btn-primary">Enregistrer</button>`,
   );
+  // Les volumes s'appliquent pendant le glissement et sont enregistrés au relâchement.
+  for (const [id] of VOLUME_OPTIONS) {
+    const input = $('#' + id),
+      out = $('#' + id + 'Out');
+    input.oninput = () => {
+      const v = Number(input.value);
+      settings()[id] = Number.isFinite(v) ? clamp(Math.round(v), 0, 100) : volumeSetting(id);
+      out.textContent = settings()[id] + ' %';
+      applyVolumes();
+    };
+    input.onchange = () => {
+      input.oninput();
+      saveSettings({ [id]: settings()[id] });
+      if (id !== 'musicVolume') playSound('pickup', { rarity: 2 });
+    };
+  }
   $('#saveOpt').onclick = () => {
-    try {
-      localStorage.setItem(
-        SETTINGS,
-        JSON.stringify({
-          shake: $('#shakeOpt').checked,
-          flashes: $('#flashOpt').checked,
-          quality: $('#qualityOpt').value,
-        }),
-      );
-    } catch {}
-    settingsCache = null;
+    saveSettings({
+      shake: $('#shakeOpt').checked,
+      flashes: $('#flashOpt').checked,
+      quality: $('#qualityOpt').value,
+    });
     hideModal();
     if (game) game.paused = false;
   };
@@ -268,6 +285,7 @@ function metaMenu() {
             if (k === 'bow') mm.bowUnlocked = true;
             try {
               localStorage.setItem(META, JSON.stringify(mm));
+              audio('purchase');
             } catch {}
             metaMenu();
           }
@@ -509,6 +527,7 @@ function bankShop(message = '') {
           if (it.weaponType) m.startWeapon = it.weaponType;
           try {
             localStorage.setItem(META, JSON.stringify(m));
+            audio('purchase');
             bankShop(it.name + ' acheté !');
           } catch {
             bankShop('Achat non enregistré : stockage indisponible.');
