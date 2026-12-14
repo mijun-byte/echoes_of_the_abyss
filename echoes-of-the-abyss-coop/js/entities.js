@@ -684,6 +684,7 @@ class Enemy {
   }
   hit(d, a, k = 80, source = null) {
     if (this.dead || this.phaseShift > 0) return;
+    if (this.training) this.trainingHits = (this.trainingHits || 0) + 1;
     if (this.affix === 'armored') d *= 0.6;
     if (this instanceof Boss && (this.bossPhase || 1) === 1 && this.hp > this.maxHp * 0.5)
       d = Math.min(d, this.hp - this.maxHp * 0.5);
@@ -696,7 +697,7 @@ class Enemy {
     this.hitKick = 0.12;
     this.x += Math.cos(a) * k * 0.035;
     this.y += Math.sin(a) * k * 0.035;
-    game.stats.damage += d;
+    if (!this.training) game.stats.damage += d;
     game.texts.push(new FloatText(this.x, this.y - 20, Math.round(d), crit ? '#ffd85c' : '#fff'));
     burst(this.x, this.y, this.elite ? '#c85cff' : '#c45b55', 5);
     audio('hit', {
@@ -719,7 +720,7 @@ class Enemy {
     return game.player.weapon.base.damage * game.player.damageMul;
   }
   die() {
-    if (this.dead) return;
+    if (this.dead || this.training) return; // le mannequin d'entraînement ne meurt pas
     this.dead = true;
     game.player.kills++;
     game.stats.kills++;
@@ -748,6 +749,16 @@ class Enemy {
     game.checkClear();
   }
   update(dt) {
+    if (this.training) {
+      // Mannequin d'entraînement : immobile, inoffensif, increvable ; il revient à sa place.
+      this.hp = this.maxHp;
+      this.burnLeft = this.slowLeft = this.stun = 0;
+      this.flash -= dt;
+      this.hitKick = Math.max(0, this.hitKick - dt);
+      this.x += (this.homeX - this.x) * Math.min(1, dt * 6);
+      this.y += (this.homeY - this.y) * Math.min(1, dt * 6);
+      return;
+    }
     if (this.dead || statusTick(this, dt)) return;
     if (this.stun > 0) {
       this.stun = Math.max(0, this.stun - dt);
@@ -871,7 +882,8 @@ class Enemy {
     moveEntity(this, (dx / l) * enemySpeed(this) * dt, (dy / l) * enemySpeed(this) * dt);
   }
   draw() {
-    drawEnemy(this);
+    if (this.training) drawTrainingDummy(this);
+    else drawEnemy(this);
   }
 }
 function pointSegmentDistance(p, a, b) {

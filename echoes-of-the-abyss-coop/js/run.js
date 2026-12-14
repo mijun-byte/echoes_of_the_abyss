@@ -47,6 +47,7 @@ function startGame(opts = {}) {
   if (!opts || opts.type) opts = {};
   game = null;
   $('#achievementToast').textContent = '';
+  $('#tutorial').classList.add('hidden');
   hideModal();
   $('#mainMenu').classList.add('hidden');
   $('#hud').classList.remove('hidden');
@@ -56,6 +57,7 @@ function startGame(opts = {}) {
   } finally {
     if (opts.daily) coopBuildMeta = null;
   }
+  if (opts.tutorial && !opts.daily) startTutorial(game);
   saveRun();
 }
 function loop(t) {
@@ -235,6 +237,7 @@ class Game {
     if (this.paused) return;
     this.handleDoors();
     this.handleInteraction();
+    if (this.tutorial) tutorialFrame(this);
     this.shake *= 0.88;
     updateHud();
   }
@@ -453,7 +456,7 @@ function saveRun() {
       rooms,
       roomKey: game.room.gx + ',' + game.room.gy,
       drops: game.drops.map(serialDrop),
-      enemies: game.enemies.filter(e => !e.dead),
+      enemies: game.enemies.filter(e => !e.dead && !e.training), // jamais le mannequin
       hazards: game.hazards,
       elapsed: performance.now() - game.start,
     }),

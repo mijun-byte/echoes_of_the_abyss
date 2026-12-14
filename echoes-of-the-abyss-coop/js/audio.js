@@ -1064,7 +1064,7 @@ function desiredAmbience() {
   const mood =
     game.boss && !game.boss.dead
       ? 'boss'
-      : (game.enemies || []).some(e => !e.dead)
+      : (game.enemies || []).some(e => !e.dead && !e.training)
         ? 'combat'
         : 'calm';
   return { kind: AMBIENCES[kind] ? kind : 'cathedral', mood };

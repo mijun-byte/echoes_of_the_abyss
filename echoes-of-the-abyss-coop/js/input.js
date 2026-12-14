@@ -60,7 +60,8 @@ document.addEventListener('mouseup', e => {
 C.oncontextmenu = e => e.preventDefault();
 $('#mainMenu').addEventListener('click', e => {
   let a = e.target.closest?.('[data-action]')?.dataset.action;
-  if (a === 'new') startGame();
+  // Un nouveau joueur commence par l'entraînement guidé (passable).
+  if (a === 'new') startGame(tutorialWanted() ? { tutorial: true } : {});
   if (a === 'continue') continueRun();
   if (a === 'options') options();
   if (a === 'help') help();

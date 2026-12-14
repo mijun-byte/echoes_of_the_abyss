@@ -196,7 +196,7 @@ function updateHud() {
       shrine: 'Autel de sang',
       fountain: 'Fontaine',
     }[game.room.type] || 'Crypte');
-  let n = game.enemies.filter(e => !e.dead).length;
+  let n = game.enemies.filter(e => !e.dead && !e.training).length;
   $('#enemyText').textContent = game.room.locked
     ? `${n} ennemi${n > 1 ? 's' : ''} restant${n > 1 ? 's' : ''}`
     : '';

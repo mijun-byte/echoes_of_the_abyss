@@ -19,6 +19,7 @@
     'js/hud.js',
     'js/menus.js',
     'js/controls.js',
+    'js/tutorial.js',
     'js/input.js',
     'js/coop.js',
     'js/backup.js',

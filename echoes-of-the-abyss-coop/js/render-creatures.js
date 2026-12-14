@@ -984,6 +984,78 @@ function enemySize(e) {
     (e.elite ? 1.15 : 1)
   );
 }
+/** Mannequin de l'entraînement : poteau, sac de toile et cible peinte ; il vacille quand on le frappe. */
+function drawTrainingDummy(e) {
+  const t = performance.now() / 1000,
+    lean = Math.sin(t * 38) * Math.max(0, e.hitKick) * 1.6,
+    x = e.x,
+    y = e.y;
+  X.save();
+  // Ombre et, tant qu'il reste à le frapper, un anneau d'écume (couleur des interactions).
+  X.fillStyle = 'rgba(0,0,0,.38)';
+  X.beginPath();
+  X.ellipse(x, y + 26, 24, 8, 0, 0, 7);
+  X.fill();
+  if (game.tutorial && !game.tutorial.over && !game.tutorial.done.attack) {
+    X.strokeStyle = hexA('#7df3e1', 0.55 + Math.sin(t * 4) * 0.25);
+    X.lineWidth = 2;
+    X.setLineDash([6, 5]);
+    X.lineDashOffset = -t * 18;
+    X.beginPath();
+    X.ellipse(x, y + 26, 34, 12, 0, 0, 7);
+    X.stroke();
+    X.setLineDash([]);
+  }
+  X.translate(x, y + 26);
+  X.rotate(lean);
+  // Poteau et traverse en bois noyé.
+  X.fillStyle = '#3b2c1f';
+  X.fillRect(-4, -58, 8, 58);
+  X.fillRect(-22, -40, 44, 6);
+  X.fillStyle = '#56412c';
+  X.fillRect(-4, -58, 3, 58);
+  // Sac de toile.
+  X.fillStyle = '#8b7452';
+  X.strokeStyle = '#2a1f14';
+  X.lineWidth = 2;
+  X.beginPath();
+  X.ellipse(0, -30, 15, 19, 0, 0, 7);
+  X.fill();
+  X.stroke();
+  // Cible peinte : ambre et rubis.
+  for (const [r, c] of [
+    [11, '#f0b455'],
+    [7.5, '#e0466e'],
+    [4, '#f0b455'],
+  ]) {
+    X.fillStyle = c;
+    X.beginPath();
+    X.arc(0, -30, r, 0, 7);
+    X.fill();
+  }
+  // Tête et cordes.
+  X.fillStyle = '#9c845c';
+  X.beginPath();
+  X.arc(0, -56, 8, 0, 7);
+  X.fill();
+  X.stroke();
+  X.strokeStyle = '#c9b48a';
+  X.lineWidth = 1.5;
+  X.beginPath();
+  X.moveTo(-13, -40);
+  X.lineTo(13, -36);
+  X.moveTo(-12, -20);
+  X.lineTo(12, -24);
+  X.stroke();
+  if (e.flash > 0) {
+    X.globalCompositeOperation = 'lighter';
+    X.fillStyle = `rgba(255,255,255,${clamp(e.flash * 6, 0, 0.6)})`;
+    X.beginPath();
+    X.ellipse(0, -32, 17, 26, 0, 0, 7);
+    X.fill();
+  }
+  X.restore();
+}
 function drawEnemy(e) {
   if (e.dead) return;
   const t = performance.now() / 1000,

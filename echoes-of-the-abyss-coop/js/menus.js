@@ -259,8 +259,9 @@ function help() {
  <h3>Les salles</h3><p>Les portes s’illuminent de la couleur de la salle voisine : rubis pour un gardien ou un autel de sang, ambre pour un marchand ou un trésor, écume pour une fontaine. Les piliers bloquent les tirs ; les bassins ralentissent les marcheurs mais pas les créatures volantes. Les élites peuvent porter un affixe : Véloce, Blindé, Explosif ou Scissipare.</p>
  <h3>Pactes et expédition du jour</h3><p>Les pactes rendent l’abîme plus cruel et augmentent l’or, les éclats et le score. L’expédition du jour propose le même donjon à tout le monde, sans achats permanents : compare ton score avec tes amis.</p>
  <h3>Pouvoirs et sorts</h3><p>Chaque gardien vaincu t’offre son pouvoir : ${keyHtml('soul1')}, ${keyHtml('soul2')}, ${keyHtml('soul3')} pour choisir, clic droit pour lancer. Sorts achetés : ${keyHtml('fireball')} boule de feu, ${keyHtml('lightning')} foudre, ${keyHtml('earth')} terre. Feu puis foudre : surcharge. Terre puis laser : +25% de dégâts. Après un gardien, encaisse ton or ou poursuis la descente ; la mort fait perdre l’or non encaissé.</p>
- <p><a href="CREDITS-IMAGES.html" target="_blank" rel="noopener">Crédits des images et polices</a></p><button id="closeHelp">Retour</button>`);
+ <p><a href="CREDITS-IMAGES.html" target="_blank" rel="noopener">Crédits des images et polices</a></p><div class="custom-actions"><button id="replayTutorial">Revoir l’entraînement</button><button id="closeHelp">Retour</button></div>`);
   $('#closeHelp').onclick = () => hideModal();
+  $('#replayTutorial').onclick = () => startGame({ tutorial: true });
 }
 function metaMenu() {
   const m = loadMeta(),
