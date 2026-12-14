@@ -2,7 +2,19 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : préparation du chantier
+## Dernière mise à jour : le son
+
+Le jeu a maintenant des sons et une ambiance sous-marine. Tout est créé en direct par le navigateur : aucun fichier audio à télécharger, et ça marche hors ligne.
+
+- **Des sons qui disent ce qui se passe** : chaque arme a son bruit (épée qui siffle, hache lourde, corde de l’arc, bâton magique), les coups critiques tintent comme du cristal, le dash fait un souffle de bulles et la blessure un choc sourd. Les objets sonnent plus richement selon leur rareté, du commun au légendaire. Autels, autel de sang, malédiction, coffre, fontaine, portes qui se ferment puis se rouvrent, montée de niveau, choix d’écho, relance, sorts, surcharge, âmes, gardiens (arrivée, attaque annoncée, impact, phase II, mort) et fin d’expédition ont chacun le leur.
+- **Une ambiance par biome**, en boucle : orgue noyé et cloches pour la Cathédrale, boîte à musique et pages froissées pour les Archives, marimba et bulles pour le Jardin. Une pulsation grave s’ajoute pendant les combats, et un battement de cœur face aux gardiens. En pause, la musique s’assourdit comme entendue sous l’eau.
+- **Trois volumes dans Options** : général, effets sonores, musique et ambiance. Ils sont sauvegardés.
+- **Le son se coupe** quand l’onglet n’est pas affiché, et reprend au retour.
+- **En coop**, l’invité entend les sons de la partie : ceux de l’hôte arrivent avec l’état du jeu. Ce qui ne concerne qu’un joueur (ramassage, achat, montée de niveau) ne sonne que chez lui. Le serveur coop n’a pas besoin d’être mis à jour.
+- Le navigateur n’autorise le son qu’après un premier clic ou une première touche : c’est normal si le menu est silencieux au tout début.
+- Tes réglages, sauvegardes, achats et apparences sont conservés.
+
+## Mise à jour : préparation du chantier
 
 Rien ne change dans la façon de jouer : cette version range le code pour pouvoir améliorer le jeu sans rien casser.
 
@@ -247,7 +259,9 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**96 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **5 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket. Ces contrôles ne remplacent pas une longue session de jeu pour affiner l’équilibrage.
+**108 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **6 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+
+Pour le son : chaque effet est vérifié audible, sans saturation et bien terminé à la fin prévue ; tous les sons demandés par le jeu existent ; les volumes sont sauvegardés sans effacer les autres réglages ; l’ambiance change avec le biome, le combat et les gardiens ; le son s’arrête quand l’onglet est masqué ; en coop, l’invité entend bien les sons de l’hôte. Le son n’utilise jamais le hasard du jeu : l’expédition du jour reste la même pour tout le monde. Ces contrôles ne remplacent pas une longue session de jeu pour affiner l’équilibrage.
 
 Le découpage du code a été vérifié en comparant des captures prises avec un hasard et une horloge figés : menus, salle de départ, combat, gardien, inventaire et pause sont **identiques au pixel près** avant et après. Le chargement a aussi été vérifié en ouvrant `index.html` directement et avec un ancien `boot.js` resté en cache.
 
@@ -261,7 +275,7 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | --- | --- |
 | `js/core.js` | Canevas, outils, état global, réglages, hasard déterministe, stockage |
 | `js/data.js` | Armes, objets, échos, pactes, boutique, sorts, apparences, défis |
-| `js/audio.js` | Son |
+| `js/audio.js` | Son : effets synthétisés, ambiances par biome, volumes, coupure en arrière-plan |
 | `js/rooms.js` | Obstacles, peuplement des salles, génération du donjon |
 | `js/entities.js` | Joueur, armes, projectiles, ennemis, gardiens, statuts, butin |
 | `js/run.js` | Classe `Game`, boucle principale, sauvegarde, score, encaissement |
@@ -287,8 +301,10 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 96 contrôles de logique, sans dépendance.
+- `npm run test:logic` : seulement les 108 contrôles de logique, sans dépendance.
 - `npm run screenshots` : 11 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause).
 - `npm run format` : remet en forme le code avec Prettier.
+
+**Ajouter un son.** Dans `js/audio.js`, ajoute une recette dans `SFX` (oscillateurs, bruit filtré et cloches avec `sTone`, `sNoise`, `sBell`), puis appelle `audio('nom', { x })` dans le jeu, `x` plaçant le son à gauche ou à droite. Les tests refusent un nom inconnu, une recette jamais jouée et un son qui ne s’arrête pas.
 
 La variable `ABYSS_CHROMIUM_PATH` permet d’utiliser un Chromium précis pour les tests navigateur. Les tests n’ajoutent leurs accès internes (`window.__test`) qu’à la copie des fichiers servie par leur serveur temporaire, jamais au jeu publié.
