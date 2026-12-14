@@ -6,7 +6,7 @@ La version de ce dossier ajoute **Coop en ligne · 2 joueurs** au menu. Le site 
 
 Dans `https://github.com/mijun-byte/echoes_of_the_abyss`, utilise **Add file → Upload files** pour remplacer les fichiers du jeu par le contenu de ce dossier, puis valide avec **Commit changes**.
 
-`index.html`, `game.js`, `style.css`, `coop-config.js`, `render.yaml`, `assets/` et `server/` doivent être à la racine du dépôt. N’envoie ni le ZIP lui-même ni un dossier supplémentaire autour de ces fichiers. Le dossier `server/node_modules` n’est pas à envoyer.
+`index.html`, `boot.js`, `build.json`, `game.js`, `style.css`, `coop-config.js`, `render.yaml` et les dossiers `js/`, `assets/` et `server/` doivent rester ensemble dans le même dossier. N’envoie ni le ZIP lui-même ni un dossier supplémentaire autour de ces fichiers. Le dossier `server/node_modules` n’est pas à envoyer.
 
 Attends la fin du déploiement GitHub Pages. Le lien du jeu reste :
 

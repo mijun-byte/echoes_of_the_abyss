@@ -1,8 +1,17 @@
 # Echoes of the Abyss — Reborn · Progression & Boutique
 
-Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `game.js`, `style.css` et le dossier `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
+Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Nouvelle mise à jour : « Vitrail englouti »
+## Dernière mise à jour : préparation du chantier
+
+Rien ne change dans la façon de jouer : cette version range le code pour pouvoir améliorer le jeu sans rien casser.
+
+- **Le code est découpé en 14 fichiers** dans le dossier `js/` (socle, données, son, salles, entités, expédition, rendu, interface, menus, commandes, coop, démarrage). Le jeu marche toujours en ouvrant `index.html` directement, sans serveur.
+- **Images inutiles supprimées** : sept images qui n’étaient jamais affichées (dont une image protégée d’un autre jeu) et l’ancien fond du menu. Le jeu se télécharge plus vite.
+- **Le code de triche ABYSSE10M est réservé au mode développeur** : ajoute `?dev=1` à la fin de l’adresse du jeu pour faire apparaître le champ dans la boutique (voir « Tester immédiatement » plus bas).
+- Tes sauvegardes, achats et apparences sont conservés.
+
+## Mise à jour : « Vitrail englouti »
 
 ### Nouvelle direction artistique
 
@@ -51,7 +60,7 @@ Au menu principal, ouvre **Roulette de l’Abîme**. Choisis 100, 1 000 ou 10 00
 - La mise doit être couverte par la banque. Les boutons sont bloqués pendant les 3,8 secondes d’animation.
 - Le tirage et le nouveau solde sont sauvegardés ensemble avant l’animation. Recharger ou fermer le jeu pendant qu’elle tourne conserve la perte ou le gain ; le dernier résultat reste consultable à la réouverture. Si la sauvegarde échoue, la mise n’est pas effectuée.
 
-Pour essayer : utilise **ABYSSE10M** dans la boutique, puis retourne au menu et ouvre la roulette. Tes équipements, accessoires et expédition sauvegardée sont conservés.
+Pour essayer : en mode développeur (`?dev=1`), utilise **ABYSSE10M** dans la boutique, puis retourne au menu et ouvre la roulette. Tes équipements, accessoires et expédition sauvegardée sont conservés.
 
 ## Nouvelle mise à jour : combat et accessoires
 
@@ -135,7 +144,7 @@ Les 15 objets passifs ramassables ont des icônes distinctes : bague, bottes, am
 
 Les deux armes peuvent aussi apparaître en butin et chez le marchand, sans achat de déblocage préalable. Elles bénéficient des raretés et des bonus de dégâts. La vitesse d’attaque réduit la charge du laser et sa récupération ; sa charge garde un minimum de 0,25 s. Le laser traverse les ennemis mais s’arrête aux murs. Il tire un seul rayon, sans effet du bonus de projectiles supplémentaires.
 
-Pour les essayer tout de suite : ouvre la boutique, utilise **ABYSSE10M**, achète le déblocage, puis choisis l’arme dans **« Arme de la prochaine expédition »**. Lance une **nouvelle partie**. Une partie sauvegardée conserve son arme actuelle. Remplacer la hache rend immédiatement la vitesse normale sans perdre les bonus des bottes ou améliorations.
+Pour les essayer tout de suite : en mode développeur (`?dev=1`), ouvre la boutique, utilise **ABYSSE10M**, achète le déblocage, puis choisis l’arme dans **« Arme de la prochaine expédition »**. Lance une **nouvelle partie**. Une partie sauvegardée conserve son arme actuelle. Remplacer la hache rend immédiatement la vitesse normale sans perdre les bonus des bottes ou améliorations.
 
 Une jauge indique la charge du laser. Les effets spéciaux de chaque arme et leurs statistiques figurent dans l’inventaire. La charge est annulée lors d’une pause, d’un changement de salle, d’un changement d’arme ou d’une reprise de sauvegarde.
 
@@ -143,7 +152,9 @@ Une jauge indique la charge du laser. Les effets spéciaux de chaque arme et leu
 
 23 icônes issues de **Game-icons.net**, distribuées sous **CC BY 3.0**, sont incluses dans `assets/icons`. Elles fonctionnent hors ligne. Les couleurs ont été adaptées à l’interface du jeu, les silhouettes conservées. Sources et attributions individuelles : **CREDITS-IMAGES.html**, également accessible depuis « Comment jouer ».
 
-## Tester immédiatement : code de triche
+## Tester immédiatement : code de triche (mode développeur)
+
+Le code n’apparaît qu’en mode développeur. Ajoute `?dev=1` à la fin de l’adresse, par exemple `https://mijun-byte.github.io/echoes_of_the_abyss/echoes-of-the-abyss-coop/?dev=1`, ou `index.html?dev=1` en local.
 
 1. Depuis le menu, ouvre **Boutique · équipements permanents**.
 2. Dans le champ « Code de triche », saisis **ABYSSE10M**, puis clique sur **Activer le code** (ou appuie sur Entrée).
@@ -236,18 +247,48 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-Syntaxe JavaScript vérifiée. **92 contrôles automatisés de logique réussis**, avec un DOM et un Canvas simulés. Ils couvrent notamment la progression, l’encaissement, les achats, le code de triche, les sorts, les nouvelles armes, les icônes, la sauvegarde et le ramassage.
+**96 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **5 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket. Ces contrôles ne remplacent pas une longue session de jeu pour affiner l’équilibrage.
 
-Pour les relancer avec Node.js : `node tests/regression.cjs`.
+Le découpage du code a été vérifié en comparant des captures prises avec un hasard et une horloge figés : menus, salle de départ, combat, gardien, inventaire et pause sont **identiques au pixel près** avant et après. Le chargement a aussi été vérifié en ouvrant `index.html` directement et avec un ancien `boot.js` resté en cache.
 
-Un **test dans Chromium réel** a également réussi : saisie du code, boutique de 14 articles, chargement des images, achats et sélection d’arme, charge du laser et dégâts sur deux cibles, inventaire, butin, sauvegarde/reprise et accès à la boutique dans une fenêtre de 1000 × 650. Les captures ont été inspectées pour vérifier la lisibilité des icônes et des interfaces. Ce contrôle ne remplace pas une longue session de jeu pour affiner l’équilibrage.
+## Pour les développeurs
 
-Le test navigateur optionnel est fourni dans `tests/browser.cjs`. Il nécessite Playwright et un navigateur Chromium installés pour le développement ; ces dépendances ne sont pas nécessaires pour jouer en ouvrant index.html. Le test ajoute ses accès internes uniquement à la copie de game.js servie par son serveur temporaire.
+Rien de tout ceci n’est nécessaire pour jouer.
 
-La personnalisation a aussi été vérifiée dans Chromium : 20 boutons de couleur, aperçu réactif, sauvegarde et rechargement, annulation, remise aux couleurs d’origine, modification depuis Pause, reprise de partie, statistiques conservées et affichage en fenêtre réduite. Test optionnel : `node tests/customization-browser.cjs` (mêmes dépendances que le test navigateur précédent).
+**Organisation du code.** `boot.js` lit la version dans `build.json`, puis charge `style.css` et les scripts de la liste `GAME_SCRIPTS`, dans l’ordre. Ce sont des scripts classiques qui partagent la même portée : chaque fichier peut utiliser ce que les fichiers précédents déclarent. L’ordre compte, notamment pour `js/coop.js`, qui complète des fonctions déclarées avant lui. `js/main.js` démarre le jeu une fois tout chargé. L’ancien `game.js` ne sert plus qu’à relancer le chargeur pour les navigateurs qui ont encore l’ancien `boot.js` en cache ; il pourra être supprimé plus tard.
 
-Les nouveaux ajouts ont été vérifiés dans Chromium avec `tests/features-browser.cjs` : huit défis, accessoires offerts et gagnés, échanges par Tab et inventaire, phase II, contrepartie des reliques, sauvegarde/reprise et fenêtre réduite. Les 92 contrôles de logique couvrent aussi les combos, les recharges conservées, les attaques des boss et les déblocages permanents.
+| Fichier | Contenu |
+| --- | --- |
+| `js/core.js` | Canevas, outils, état global, réglages, hasard déterministe, stockage |
+| `js/data.js` | Armes, objets, échos, pactes, boutique, sorts, apparences, défis |
+| `js/audio.js` | Son |
+| `js/rooms.js` | Obstacles, peuplement des salles, génération du donjon |
+| `js/entities.js` | Joueur, armes, projectiles, ennemis, gardiens, statuts, butin |
+| `js/run.js` | Classe `Game`, boucle principale, sauvegarde, score, encaissement |
+| `js/render-world.js` | Décor, vitraux, éclairage, atmosphère, mini-carte |
+| `js/render-creatures.js` | `CREATURE_ART`, joueur, accessoires, armes tenues |
+| `js/render-fx.js` | Projectiles, sorts, dangers, butin, autels, scène du menu |
+| `js/hud.js` | Interface en jeu et fenêtres |
+| `js/menus.js` | Menus, boutique, sanctuaire, roulette, pause, inventaire |
+| `js/input.js` | Clavier et souris |
+| `js/coop.js` | Coop en ligne |
+| `js/main.js` | Démarrage |
 
-Test supplémentaire : `tests/roulette-browser.cjs` vérifie les mises, les verrouillages pendant l’animation, les résultats, le rechargement pendant un tirage et les petites fenêtres.
+**À chaque livraison**, change la version dans `build.json`, dans `boot.js` (version de secours pour `file://`) et dans `index.html` : un contrôle automatique vérifie qu’elles sont identiques. Sinon les joueurs gardent l’ancienne version en cache.
 
-La coop a été vérifiée avec deux processus Chromium distincts et un vrai relais WebSocket local. Les 92 contrôles de logique incluent désormais le chargement des profils, le butin individuel, la mort des deux joueurs, les changements d’étage et l’encaissement avec reprise sur erreur. Le test serveur contrôle les salons, les rôles, les origines autorisées et les paquets invalides. Voir `COOP-DEPLOIEMENT.md` pour l’installation et les limites de la version.
+**Installer les outils** (Node.js 22 ou plus) :
+
+```bash
+npm ci
+npx playwright install chromium
+npm ci --prefix server
+```
+
+**Commandes utiles** :
+
+- `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
+- `npm run test:logic` : seulement les 96 contrôles de logique, sans dépendance.
+- `npm run screenshots` : 11 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause).
+- `npm run format` : remet en forme le code avec Prettier.
+
+La variable `ABYSS_CHROMIUM_PATH` permet d’utiliser un Chromium précis pour les tests navigateur. Les tests n’ajoutent leurs accès internes (`window.__test`) qu’à la copie des fichiers servie par leur serveur temporaire, jamais au jeu publié.
