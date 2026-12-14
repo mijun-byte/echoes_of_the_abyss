@@ -182,6 +182,16 @@ const server = createGameServer(
     });
     await shot('14-sauvegarde');
 
+    // Commandes : une touche ajoutée au dash, et l'écoute d'une nouvelle touche.
+    await page.evaluate(() => {
+      window.bindKey('dash', 'shift');
+      __test.options();
+      document.getElementById('controlsOpt').click();
+      document.querySelector('[data-bind=map]').click();
+    });
+    await shot('15-commandes');
+    await page.evaluate(() => window.saveSettings({ bindings: null }));
+
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
       `${shots.length} captures enregistrées dans ${path.relative(ROOT, outDir) || '.'}/`,

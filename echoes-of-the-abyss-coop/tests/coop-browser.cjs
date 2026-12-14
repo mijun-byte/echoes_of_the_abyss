@@ -157,7 +157,16 @@ const server = createGameServer(
     await guest.keyboard.up('d');
     await guest.waitForFunction(x => __test.game.player.x > x + 20, x);
     assert.ok(await host.evaluate(x => __test.game.coopPlayers[1].x > x + 20, x));
-    console.log('guest movement');
+    // Touches changées chez l'invité : traduites avant l'envoi, l'hôte ne voit que les touches habituelles.
+    await guest.evaluate(() => window.bindKey('right', 'l'));
+    const x2 = await guest.evaluate(() => __test.game.player.x);
+    await guest.keyboard.down('l');
+    await guest.waitForTimeout(450);
+    await guest.keyboard.up('l');
+    await guest.waitForFunction(x => __test.game.player.x > x + 20, x2);
+    assert.ok(await host.evaluate(x => __test.game.coopPlayers[1].x > x + 20, x2));
+    await guest.evaluate(() => window.saveSettings({ bindings: null }));
+    console.log('guest movement (default and rebound keys)');
     await guest.keyboard.press('Tab');
     await guest.waitForFunction(() => __test.game.player.weapon.type === 'sword');
     assert.equal(await host.evaluate(() => __test.game.coopPlayers[1].weapon.type), 'sword');

@@ -84,7 +84,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS}`,
 );
 
 let count = 0;
@@ -2100,5 +2100,138 @@ test('import keeps the old progression when the browser storage refuses to write
     storage.setItem = realSet;
   }
   for (const key of t.BACKUP_KEYS) assert.equal(data.get(key) ?? null, mine[key], key);
+});
+/* ---------- Commandes (étape 2) ---------- */
+const keyEv = (key, code = key.length === 1 ? 'Key' + key.toUpperCase() : key) => ({ key, code });
+function freshControls() {
+  data.clear();
+  t.resetSettingsCache();
+  t.controlReset();
+  for (const k of Object.keys(t.keys)) delete t.keys[k];
+}
+test('default keys behave exactly like before, AZERTY and QWERTY', () => {
+  freshControls();
+  const expect = {
+    z: 'z',
+    w: 'z',
+    ArrowUp: 'z',
+    q: 'q',
+    a: 'q',
+    ArrowLeft: 'q',
+    s: 's',
+    ArrowDown: 's',
+    d: 'd',
+    ArrowRight: 'd',
+    ' ': ' ',
+    e: 'e',
+    Tab: 'tab',
+    f: 'f',
+    r: 'r',
+    t: 't',
+    1: '1',
+    2: '2',
+    3: '3',
+    i: 'i',
+    m: 'm',
+    Escape: 'escape',
+    '&': '1',
+    é: '2',
+    '"': '3',
+    W: 'z',
+    p: 'p',
+    Enter: 'enter',
+  };
+  for (const [key, canon] of Object.entries(expect))
+    assert.equal(t.controlKey(keyEv(key)), canon, key);
+  assert.equal(t.settings().bindings, null);
+  assert.equal(t.keyName('interact'), 'E');
+  assert.equal(t.keyName('dash'), 'Espace');
+  assert.equal(t.keyName('up'), 'Z');
+  // Les touches par défaut n'apparaissent qu'une fois.
+  const all = t.CONTROL_ACTIONS.flatMap(a => t.controlBindings()[a.id]);
+  assert.equal(new Set(all).size, all.length);
+});
+test('rebinding: a key serves one action, removed keys stop working, labels follow', () => {
+  freshControls();
+  assert.equal(t.bindKey('dash', 'shift'), 'Maj : Dash.');
+  assert.equal(t.controlKey(keyEv('Shift', 'ShiftLeft')), ' ');
+  assert.equal(t.controlKey(keyEv(' ', 'Space')), ' ', 'Espace reste aussi lié au dash');
+  assert.match(
+    t.bindKey('up', 'i'),
+    /I : Aller en haut\. Attention : « Inventaire » n’a plus de touche\./,
+  );
+  assert.equal(t.controlKey(keyEv('i')), 'z');
+  assert.match(t.bindKey('interact', 'f'), /retirée|plus de touche/);
+  assert.equal(t.keyName('fireball'), '—');
+  assert.equal(t.controlKey(keyEv('f')), 'e');
+  // Retirer W du haut : W ne fait plus rien (le jeu lisait keys.w directement).
+  t.saveSettings({ bindings: { ...t.controlBindings(), up: ['z', 'arrowup', 'i'] } });
+  assert.equal(t.controlKey(keyEv('w')), null);
+  // Une touche affichée en HTML est échappée.
+  t.saveSettings({ bindings: { ...t.controlBindings(), map: ['<'] } });
+  assert.equal(t.keyHtml('map'), '&lt;');
+  // Enregistré avec les autres réglages, et relu après un rechargement.
+  t.resetSettingsCache();
+  assert.deepEqual([...t.controlBindings().dash], [' ', 'shift']);
+});
+test('held keys: two keys for one direction, modifier changes and window blur', () => {
+  freshControls();
+  t.controlPress(keyEv('w'));
+  t.controlPress(keyEv('ArrowUp'));
+  t.controlRelease(keyEv('ArrowUp'));
+  assert.equal(t.keys.z, true, 'W est encore tenue');
+  t.controlRelease(keyEv('W', 'KeyW'));
+  assert.equal(t.keys.z, false);
+  // & (AZERTY) relâché avec Maj enfoncée arrive comme « 1 » : même touche physique.
+  t.controlPress({ key: '&', code: 'Digit1' });
+  t.controlRelease({ key: '1', code: 'Digit1' });
+  assert.equal(t.keys['1'], false);
+  // Manette et clavier sur la même direction.
+  t.controlPress({ key: 'd', fromPad: true });
+  t.controlPress(keyEv('ArrowRight'));
+  t.controlRelease(keyEv('ArrowRight'));
+  assert.equal(t.keys.d, true);
+  t.controlRelease({ key: 'd', fromPad: true });
+  assert.equal(t.keys.d, false);
+  t.controlPress(keyEv('s'));
+  t.controlReset();
+  t.keys.s = false;
+  t.controlPress(keyEv('ArrowDown'));
+  t.controlRelease(keyEv('ArrowDown'));
+  assert.equal(t.keys.s, false, 'après une perte de focus, plus aucune touche fantôme');
+});
+test('stored bindings from older or broken settings fall back to the defaults', () => {
+  for (const bindings of [undefined, null, 'zqsd', [1, 2], { up: 'z', dash: [42, ''] }]) {
+    freshControls();
+    storage.setItem(
+      t.SETTINGS,
+      JSON.stringify({ masterVolume: 50, ...(bindings === undefined ? {} : { bindings }) }),
+    );
+    t.resetSettingsCache();
+    const map = t.controlBindings();
+    assert.deepEqual([...map.up], ['z', 'w', 'arrowup'], JSON.stringify(bindings));
+    assert.deepEqual([...map.pause], ['escape']);
+  }
+  // Doublons entre actions : la première action garde la touche.
+  freshControls();
+  t.saveSettings({ bindings: { up: ['x'], down: ['x', 's'] } });
+  assert.deepEqual([...t.controlBindings().up], ['x']);
+  assert.deepEqual([...t.controlBindings().down], ['s']);
+});
+test('a rebound key moves the hero like the old one did', () => {
+  freshControls();
+  const g = fresh();
+  t.bindKey('up', 'o');
+  const y = g.player.y;
+  t.controlPress(keyEv('o'));
+  for (let i = 0; i < 20; i++) g.player.update(1 / 60);
+  t.controlRelease(keyEv('o'));
+  assert.ok(g.player.y < y - 10, `${y} → ${g.player.y}`);
+  const y2 = g.player.y;
+  t.controlPress(keyEv('w'));
+  for (let i = 0; i < 20; i++) g.player.update(1 / 60);
+  t.controlRelease(keyEv('w'));
+  assert.ok(g.player.y <= y2 - 10, 'W reste lié au haut tant qu’on ne le retire pas');
+  freshControls();
 });
 console.log(`${count} regression checks passed.`);
