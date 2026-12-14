@@ -2,7 +2,24 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : prise en main et confort
+## Dernière mise à jour : le combat
+
+Les combats se lisent mieux, le bestiaire s’agrandit et les profondeurs ont leurs propres gardiens.
+
+- **Plus de dégâts « au contact »** : avant de frapper au corps à corps, chaque créature prend un court élan visible. Sa zone de coup s’allume en rubis, un front blanc avance jusqu’au moment du coup, et un petit son l’annonce. Sors de la zone, passe derrière elle ou fais un dash : le coup tombe dans le vide. Les gros colosses frappent tout autour d’eux, la sentinelle allume son couloir de charge.
+- **Six nouvelles créatures, deux par biome** :
+  - Cathédrale : la **Gargouille** dort sur son socle et encaisse mal tant qu’elle est de pierre, puis bondit sur une zone annoncée ; le **Choriste noyé** chante un voile qui protège ses alliés (les coups le brisent, il s’efface au bout de 8 s), et tire des notes quand il est seul.
+  - Archives : le **Scribe du Néant** trace des runes qui s’arment l’une après l’autre sur une ligne, et disparaît quand on l’approche ; le **Grimoire vorace** lâche des pages tranchantes (trois vagues au plus, sans butin), qui se déchirent toutes à sa mort.
+  - Jardin : la **Vesse-de-loup**, enracinée, crache un nuage de spores qui pique tant qu’on reste dedans ; la **Ronce rampante** s’enfouit, file sous terre et ressort sous tes pieds après un avertissement.
+- **Trois nouveaux gardiens pour les étages 4 à 6** (puis un cycle sur deux) :
+  - **Sonneur de Glas** (Cathédrale) : l’anneau du glas, dont on se protège tout contre lui ou au loin, puis des cloches qui tombent l’une après l’autre là où tu te tiens. Phase II, *Glas funèbre* : une seule bande sûre entre deux anneaux, cinq cloches plus rapides.
+  - **Grand Archiviste** (Archives) : des rayonnages de lumière traversent la salle, une rangée sur deux, puis un rayon de lecture balaie un arc annoncé. Il flotte à distance. Phase II, *Index interdit* : les rayonnages se croisent et le balayage s’élargit.
+  - **Mère des Spores** (Jardin) : un fouet de ronces en éventail et une floraison de nuages piquants. Phase II, *Floraison noire* : une couronne de ronces percée d’une seule brèche (soulignée en écume), et une galerie sous terre jusqu’à toi, puis une sortie annoncée.
+  - Chaque gardien donne le pouvoir de son biome, comme avant.
+- **Boutique rééquilibrée** : toutes les reliques ensemble faisaient 21 fois plus de dégâts par seconde, assez pour sauter 7 étages de difficulté. Désormais, les bonus de dégâts et de vitesse d’attaque des reliques s’additionnent, les reliques suprêmes sont plus modestes et l’armure laisse toujours passer 40 % d’un coup. Toute la boutique vaut environ 2,5 étages d’avance. Les reliques achetées restent acquises et appliquent leurs nouveaux effets à la prochaine expédition. Le détail et le tableau avant/après sont dans **EQUILIBRAGE.md**.
+- Tes réglages, sauvegardes, achats et apparences sont conservés. Le serveur coop n’a pas besoin d’être mis à jour : les nouvelles créatures et les nouveaux gardiens passent par l’état de jeu habituel.
+
+## Mise à jour : prise en main et confort
 
 Le jeu se prend mieux en main, au clavier comme à la manette.
 
@@ -103,6 +120,7 @@ Ramasser une troisième arme remplace l’arme active : l’ancienne tombe au so
 - Chevalier : doubles charges et ondes de choc.
 - Mage : salves tournantes et plusieurs sceaux explosifs.
 - Gardien terrestre : cercles de pics et lignes de faille.
+- Sonneur de Glas, Grand Archiviste et Mère des Spores (étages 4 à 6) : voir « Dernière mise à jour : le combat ».
 
 La phase et les attaques en préparation sont conservées dans la sauvegarde.
 
@@ -234,15 +252,15 @@ Les achats de la boutique sont **uniques, permanents et cumulables**. Ils s’ap
 | --- | --- | --- |
 | Talisman du voyageur | 1 000 PO | +15 PV max |
 | Gants de l’éclaireur | 3 000 PO | +10 % vitesse d’attaque |
-| Cotte du sanctuaire | 7 500 PO | +4 armure, +25 PV max |
-| Rubis de guerre | 15 000 PO | +25 % dégâts |
+| Cotte du sanctuaire | 7 500 PO | +3 armure, +25 PV max |
+| Rubis de guerre | 15 000 PO | +20 % dégâts |
 | Bottes du crépuscule | 30 000 PO | +15 % vitesse, recharge du dash −15 % |
 | Œil des profondeurs | 60 000 PO | +10 points de critique, multiplicateur critique +0,30 |
-| **Couronne du Roi déchu** | **100 000 PO** | **+60 % dégâts, +100 PV max, +5 armure** |
-| **Cœur du Néant** | **500 000 PO** | **+100 % dégâts, +40 % vitesse d’attaque, +8 % vol de vie** |
-| **Héritage de l’Abîme** | **1 000 000 PO** | **+200 % dégâts, +300 PV max, +15 armure, +2 projectiles** |
+| **Couronne du Roi déchu** | **100 000 PO** | **+30 % dégâts, +50 PV max, +2 armure** |
+| **Cœur du Néant** | **500 000 PO** | **+30 % dégâts, +15 % vitesse d’attaque, +4 % vol de vie** |
+| **Héritage de l’Abîme** | **1 000 000 PO** | **+40 % dégâts, +100 PV max, +3 armure, +1 projectile** |
 
-Les multiplicateurs de dégâts et de vitesse d’attaque se multiplient entre eux. Les projectiles supplémentaires concernent les armes à distance. Les trois reliques suprêmes rendent les premiers étages plus accessibles, tandis que la difficulté continue d’augmenter dans les profondeurs.
+Les bonus de dégâts et de vitesse d’attaque des reliques **s’additionnent** entre eux (Rubis, Couronne, Cœur et Héritage ensemble : +120 % de dégâts). Les échos et objets trouvés pendant l’expédition s’y ajoutent ensuite. L’armure retire ses points à chaque coup, mais laisse toujours passer au moins 40 % du coup. Les projectiles supplémentaires concernent les armes à distance. Pourquoi ces chiffres : voir **EQUILIBRAGE.md**.
 
 ### 3. Inventaire détaillé avec I
 
@@ -279,9 +297,11 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**127 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **9 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+**154 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **9 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
+
+Pour le combat : chaque créature au corps à corps prend son élan avant de frapper, et on l’esquive en sortant de la zone, en passant derrière elle, par un dash ou en l’étourdissant ; le givre ralentit l’élan. Chaque nouvelle créature et chaque nouveau gardien a ses contrôles : zone annoncée qui ne blesse pas avant la fin du compte à rebours, géométrie des zones (anneau, bandes, rayon, couronne et sa brèche), phase II, rechargement d’une partie au milieu d’une attaque, état envoyé à l’invité en coop, et dessin de chaque posture. L’équilibrage de la boutique est vérifié par le calcul (moins de 2,75 étages d’avance avec tout, moins d’un étage par relique suprême) et chaque description affichée est comparée à l’effet réellement appliqué.
 
 Pour le son : chaque effet est vérifié audible, sans saturation et bien terminé à la fin prévue ; tous les sons demandés par le jeu existent ; les volumes sont sauvegardés sans effacer les autres réglages ; l’ambiance change avec le biome, le combat et les gardiens ; le son s’arrête quand l’onglet est masqué ; en coop, l’invité entend bien les sons de l’hôte. Le son n’utilise jamais le hasard du jeu : l’expédition du jour reste la même pour tout le monde. Ces contrôles ne remplacent pas une longue session de jeu pour affiner l’équilibrage.
 
@@ -299,10 +319,14 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/data.js` | Armes, objets, échos, pactes, boutique, sorts, apparences, défis |
 | `js/audio.js` | Son : effets synthétisés, ambiances par biome, volumes, coupure en arrière-plan |
 | `js/rooms.js` | Obstacles, peuplement des salles, génération du donjon |
-| `js/entities.js` | Joueur, armes, projectiles, ennemis, gardiens, statuts, butin |
+| `js/entities.js` | Joueur, armes, projectiles, ennemis, gardiens, statuts, butin, élans au corps à corps |
+| `js/bestiary.js` | Comportements des six créatures de l’étape 3 (réglages dans `BESTIARY`) |
+| `js/guardians.js` | Attaques des trois gardiens du deuxième cycle (réglages dans `GUARDIAN_TUNING`) |
 | `js/run.js` | Classe `Game`, boucle principale, sauvegarde, score, encaissement |
 | `js/render-world.js` | Décor, vitraux, éclairage, atmosphère, mini-carte |
 | `js/render-creatures.js` | `CREATURE_ART`, joueur, accessoires, armes tenues |
+| `js/render-bestiary.js` | Dessins et poses des créatures de l’étape 3 |
+| `js/render-guardians.js` | Dessins des nouveaux gardiens, avertissements et éclats de leurs attaques |
 | `js/render-fx.js` | Projectiles, sorts, dangers, butin, autels, scène du menu |
 | `js/hud.js` | Interface en jeu, fenêtres, comparaison de DPS, résumé de fin |
 | `js/menus.js` | Menus, boutique, sanctuaire, roulette, pause, inventaire, options |
@@ -326,13 +350,19 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 127 contrôles de logique, sans dépendance.
-- `npm run screenshots` : 16 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement).
+- `npm run test:logic` : seulement les 154 contrôles de logique, sans dépendance.
+- `npm run screenshots` : 23 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes et les trois nouveaux gardiens).
 - `npm run format` : remet en forme le code avec Prettier.
 
 **Ajouter une action au clavier.** Dans `js/controls.js`, ajoute une ligne à `CONTROL_ACTIONS` : identifiant, nom affiché, touche « canonique » et touches par défaut. Le jeu lit toujours `keys[touche canonique]` : les touches choisies par le joueur (et la manette) sont traduites vers elle, ce qui ne change rien pour la coop. `keyName('identifiant')` donne le nom de la touche à afficher.
 
-**Données ajoutées par cette version**, toutes avec une valeur par défaut : `bindings` dans les réglages (`null` : touches par défaut), `tutorialDone` dans la progression (absent : entraînement jamais fait), et la clé `echoesAbyssBeforeImportV1` (absente : aucun import fait), qui garde la progression remplacée par le dernier import.
+**Ajouter une créature.** Statistiques et nom dans `ENEMY` et `ENEMY_NAMES` (`js/data.js`), place dans `BIOME_POOLS`, comportement dans `CREATURE_ACTS` (`js/bestiary.js`) : la fonction reçoit la créature et renvoie sa direction de marche, ou `null` si elle s’occupe elle-même de son tour. Un coup se prépare avec `e.startWindup(angle, style, zone)` : la zone s’affiche toute seule, et `WINDUP_ENDS[zone.kind]` décide de ce qui se passe à la fin de l’élan. Le dessin va dans `CREATURE_ART` (`js/render-bestiary.js`). Les champs ajoutés à une créature doivent rester de simples nombres ou textes (pas de lien vers un autre objet) : ils sont sauvegardés et envoyés à l’invité tels quels.
+
+**Ajouter une attaque de gardien.** Dans `js/guardians.js`, `GUARDIAN_PLANS[type de gardien]` crée l’action (un objet de nombres avec `type` et `left`, le compte à rebours), `GUARDIAN_RESOLVE[type d’action]` l’applique, et `GUARDIAN_TICKS` gère celles qui durent. L’avertissement se dessine dans `GUARDIAN_INTENTS` (`js/render-guardians.js`).
+
+**Données ajoutées par l’étape 3** : aucune nouvelle clé de sauvegarde. Les créatures et gardiens gagnent des champs (élan, voile, sommeil, galerie…) absents des anciennes sauvegardes, où ils valent « rien en cours ».
+
+**Données ajoutées à l’étape 2**, toutes avec une valeur par défaut : `bindings` dans les réglages (`null` : touches par défaut), `tutorialDone` dans la progression (absent : entraînement jamais fait), et la clé `echoesAbyssBeforeImportV1` (absente : aucun import fait), qui garde la progression remplacée par le dernier import.
 
 **Ajouter un son.** Dans `js/audio.js`, ajoute une recette dans `SFX` (oscillateurs, bruit filtré et cloches avec `sTone`, `sNoise`, `sBell`), puis appelle `audio('nom', { x })` dans le jeu, `x` plaçant le son à gauche ou à droite. Les tests refusent un nom inconnu, une recette jamais jouée et un son qui ne s’arrête pas.
 

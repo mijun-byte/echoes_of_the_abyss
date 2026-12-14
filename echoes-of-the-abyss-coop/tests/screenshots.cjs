@@ -210,6 +210,181 @@ const server = createGameServer(
     await frames();
     await shot('16-entrainement');
 
+    // Étape 3 : élans, bestiaire et gardiens du deuxième cycle.
+    // Une scène par biome : l'étage choisi donne le décor et le gardien.
+    await page.evaluate(() => {
+      window.__stage = {
+        floor(f) {
+          window.startGame();
+          const g = __test.game;
+          g.floor = f - 1;
+          g.nextFloor();
+          g.player.maxHp = g.player.hp = 1e9;
+          g.toastUntil = 0;
+          return g;
+        },
+        fight(f) {
+          const g = this.floor(f),
+            room = [...g.rooms.values()].find(r => ['enemy', 'elite', 'trap'].includes(r.type));
+          g.enterRoom(room);
+          g.room.obstacles = [];
+          g.enemies = [];
+          g.hazards = [];
+          g.player.x = 640;
+          g.player.y = 400;
+          return g;
+        },
+        foe(type, x, y, o = {}) {
+          const g = __test.game,
+            e = Object.assign(new __test.Enemy(type, x, y, false), { spawn: 0, cool: 9 }, o);
+          g.enemies.push(e);
+          return e;
+        },
+        guardian(f, x, y, phase, pattern, progress) {
+          const g = this.floor(f);
+          g.enterRoom([...g.rooms.values()].find(r => r.type === 'boss'));
+          const b = g.boss;
+          Object.assign(b, { spawn: 0, special: 99, cool: 99, x, y });
+          if (phase === 2) {
+            b.beginSecondPhase();
+            b.phaseShift = 0;
+            g.particles = [];
+          }
+          b.pattern = pattern;
+          b.planAttack();
+          b.action.left0 = b.action.left;
+          b.action.left *= 1 - progress;
+          return b;
+        },
+        aim(e, x, y) {
+          return Math.atan2(y - e.y, x - e.x);
+        },
+      };
+    });
+    await page.evaluate(() => {
+      const S = window.__stage,
+        g = S.fight(1),
+        p = g.player;
+      const sk = S.foe('skeleton', p.x + 70, p.y - 30);
+      sk.startWindup(S.aim(sk, p.x, p.y));
+      sk.windup.t = sk.windup.max * 0.35;
+      const tank = S.foe('tank', p.x - 90, p.y + 40);
+      tank.startWindup(S.aim(tank, p.x, p.y));
+      tank.windup.t = tank.windup.max * 0.5;
+      const sentinel = S.foe('sentinel', p.x + 330, p.y - 170);
+      sentinel.charge = 0.7;
+      sentinel.chargeAngle = S.aim(sentinel, p.x, p.y);
+      const bat = S.foe('bat', p.x - 260, p.y - 160);
+      bat.strikeFx = { x: bat.x, y: bat.y, angle: 0.6, arc: 1, reach: 40, life: 0.15 };
+    });
+    await frames(40);
+    await shot('17-elans-annonces');
+    await page.evaluate(() => {
+      const S = window.__stage,
+        g = S.fight(1),
+        p = g.player;
+      S.foe('gargoyle', 260, 230);
+      const garg = S.foe('gargoyle', 400, 520, { dormant: false });
+      garg.startWindup(S.aim(garg, p.x, p.y), GARGOYLE_LEAP, {
+        kind: 'leap',
+        x: p.x - 40,
+        y: p.y + 10,
+        reach: BESTIARY.gargoyleZone,
+        arc: Math.PI,
+      });
+      garg.windup.t = 0.25;
+      const choir = S.foe('choir', 860, 220);
+      choir.startWindup(0, CHOIR_SONG, { kind: 'song', reach: BESTIARY.choirRange });
+      choir.windup.t = 0.4;
+      S.foe('skeleton', 960, 330, { veil: 30, veilMax: 40, veilT: 5 });
+      S.foe('slime', 760, 380, { veil: 30, veilMax: 40, veilT: 5 });
+    });
+    await frames(40);
+    await shot('18-bestiaire-cathedrale');
+    await page.evaluate(() => {
+      const S = window.__stage,
+        g = S.fight(2),
+        p = g.player;
+      const scribe = S.foe('scribe', 1000, 220);
+      scribe.startWindup(S.aim(scribe, p.x, p.y), SCRIBE_RUNES, { kind: 'runes', reach: 300 });
+      scribe.windup.t = 0;
+      scribe.tickWindup(0);
+      for (const h of g.hazards) h.armed = Math.max(0, h.armed - 0.6);
+      const book = S.foe('grimoire', 300, 260);
+      book.startWindup(0, GRIMOIRE_SUMMON, { kind: 'summon', reach: 40 });
+      book.windup.t = 0;
+      book.tickWindup(0);
+      book.startWindup(0, GRIMOIRE_SUMMON, { kind: 'summon', reach: 40 });
+      book.windup.t = 0.25;
+      for (const page of g.enemies.filter(e => e.type === 'page')) page.spawn = 0;
+    });
+    await frames(40);
+    await shot('19-bestiaire-archives');
+    await page.evaluate(() => {
+      const S = window.__stage,
+        g = S.fight(3),
+        p = g.player;
+      const puff = S.foe('sporecap', 920, 520);
+      puff.startWindup(Math.PI, SPORE_PUFF, {
+        kind: 'spore',
+        x: p.x + 60,
+        y: p.y + 80,
+        reach: BESTIARY.sporeZone,
+        arc: Math.PI,
+      });
+      puff.windup.t = 0.3;
+      g.hazards.push({
+        x: 430,
+        y: 500,
+        r: BESTIARY.sporeZone,
+        t: 2,
+        armed: 0.3,
+        arm0: 0.2,
+        every: BESTIARY.sporeTick,
+        cloud: true,
+        damage: 1,
+      });
+      const thorn = S.foe('thorn', p.x - 150, p.y - 120);
+      thorn.burrow = { state: 'up', t: 2 };
+      thorn.startWindup(S.aim(thorn, p.x, p.y));
+      thorn.windup.t = 0.2;
+      S.foe('thorn', 1000, 250, { buried: true, burrow: { state: 'under', t: 2 } });
+    });
+    await frames(40);
+    await shot('20-bestiaire-jardin');
+    await page.evaluate(() => {
+      const S = window.__stage,
+        b = S.guardian(4, 430, 330, 2, 0, 0.6);
+      __test.game.player.x = 980;
+      __test.game.player.y = 470;
+      b.action.left0 = b.action.left0 || b.action.left;
+    });
+    await frames(40);
+    await shot('21-sonneur-de-glas');
+    await page.evaluate(() => {
+      const S = window.__stage,
+        g = S.floor(5);
+      g.enterRoom([...g.rooms.values()].find(r => r.type === 'boss'));
+      const b = g.boss;
+      Object.assign(b, { spawn: 0, special: 99, cool: 99, x: 360, y: 260 });
+      g.player.x = 820;
+      g.player.y = 470;
+      b.pattern = 1;
+      b.planAttack();
+      b.update(b.action.left + 0.01);
+      b.update(0.45);
+    });
+    await frames(40);
+    await shot('22-grand-archiviste');
+    await page.evaluate(() => {
+      const S = window.__stage,
+        b = S.guardian(6, 420, 360, 2, 0, 0.55);
+      __test.game.player.x = 600;
+      __test.game.player.y = 300;
+    });
+    await frames(40);
+    await shot('23-mere-des-spores');
+
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
       `${shots.length} captures enregistrées dans ${path.relative(ROOT, outDir) || '.'}/`,
