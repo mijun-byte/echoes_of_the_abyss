@@ -141,7 +141,7 @@ function moveEntity(e, dx, dy) {
   e.y = clamp(e.y + dy, 65 + e.r, H - 65 - e.r);
   const obs = game?.room?.obstacles;
   if (!obs || !obs.length) return;
-  const fly = e.type === 'bat' || e.type === 'wraith';
+  const fly = ['bat', 'wraith', 'grimoire', 'page'].includes(e.type);
   for (const o of obs) {
     if (o.kind === 'pool' && fly) continue;
     const ox = e.x - o.x,

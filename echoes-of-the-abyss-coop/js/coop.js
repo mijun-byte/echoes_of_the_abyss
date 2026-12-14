@@ -629,7 +629,7 @@ function coopHostTick(dt, input) {
           );
           hit = true;
         }
-      if (hit) h.armed = h.spike ? 0.8 : 99;
+      if (hit) h.armed = h.every || (h.spike ? 0.8 : 99);
     }
   }
   game.hazards = game.hazards.filter(h => h.t > 0);

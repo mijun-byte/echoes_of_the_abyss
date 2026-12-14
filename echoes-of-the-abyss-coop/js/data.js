@@ -345,6 +345,13 @@ const ENEMY_NAMES = {
   sentinel: 'Sentinelle',
   bomber: 'Oursin explosif',
   oracle: 'Œil-oracle',
+  gargoyle: 'Gargouille',
+  choir: 'Choriste noyé',
+  scribe: 'Scribe du Néant',
+  grimoire: 'Grimoire vorace',
+  page: 'Page tranchante',
+  sporecap: 'Vesse-de-loup',
+  thorn: 'Ronce rampante',
 };
 const GUARDIAN_NAMES = ['Chevalier Corrompu', 'Mage du Néant', 'Créature du Labyrinthe'];
 /** D'où vient un coup reçu : { key, elite, affix } à partir d'un ennemi, d'un gardien ou d'un nom. */
@@ -383,7 +390,17 @@ const ENEMY = {
   sentinel: [80, 62, 14],
   bomber: [28, 105, 19],
   oracle: [55, 55, 11],
+  // Étape 3 : deux créatures de plus par biome (comportements dans js/bestiary.js).
+  gargoyle: [62, 0, 15],
+  choir: [40, 72, 8],
+  scribe: [38, 74, 13],
+  grimoire: [72, 88, 10],
+  page: [12, 175, 6],
+  sporecap: [54, 0, 9],
+  thorn: [58, 165, 13],
 };
+/** Créatures qui n'apparaissent jamais seules : elles sont invoquées par une autre. */
+const SUMMONED_ONLY = ['page'];
 // =====================================================================
 //  REJOUABILITÉ — Échos, pactes, expédition du jour, salles variées
 // =====================================================================
@@ -602,13 +619,13 @@ function dailyLabel(date) {
 }
 // Biomes : chaque étage a ses créatures. Les cycles suivants les mélangent.
 const BIOME_POOLS = [
-  ['slime', 'skeleton', 'archer', 'bat', 'tank'],
-  ['mage', 'wraith', 'oracle', 'bat', 'skeleton', 'bomber'],
-  ['slime', 'tank', 'sentinel', 'bomber', 'wraith', 'archer'],
+  ['slime', 'skeleton', 'archer', 'bat', 'tank', 'gargoyle', 'choir'],
+  ['mage', 'wraith', 'oracle', 'bat', 'skeleton', 'bomber', 'scribe', 'grimoire'],
+  ['slime', 'tank', 'sentinel', 'bomber', 'wraith', 'archer', 'sporecap', 'thorn'],
 ];
 function enemyPool(f) {
   const b = (Math.max(1, f) - 1) % 3;
-  if (f > 6) return Object.keys(ENEMY);
+  if (f > 6) return Object.keys(ENEMY).filter(k => !SUMMONED_ONLY.includes(k));
   let pool = [...BIOME_POOLS[b]];
   if (f > 3) pool = [...new Set([...pool, ...BIOME_POOLS[(b + 1) % 3].slice(0, 2)])];
   return pool;

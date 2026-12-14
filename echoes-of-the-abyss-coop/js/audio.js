@@ -735,6 +735,63 @@ const SFX = {
       return sNoise(ac, o, t, { f: 2000, to: 650, q: 1.1, dur: 0.12, gain: 0.08 });
     },
   },
+  // Bestiaire : pierre de la gargouille, chant du choriste, plume du scribe, pages, spores, ronce.
+  stone: {
+    gap: 0.1,
+    play(ac, o, t, p) {
+      if (p.kind === 'land') {
+        sNoise(ac, o, t, { filter: 'lowpass', f: 1200, to: 120, dur: 0.35, gain: 0.28 });
+        return sTone(ac, o, t, { f: 70, to: 35, dur: 0.35, gain: 0.3 });
+      }
+      sNoise(ac, o, t, { filter: 'lowpass', f: 600, to: 200, dur: 0.5, gain: 0.22 });
+      return sTone(ac, o, t, { f: 80, to: 60, dur: 0.45, gain: 0.12 });
+    },
+  },
+  choir: {
+    gap: 0.4,
+    play(ac, o, t) {
+      sTone(ac, o, t, { type: 'triangle', f: NOTE(64), dur: 0.9, attack: 0.2, gain: 0.05 });
+      sTone(ac, o, t, { type: 'triangle', f: NOTE(68), dur: 0.9, attack: 0.25, gain: 0.04 });
+      return sTone(ac, o, t, { type: 'triangle', f: NOTE(71), dur: 0.9, attack: 0.3, gain: 0.04 });
+    },
+  },
+  quill: {
+    gap: 0.1,
+    play(ac, o, t, p) {
+      if (p.kind === 'blink') {
+        sNoise(ac, o, t, { filter: 'highpass', f: 4000, dur: 0.12, gain: 0.06 });
+        return sTone(ac, o, t, { f: 900, to: 300, dur: 0.2, gain: 0.07 });
+      }
+      sNoise(ac, o, t, { filter: 'highpass', f: 3000, dur: 0.25, gain: 0.1 });
+      return sNoise(ac, o, t, { f: 2400, to: 1800, dur: 0.18, gain: 0.08, delay: 0.08 });
+    },
+  },
+  pages: {
+    gap: 0.2,
+    play(ac, o, t) {
+      let end = 0;
+      for (let i = 0; i < 4; i++)
+        end = sNoise(ac, o, t, { f: 2500, q: 0.8, dur: 0.08, gain: 0.14, delay: i * 0.06 });
+      return end;
+    },
+  },
+  spores: {
+    gap: 0.15,
+    play(ac, o, t) {
+      sNoise(ac, o, t, { filter: 'lowpass', f: 900, to: 300, dur: 0.4, gain: 0.2 });
+      return sTone(ac, o, t, { f: 300, to: 180, dur: 0.3, gain: 0.05 });
+    },
+  },
+  burrow: {
+    gap: 0.12,
+    play(ac, o, t, p) {
+      if (p.kind === 'up') {
+        sNoise(ac, o, t, { filter: 'lowpass', f: 1400, to: 200, dur: 0.4, gain: 0.3 });
+        return sTone(ac, o, t, { f: 90, to: 45, dur: 0.3, gain: 0.2 });
+      }
+      return sNoise(ac, o, t, { filter: 'lowpass', f: 500, to: 150, dur: 0.45, gain: 0.22 });
+    },
+  },
   'boss-intro': {
     play(ac, o, t) {
       sTone(ac, o, t, { f: 32.7, dur: 3, attack: 0.5, gain: 0.28 });

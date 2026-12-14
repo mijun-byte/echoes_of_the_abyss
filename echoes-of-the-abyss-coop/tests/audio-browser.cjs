@@ -18,6 +18,9 @@ const VARIANTS = {
   'enemy-shot': [{ kind: 'arrow' }, { kind: 'magic' }],
   'enemy-windup': [{ kind: 'light' }, { kind: 'heavy' }],
   'enemy-swing': [{ kind: 'light' }, { kind: 'heavy' }],
+  stone: [{ kind: 'wake' }, { kind: 'land' }],
+  quill: [{ kind: 'write' }, { kind: 'blink' }],
+  burrow: [{ kind: 'down' }, { kind: 'up' }],
   explosion: [{}, { big: true }],
 };
 

@@ -674,9 +674,14 @@ const MELEE_STYLES = {
   wraith: { windup: 0.38, reach: 28, arc: 1, lunge: 28, recover: 0.8 },
   sentinel: { windup: 0.5, reach: 30, arc: 1.1, lunge: 10, recover: 0.95 },
   bomber: { windup: 0.46, reach: 24, arc: 1.2, lunge: 16, recover: 0.95 },
+  grimoire: { windup: 0.4, reach: 26, arc: 1, lunge: 20, recover: 0.9 },
+  page: { windup: 0.28, reach: 18, arc: 0.9, lunge: 34, recover: 0.7 },
+  thorn: { windup: 0.45, reach: 42, arc: 1.3, lunge: 6, recover: 0.85 },
   boss: { windup: 0.55, reach: 38, arc: 1.25, lunge: 22, recover: 1, heavy: true },
 };
 const MELEE_DEFAULT = { windup: 0.45, reach: 26, arc: 1.1, lunge: 14, recover: 0.9 };
+/** Rayon de collision des créatures (14 pour celles qui ne sont pas listées). */
+const ENEMY_RADIUS = { tank: 20, gargoyle: 17, sporecap: 18, thorn: 16, page: 9 };
 function meleeStyle(e) {
   return MELEE_STYLES[e instanceof Boss ? 'boss' : e.type] || MELEE_DEFAULT;
 }
@@ -701,7 +706,7 @@ class Enemy {
     this.type = type;
     this.x = x;
     this.y = y;
-    this.r = type === 'tank' ? 20 : 14;
+    this.r = ENEMY_RADIUS[type] || 14;
     let [hp, sp, dmg] = ENEMY[type],
       scale = difficulty(game.floor).hp;
     this.maxHp = this.hp = hp * scale * (elite ? 1.9 : 1);
@@ -717,11 +722,32 @@ class Enemy {
     this.phase = rnd(0, 10);
     this.animT = rnd(0, 10);
     this.hitKick = 0;
+    CREATURE_INIT[type]?.(this);
   }
   hit(d, a, k = 80, source = null) {
     if (this.dead || this.phaseShift > 0) return;
     if (this.training) this.trainingHits = (this.trainingHits || 0) + 1;
     if (this.affix === 'armored') d *= 0.6;
+    // Gargouille de pierre ou ronce sous terre : elles encaissent mal, et ne reculent pas.
+    if (this.dormant) d *= BESTIARY.dormantTaken;
+    if (this.buried) d *= BESTIARY.buriedTaken;
+    if (this.dormant || this.buried) k = 0;
+    // Voile du choriste : il absorbe les coups jusqu'à se briser.
+    if (this.veil > 0 && d > 0) {
+      const absorbed = Math.min(this.veil, d);
+      this.veil -= absorbed;
+      d -= absorbed;
+      game.texts.push(new FloatText(this.x, this.y - 30, Math.round(absorbed), '#d9c8ff'));
+      if (this.veil <= 0) {
+        this.veil = 0;
+        burst(this.x, this.y, '#d9c8ff', 12);
+      }
+      if (d <= 0) {
+        this.flash = 0.06;
+        if (this.dormant) wakeGargoyle(this);
+        return;
+      }
+    }
     if (this instanceof Boss && (this.bossPhase || 1) === 1 && this.hp > this.maxHp * 0.5)
       d = Math.min(d, this.hp - this.maxHp * 0.5);
     this.lastHitWeapon = source?.weapon || null;
@@ -748,6 +774,7 @@ class Enemy {
     if (leech) game.player.heal(Math.min(d, Math.max(0, this.hp + d)) * leech);
     if (source?.burn && !this.dead) applyBurn(this, source.burn, source.weapon);
     echoOnHit(this, d, a, source);
+    if (this.dormant && this.hp > 0) wakeGargoyle(this);
     if (this.hp <= 0) this.die();
     else if (this instanceof Boss && (this.bossPhase || 1) === 1 && this.hp <= this.maxHp * 0.5)
       this.beginSecondPhase();
@@ -755,8 +782,11 @@ class Enemy {
   weaponBaseGuess() {
     return game.player.weapon.base.damage * game.player.damageMul;
   }
-  /** Commence l'élan d'un coup dans la direction a : la zone touchée est fixée dès maintenant. */
-  startWindup(a, style = meleeStyle(this)) {
+  /**
+   * Commence un élan dans la direction a : la zone touchée est fixée dès maintenant.
+   * zone remplace la zone par défaut (devant la créature) : bond, nuage, chant…
+   */
+  startWindup(a, style = meleeStyle(this), zone = {}) {
     const t = style.windup * (this.affix === 'swift' ? 0.8 : 1);
     this.windup = {
       t,
@@ -766,16 +796,23 @@ class Enemy {
       y: this.y,
       reach: this.r + style.lunge + style.reach,
       arc: style.arc,
+      ...zone,
     };
-    audio('enemy-windup', { x: this.x, kind: style.heavy ? 'heavy' : 'light' });
+    if (style.cue !== null)
+      audio(style.cue || 'enemy-windup', { x: this.x, kind: style.heavy ? 'heavy' : 'light' });
   }
-  /** Fait avancer l'élan (plus lentement si la créature est ralentie), puis frappe la zone. */
+  /** Fait avancer l'élan (plus lentement si la créature est ralentie), puis le termine. */
   tickWindup(dt) {
     const w = this.windup;
     w.t -= dt * (this.slowLeft > 0 ? 0.7 : 1);
     if (w.t > 0) return;
     this.windup = null;
-    const style = meleeStyle(this);
+    const end = w.kind && WINDUP_ENDS[w.kind];
+    if (end) end(this, w);
+    else this.strike(w);
+  }
+  /** La frappe : un bond en avant, puis chaque joueur dans la zone annoncée est touché. */
+  strike(w, style = meleeStyle(this)) {
     if (style.lunge)
       moveEntity(this, Math.cos(w.angle) * style.lunge, Math.sin(w.angle) * style.lunge);
     for (const target of strikeTargets())
@@ -783,15 +820,25 @@ class Enemy {
         target.hit(this.damage, this);
     this.cool = style.recover;
     this.strikeFx = { x: w.x, y: w.y, angle: w.angle, arc: w.arc, reach: w.reach, life: 0.2 };
-    audio('enemy-swing', { x: this.x, kind: style.heavy ? 'heavy' : 'light' });
+    audio(style.sound || 'enemy-swing', {
+      x: this.x,
+      kind: style.soundKind || (style.heavy ? 'heavy' : 'light'),
+    });
   }
-  /** Efface la trace de la dernière frappe une fois son éclair passé. */
+  /** Efface l'éclair de la dernière frappe et le voile du choriste quand leur temps est passé. */
   fadeStrike(dt) {
     if (this.strikeFx && (this.strikeFx.life -= dt) <= 0) this.strikeFx = null;
+    if (this.veilT > 0 && (this.veilT -= dt) <= 0) this.veil = 0;
   }
   die() {
     if (this.dead || this.training) return; // le mannequin d'entraînement ne meurt pas
     this.dead = true;
+    if (this.torn) {
+      // Page déchirée par la mort de son grimoire : ni récompense, ni victime comptée.
+      burst(this.x, this.y, '#e8dcc0', 10);
+      game.checkClear();
+      return;
+    }
     game.player.kills++;
     game.stats.kills++;
     if (this.lastHitWeapon) {
@@ -800,22 +847,25 @@ class Enemy {
         (game.stats.weaponKills[this.lastHitWeapon] || 0) + 1;
     }
     checkChallenges();
-    if (coop?.active)
-      for (const p of game.coopPlayers) coopAs(p, () => p.gainXp(this.elite ? 32 : 14));
-    else game.player.gainXp(this.elite ? 32 : 14);
+    const xp = this.elite ? 32 : this.minion ? 4 : 14;
+    if (coop?.active) for (const p of game.coopPlayers) coopAs(p, () => p.gainXp(xp));
+    else game.player.gainXp(xp);
     burst(this.x, this.y, this.elite ? '#bf67ff' : '#8e3e43', 18);
     if (!(this instanceof Boss)) audio(this.elite ? 'death-elite' : 'death', { x: this.x });
-    if (Math.random() < 0.55) {
+    // Les créatures invoquées ne rapportent ni or ni objet : pas de récolte sans fin.
+    if (!this.minion && Math.random() < 0.55) {
       let n = irnd(2, 8) * (this.elite ? 3 : 1);
       awardGold(n * 30 * difficulty(game.floor).gold);
     }
-    if (Math.random() < (this.elite ? 0.18 : 0.055)) game.drops.push(makeDrop(this.x, this.y));
+    if (!this.minion && Math.random() < (this.elite ? 0.18 : 0.055))
+      game.drops.push(makeDrop(this.x, this.y));
     if (game.player.kills % game.player.explodeEvery === 0) {
       for (const e of game.enemies)
         if (!e.dead && dist(this, e) < 130) e.hit(25 * (1 + game.player.aoe), 0, 130);
       burst(this.x, this.y, '#ff9c44', 28);
     }
     echoOnKill(this);
+    if (this.type === 'grimoire') tearPages(this);
     game.checkClear();
   }
   update(dt) {
@@ -853,106 +903,114 @@ class Enemy {
     let a = aim,
       dx = 0,
       dy = 0;
-    if (this.type === 'oracle' && this.cool <= 0) {
-      this.cool = 3.3;
-      for (let i = 0; i < 5; i++)
-        game.projectiles.push(
-          enemyShot(
-            this,
-            new Projectile(
-              this.x,
-              this.y,
-              a + (i - 2) * 0.23,
-              220,
-              this.damage,
-              'enemy',
-              '#ba9dff',
-              5,
-            ),
-          ),
-        );
-      audio('enemy-shot', { x: this.x, kind: 'magic' });
-    }
-    if (this.type === 'bomber' && d < 115 && this.cool <= 0) {
-      this.cool = 3;
-      game.hazards.push({
-        x: p.x,
-        y: p.y,
-        r: 68,
-        t: 1.4,
-        armed: 0.85,
-        damage: this.damage,
-        from: damageSource(this),
-      });
-      audio('explosion', { x: p.x, delay: 0.85 });
-    }
-    if (this.type === 'sentinel' && this.cool <= 0) {
-      // Charge annoncée : 0,4 s d'élan (couloir rubis), puis 0,4 s de course qui touche une fois.
-      this.cool = 2.8;
-      this.chargeAngle = a;
-      this.charge = 0.8;
-      this.chargeHit = false;
-      audio('enemy-windup', { x: this.x, kind: 'heavy' });
-    }
-    if (this.charge > 0) {
-      this.charge -= dt;
-      if (this.charge < 0.4) {
-        moveEntity(
-          this,
-          Math.cos(this.chargeAngle) * 470 * (this.slowLeft > 0 ? 0.45 : 1) * dt,
-          Math.sin(this.chargeAngle) * 470 * (this.slowLeft > 0 ? 0.45 : 1) * dt,
-        );
-        if (!this.chargeHit)
-          for (const target of strikeTargets())
-            if (dist(this, target) < this.r + target.r + 10) {
-              target.hit(this.damage, this);
-              this.chargeHit = true;
-            }
-      }
-      return;
-    }
-    if (this.type === 'wraith') {
-      a += Math.sin(this.animT) * 0.6;
-    }
-    if (this.type === 'archer' || this.type === 'mage' || this.type === 'oracle') {
-      let desired = this.type === 'archer' ? 260 : 220;
-      if (d > desired + 30) {
-        dx = Math.cos(a);
-        dy = Math.sin(a);
-      } else if (d < desired - 35) {
-        dx = -Math.cos(a);
-        dy = -Math.sin(a);
-      }
-      if (this.cool <= 0 && d < 480) {
-        this.cool = this.type === 'mage' ? 1.25 : 1.45;
-        game.projectiles.push(
-          enemyShot(
-            this,
-            new Projectile(
-              this.x,
-              this.y,
-              a,
-              this.type === 'mage' ? 330 : 390,
-              this.damage,
-              'enemy',
-              this.type === 'mage' ? '#b35cff' : '#e06b58',
-              6,
-            ),
-          ),
-        );
-        audio('enemy-shot', { x: this.x, kind: this.type === 'mage' ? 'magic' : 'arrow' });
-        if (this.type === 'mage' && Math.random() < 0.3) {
-          this.x = clamp(this.x + rnd(-150, 150), 90, W - 90);
-          this.y = clamp(this.y + rnd(-110, 110), 90, H - 90);
-        }
-      }
+    const act = CREATURE_ACTS[this.type];
+    if (act) {
+      const move = act(this, dt, p, d, aim);
+      if (!move) return;
+      dx = move.x;
+      dy = move.y;
     } else {
-      let wob = this.type === 'bat' ? Math.sin(performance.now() / 180 + this.phase) * 0.8 : 0;
-      dx = Math.cos(a + wob);
-      dy = Math.sin(a + wob);
-      if (this.cool <= 0 && d < meleeTrigger(this, p)) {
-        this.startWindup(aim);
+      if (this.type === 'oracle' && this.cool <= 0) {
+        this.cool = 3.3;
+        for (let i = 0; i < 5; i++)
+          game.projectiles.push(
+            enemyShot(
+              this,
+              new Projectile(
+                this.x,
+                this.y,
+                a + (i - 2) * 0.23,
+                220,
+                this.damage,
+                'enemy',
+                '#ba9dff',
+                5,
+              ),
+            ),
+          );
+        audio('enemy-shot', { x: this.x, kind: 'magic' });
+      }
+      if (this.type === 'bomber' && d < 115 && this.cool <= 0) {
+        this.cool = 3;
+        game.hazards.push({
+          x: p.x,
+          y: p.y,
+          r: 68,
+          t: 1.4,
+          armed: 0.85,
+          damage: this.damage,
+          from: damageSource(this),
+        });
+        audio('explosion', { x: p.x, delay: 0.85 });
+      }
+      if (this.type === 'sentinel' && this.cool <= 0) {
+        // Charge annoncée : 0,4 s d'élan (couloir rubis), puis 0,4 s de course qui touche une fois.
+        this.cool = 2.8;
+        this.chargeAngle = a;
+        this.charge = 0.8;
+        this.chargeHit = false;
+        audio('enemy-windup', { x: this.x, kind: 'heavy' });
+      }
+      if (this.charge > 0) {
+        this.charge -= dt;
+        if (this.charge < 0.4) {
+          moveEntity(
+            this,
+            Math.cos(this.chargeAngle) * 470 * (this.slowLeft > 0 ? 0.45 : 1) * dt,
+            Math.sin(this.chargeAngle) * 470 * (this.slowLeft > 0 ? 0.45 : 1) * dt,
+          );
+          if (!this.chargeHit)
+            for (const target of strikeTargets())
+              if (dist(this, target) < this.r + target.r + 10) {
+                target.hit(this.damage, this);
+                this.chargeHit = true;
+              }
+        }
         return;
+      }
+      if (this.type === 'wraith') {
+        a += Math.sin(this.animT) * 0.6;
+      }
+      if (this.type === 'archer' || this.type === 'mage' || this.type === 'oracle') {
+        let desired = this.type === 'archer' ? 260 : 220;
+        if (d > desired + 30) {
+          dx = Math.cos(a);
+          dy = Math.sin(a);
+        } else if (d < desired - 35) {
+          dx = -Math.cos(a);
+          dy = -Math.sin(a);
+        }
+        if (this.cool <= 0 && d < 480) {
+          this.cool = this.type === 'mage' ? 1.25 : 1.45;
+          game.projectiles.push(
+            enemyShot(
+              this,
+              new Projectile(
+                this.x,
+                this.y,
+                a,
+                this.type === 'mage' ? 330 : 390,
+                this.damage,
+                'enemy',
+                this.type === 'mage' ? '#b35cff' : '#e06b58',
+                6,
+              ),
+            ),
+          );
+          audio('enemy-shot', { x: this.x, kind: this.type === 'mage' ? 'magic' : 'arrow' });
+          if (this.type === 'mage' && Math.random() < 0.3) {
+            this.x = clamp(this.x + rnd(-150, 150), 90, W - 90);
+            this.y = clamp(this.y + rnd(-110, 110), 90, H - 90);
+          }
+        }
+      } else {
+        let wob = this.type === 'bat' ? Math.sin(performance.now() / 180 + this.phase) * 0.8 : 0;
+        dx = Math.cos(a + wob);
+        dy = Math.sin(a + wob);
+        if (this.cool <= 0 && d < meleeTrigger(this, p)) {
+          this.startWindup(aim);
+          return;
+        }
       }
     }
     // séparation

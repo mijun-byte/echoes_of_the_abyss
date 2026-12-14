@@ -231,7 +231,7 @@ class Game {
           h.damage || (h.spike ? 10 : 16) * difficulty(this.floor).damage,
           h.from || (h.spike ? 'trap' : null),
         );
-        h.armed = h.spike ? 0.8 : 99;
+        h.armed = h.every || (h.spike ? 0.8 : 99);
       }
     }
     if (this.paused) return;

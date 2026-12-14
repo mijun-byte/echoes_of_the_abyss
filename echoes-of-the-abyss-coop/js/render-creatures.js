@@ -961,25 +961,27 @@ function drawCreature(type, x, y, size, t, tint, appearance = playerLook, ctx = 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 48, size / 48);
-  ctx.fillStyle = 'rgba(0,0,0,.42)';
-  ctx.beginPath();
-  ctx.ellipse(
-    0,
-    19,
-    ['bat', 'oracle', 'wraith', 'voidmage'].includes(type) ? 13 : 19,
-    6,
-    0,
-    0,
-    Math.PI * 2,
-  );
-  ctx.fill();
+  if (opts.shadow !== false) {
+    ctx.fillStyle = 'rgba(0,0,0,.42)';
+    ctx.beginPath();
+    ctx.ellipse(
+      0,
+      19,
+      ['bat', 'oracle', 'wraith', 'voidmage', 'grimoire', 'page'].includes(type) ? 13 : 19,
+      6,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
   if (opts.face === -1) ctx.scale(-1, 1);
-  art(ctx, t || 0, col, { head, body, look, phase: opts.phase });
+  art(ctx, t || 0, col, { head, body, look, phase: opts.phase, e: opts.e });
   ctx.restore();
 }
 function enemySize(e) {
   return (
-    (e.type === 'tank' ? 58 : e.type === 'sentinel' ? 50 : 44) *
+    (BESTIARY_SIZE[e.type] || (e.type === 'tank' ? 58 : e.type === 'sentinel' ? 50 : 44)) *
     (e.mini ? 0.65 : 1) *
     (e.elite ? 1.15 : 1)
   );
@@ -1092,7 +1094,21 @@ function drawEnemy(e) {
     X.stroke();
     X.restore();
   }
-  drawCreature(e.type, e.x + lean.x, e.y + bob + lean.y, size, e.animT, null, undefined, X, {
+  if (e.buried) {
+    // Ronce sous terre : seule une bosse de terre se déplace.
+    drawBurrowMound(e);
+    X.restore();
+    return;
+  }
+  const hop = e.hop || 0;
+  if (hop > 0) {
+    // En plein bond : l'ombre reste au sol et rétrécit avec la hauteur.
+    X.fillStyle = 'rgba(0,0,0,.42)';
+    X.beginPath();
+    X.ellipse(e.x, e.y + size * 0.4, size * 0.4 * (1 - hop / 120), size * 0.13, 0, 0, 7);
+    X.fill();
+  }
+  drawCreature(e.type, e.x + lean.x, e.y + bob + lean.y - hop, size, e.animT, null, undefined, X, {
     face: e.windup
       ? Math.cos(e.windup.angle) < 0
         ? -1
@@ -1100,7 +1116,10 @@ function drawEnemy(e) {
       : game.player && game.player.x < e.x
         ? -1
         : 1,
+    e,
+    shadow: hop <= 0,
   });
+  if (e.veil > 0) drawVeil(e, size, bob);
   if (e.flash > 0) {
     X.globalCompositeOperation = 'lighter';
     X.globalAlpha = 0.75;

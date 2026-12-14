@@ -235,8 +235,68 @@ function drawSpikeTrap(h) {
     }
   X.restore();
 }
+/** Nuage de spores : un brouillard rubis qui reste quelques secondes et pique à intervalles. */
+function drawSporeCloud(h) {
+  const t = performance.now() / 1000,
+    life = clamp(h.t / 0.5, 0, 1),
+    grow = h.armed > 0 && h.arm0 ? 0.6 + 0.4 * clamp(1 - h.armed / h.arm0, 0, 1) : 1,
+    r = h.r * grow;
+  X.save();
+  X.globalAlpha = life;
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.05 + t * 0.25,
+      ox = Math.cos(a) * r * 0.35,
+      oy = Math.sin(a) * r * 0.25;
+    X.fillStyle = hexA(i % 2 ? '#e0466e' : '#c75a9a', 0.13);
+    X.beginPath();
+    X.arc(h.x + ox, h.y + oy, r * 0.62, 0, Math.PI * 2);
+    X.fill();
+  }
+  X.strokeStyle = hexA('#ff6a85', 0.75);
+  X.lineWidth = 2;
+  X.setLineDash([6, 7]);
+  X.lineDashOffset = -t * 12;
+  X.beginPath();
+  X.arc(h.x, h.y, r, 0, Math.PI * 2);
+  X.stroke();
+  X.setLineDash([]);
+  X.fillStyle = hexA('#ffc7e2', 0.85);
+  for (let i = 0; i < 14; i++) {
+    const k = (t * 0.22 + i * 0.137) % 1,
+      a = i * 2.4,
+      rr = r * (0.15 + 0.75 * ((i * 0.37) % 1));
+    X.globalAlpha = life * (0.4 + 0.6 * Math.sin(k * Math.PI));
+    X.beginPath();
+    X.arc(h.x + Math.cos(a) * rr, h.y + Math.sin(a) * rr - k * 10, 1.4, 0, Math.PI * 2);
+    X.fill();
+  }
+  X.restore();
+}
+/** Rune du scribe : un sceau tracé au sol, de plus en plus net jusqu'à ce qu'il éclate. */
+function drawRuneGlyph(h, prog) {
+  X.save();
+  X.translate(h.x, h.y);
+  X.rotate(prog * 0.6);
+  X.strokeStyle = hexA('#d9b8ff', 0.35 + 0.6 * prog);
+  X.lineWidth = 1.6;
+  X.beginPath();
+  X.arc(0, 0, h.r * 0.55, 0, Math.PI * 2);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI * 2) / 3 - Math.PI / 2;
+    X.moveTo(Math.cos(a) * h.r * 0.55, Math.sin(a) * h.r * 0.55);
+    X.lineTo(
+      Math.cos(a + (Math.PI * 2) / 3) * h.r * 0.55,
+      Math.sin(a + (Math.PI * 2) / 3) * h.r * 0.55,
+    );
+    X.moveTo(Math.cos(a) * h.r * 0.2, Math.sin(a) * h.r * 0.2);
+    X.lineTo(Math.cos(a) * h.r * 0.8, Math.sin(a) * h.r * 0.8);
+  }
+  X.stroke();
+  X.restore();
+}
 function drawHazard(h) {
   if (h.spike) return;
+  if (h.cloud) return drawSporeCloud(h);
   const t = performance.now() / 1000,
     spent = h.armed > 50,
     a0 = h.arm0 || (h.arm0 = Math.max(h.armed, 0.01)),
@@ -265,6 +325,7 @@ function drawHazard(h) {
   X.fill();
   X.stroke();
   X.setLineDash([]);
+  if (h.rune) drawRuneGlyph(h, prog);
   if (arming) {
     X.strokeStyle = hexA('#ffd6de', 0.85);
     X.lineWidth = 2;
@@ -346,6 +407,50 @@ function drawBossIntent(b) {
   }
   X.restore();
 }
+/** Élans qui préparent autre chose qu'un coup : ils s'annoncent en violet. */
+const HARMLESS_WINDUPS = {
+  song(e, w, prog, t) {
+    // Ondes du chant, et un fil vers chaque allié qui recevra le voile.
+    X.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const k = (prog + i / 3) % 1;
+      X.strokeStyle = hexA('#d9c8ff', 0.55 * (1 - k));
+      X.lineWidth = 2;
+      X.beginPath();
+      X.arc(e.x, e.y - 4, 20 + k * 70, 0, Math.PI * 2);
+      X.stroke();
+    }
+    X.strokeStyle = hexA('#b48cff', 0.25 + 0.45 * prog);
+    X.lineWidth = 1.2;
+    X.setLineDash([3, 5]);
+    X.lineDashOffset = -t * 20;
+    for (const o of choirTargets(e)) {
+      X.beginPath();
+      X.moveTo(e.x, e.y - 4);
+      X.lineTo(o.x, o.y - 4);
+      X.stroke();
+    }
+    X.setLineDash([]);
+  },
+  runes(e, w, prog, t) {
+    // La ligne où les runes vont apparaître.
+    X.strokeStyle = hexA('#d9b8ff', 0.2 + 0.5 * prog);
+    X.lineWidth = 2;
+    X.setLineDash([6, 8]);
+    X.lineDashOffset = -t * 24;
+    X.beginPath();
+    X.moveTo(e.x + Math.cos(w.angle) * 30, e.y + Math.sin(w.angle) * 30);
+    X.lineTo(e.x + Math.cos(w.angle) * w.reach, e.y + Math.sin(w.angle) * w.reach);
+    X.stroke();
+    X.setLineDash([]);
+  },
+  summon(e, w, prog) {
+    X.globalCompositeOperation = 'lighter';
+    X.globalAlpha = 0.35 + 0.5 * prog;
+    const s = 30 + prog * 30;
+    X.drawImage(glowSprite('#b48cff'), e.x - s, e.y - 8 - s, s * 2, s * 2);
+  },
+};
 /** Zone d'un élan : secteur (ou cercle) devant la créature. */
 function strikePath(w, r) {
   X.beginPath();
@@ -365,8 +470,22 @@ function drawEnemyIntent(e) {
     fx = e.strikeFx,
     t = performance.now() / 1000;
   X.save();
-  if (w) {
+  if (w && HARMLESS_WINDUPS[w.kind]) {
+    // Élan sans danger direct (chant, runes, invocation) : annoncé en violet, pas en rubis.
+    HARMLESS_WINDUPS[w.kind](e, w, clamp(1 - w.t / Math.max(w.max, 0.01), 0, 1), t);
+  } else if (w) {
     const prog = clamp(1 - w.t / Math.max(w.max, 0.01), 0, 1);
+    if (w.kind === 'leap') {
+      // Trajectoire du bond, de la gargouille à sa zone d'atterrissage.
+      X.strokeStyle = hexA('#ff6a85', 0.35 + 0.4 * prog);
+      X.lineWidth = 1.5;
+      X.setLineDash([4, 6]);
+      X.beginPath();
+      X.moveTo(e.x, e.y);
+      X.quadraticCurveTo((e.x + w.x) / 2, Math.min(e.y, w.y) - 70, w.x, w.y);
+      X.stroke();
+      X.setLineDash([]);
+    }
     strikePath(w, w.reach);
     X.fillStyle = hexA('#e0466e', 0.07 + 0.2 * prog);
     X.strokeStyle = hexA('#ff6a85', 0.55 + 0.4 * prog);
@@ -382,6 +501,14 @@ function drawEnemyIntent(e) {
     X.beginPath();
     if (w.arc >= Math.PI) X.arc(w.x, w.y, Math.max(1, w.reach * prog), 0, Math.PI * 2);
     else X.arc(w.x, w.y, Math.max(1, w.reach * prog), w.angle - w.arc, w.angle + w.arc);
+    X.stroke();
+  } else if (fx && fx.life > 0 && fx.kind === 'song') {
+    const k = clamp(fx.life / 0.35, 0, 1);
+    X.globalCompositeOperation = 'lighter';
+    X.strokeStyle = hexA('#d9c8ff', 0.8 * k);
+    X.lineWidth = 2 + 3 * k;
+    X.beginPath();
+    X.arc(fx.x, fx.y, fx.reach * (1.3 - k * 0.6), 0, Math.PI * 2);
     X.stroke();
   } else if (fx && fx.life > 0) {
     const k = clamp(fx.life / 0.2, 0, 1);
