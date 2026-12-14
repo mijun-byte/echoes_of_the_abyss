@@ -4,7 +4,7 @@
   try {
     let version = '20261214-vitrail';
     if (location.protocol !== 'file:') {
-      const response = await fetch('build.json', {cache: 'no-store'});
+      const response = await fetch('build.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('manifest');
       const build = await response.json();
       if (typeof build.version !== 'string') throw new Error('version');
@@ -26,7 +26,11 @@
     status.textContent = 'Le jeu n’a pas pu se charger. Vérifie ta connexion.';
     const retry = document.createElement('button');
     retry.textContent = 'Réessayer le chargement';
-    retry.onclick = () => {const url = new URL(location.href);url.searchParams.set('refresh', Date.now());location.replace(url.href);};
+    retry.onclick = () => {
+      const url = new URL(location.href);
+      url.searchParams.set('refresh', Date.now());
+      location.replace(url.href);
+    };
     status.appendChild(retry);
   }
 })();
