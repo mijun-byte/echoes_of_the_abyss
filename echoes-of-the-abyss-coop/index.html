@@ -4,58 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Echoes of the Abyss — Reborn</title>
-  <link id="gameStyle" rel="stylesheet" href="style.css?v=20260925-lobby">
+  <link rel="preload" href="assets/fonts/grenze-gotisch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/alegreya-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link id="gameStyle" rel="stylesheet" href="style.css?v=20261214-vitrail">
 </head>
 <body>
-  <div id="bootStatus" role="status" style="position:fixed;inset:0;z-index:100;background:#07131b;color:#b9d7c4;display:grid;place-content:center;text-align:center;font:16px system-ui">Ouverture du passage…</div>
+  <div id="bootStatus" role="status" style="position:fixed;inset:0;z-index:100;background:#050a12;color:#7df3e1;display:grid;place-content:center;text-align:center;font:italic 18px Georgia,serif">Ouverture du passage…</div>
   <div id="gameShell">
     <canvas id="game" width="1280" height="720"></canvas>
 
     <div id="hud" class="hidden">
       <div class="hud-left panel">
-        <div class="row"><b>PV</b><div class="bar"><i id="hpBar"></i></div><span id="hpText"></span></div>
-        <div class="row"><b>XP</b><div class="bar xp"><i id="xpBar"></i></div><span id="levelText"></span></div>
-        <div class="row"><span class="gold-balance"><img src="assets/icons/coins.svg" alt="Pièces d’or"><span id="goldText">0 PO</span></span><span id="floorText">Étage 1</span></div>
-        <div id="roomText">La Crypte Oubliée</div>
+        <div class="row hp-row"><b>PV</b><div class="bar"><i id="hpBar"></i></div><span id="hpText"></span></div>
+        <div class="row xp-row"><b>XP</b><div class="bar xp"><i id="xpBar"></i></div><span id="levelText"></span></div>
+        <div class="row meta-row"><span class="gold-balance"><img src="assets/icons/coins.svg" alt="Pièces d’or"><span id="goldText">0 PO</span></span><span id="floorText">Étage 1</span></div>
+        <div id="roomText"></div>
         <div id="enemyText"></div>
       </div>
-      <div class="hud-bottom panel">
-        <span id="weaponText">Épée usée</span>
-        <span id="abilityText">Clic droit : —</span>
-        <span id="dashText">Dash : prêt</span>
-      </div>
-      <canvas id="minimap" width="180" height="140"></canvas>
+      <div class="hud-bottom"><span id="weaponText"></span><span id="abilityText"></span></div>
+      <canvas id="minimap" width="180" height="140" aria-label="Carte des salles"></canvas>
       <div id="bossHud" class="boss hidden"><b id="bossName"></b><div class="bar"><i id="bossBar"></i></div></div>
-      <div id="weaponSlots" aria-label="Armes équipées"></div><div id="achievementToast" role="status"></div><div id="chargeHud" class="hidden"><span id="chargeText"></span><div class="bar"><i id="chargeFill"></i></div></div><div id="spellBar" aria-label="Sorts achetés"></div><div id="soulBar"></div><div id="toast" role="status"></div><div id="tooltip" class="tooltip hidden"></div>
+      <div id="weaponSlots" aria-label="Armes équipées"></div>
+      <div id="achievementToast" role="status"></div>
+      <div id="chargeHud" class="hidden"><span id="chargeText"></span><div class="bar"><i id="chargeFill"></i></div></div>
+      <div id="actionBar"><div id="soulBar" aria-label="Pouvoirs des gardiens"></div><div id="spellBar" aria-label="Sorts achetés"></div><span id="dashText">Dash prêt</span></div>
+      <div id="toast" role="status"></div><div id="tooltip" class="tooltip hidden"></div>
     </div>
 
-    <section id="mainMenu" class="overlay">
-      <div class="solo-hero-scene" aria-label="Ton personnage avant l’expédition">
-        <span class="solo-hero-kicker">TON AVENTURIER</span>
-        <canvas id="menuHero" width="360" height="420" aria-label="Aperçu animé de ton personnage"></canvas>
-        <strong id="menuHeroName">Aventurier</strong>
-        <small>Prêt à descendre dans l’Abîme</small>
-      </div>
-      <div class="card title-card">
-        <div class="eyebrow">ROGUELIKE · ÉDITION REBORN</div><div class="sigil">◇</div>
-        <h1>ECHOES<br><em>OF THE</em> ABYSS</h1>
-        <p>Descends dans la cathédrale engloutie.<br>Abats ses gardiens. Hérite de leurs pouvoirs.</p>
-        <button data-action="new">Entrer dans l’abîme <span>↗</span></button>
-        <button data-action="coop">Coop en ligne · 2 joueurs</button>
-        <button data-action="continue">Continuer</button>
-        <button data-action="roulette">Roulette de l’Abîme</button>
-        <button data-action="challenges">Défis & accessoires</button>
-        <button data-action="customize">Personnaliser le personnage</button>
-        <button data-action="shop">Boutique · équipements permanents</button>
-        <button data-action="meta">Sanctuaire</button>
-        <button data-action="options">Options</button>
-        <button data-action="help">Comment jouer</button>
-        <small id="metaMoney"></small><div class="menu-footer">10 CRÉATURES &nbsp; / &nbsp; 3 GARDIENS &nbsp; / &nbsp; LEURS POUVOIRS DEVIENNENT LES TIENS</div>
+    <section id="mainMenu" class="overlay menu-overlay">
+      <div class="title-card">
+        <p class="kicker">Un roguelike des profondeurs</p>
+        <h1 class="game-title"><span>Echoes</span><span class="of">of the</span><span>Abyss</span></h1>
+        <p class="tagline">Descends dans la cathédrale engloutie, abats ses gardiens et hérite de leurs pouvoirs.</p>
+        <div class="menu-primary">
+          <button data-action="new" class="btn-primary">Entrer dans l’abîme</button>
+          <button data-action="continue">Continuer l’expédition</button>
+          <button data-action="daily">Expédition du jour<small id="dailyHint"></small></button>
+          <button data-action="coop">Coop en ligne à deux</button>
+        </div>
+        <nav class="menu-secondary" aria-label="Préparer la descente">
+          <button data-action="pacts">Pactes<small id="pactHint"></small></button>
+          <button data-action="shop">Boutique</button>
+          <button data-action="meta">Sanctuaire</button>
+          <button data-action="customize">Apparence</button>
+          <button data-action="challenges">Défis</button>
+          <button data-action="records">Chroniques</button>
+          <button data-action="roulette">Roulette</button>
+          <button data-action="options">Options</button>
+          <button data-action="help">Aide</button>
+        </nav>
+        <p id="metaMoney" class="menu-ledger"></p>
       </div>
     </section>
 
     <section id="modal" class="overlay hidden"><div id="modalCard" class="card"></div></section>
   </div>
-  <script src="boot.js?v=20260925-lobby"></script>
+  <script src="boot.js?v=20261214-vitrail"></script>
 </body>
 </html>

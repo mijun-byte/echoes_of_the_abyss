@@ -2,7 +2,7 @@
 (async function () {
   const status = document.getElementById('bootStatus');
   try {
-    let version = '20260925-lobby';
+    let version = '20261214-vitrail';
     if (location.protocol !== 'file:') {
       const response = await fetch('build.json', {cache: 'no-store'});
       if (!response.ok) throw new Error('manifest');

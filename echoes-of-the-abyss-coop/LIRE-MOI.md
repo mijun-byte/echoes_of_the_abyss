@@ -2,6 +2,36 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `game.js`, `style.css` et le dossier `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
+## Nouvelle mise à jour : « Vitrail englouti »
+
+### Nouvelle direction artistique
+
+La cathédrale est maintenant vraiment sous l’eau. La lumière y entre par les vitraux et l’eau la brise : l’obscurité est la règle, et ce qui brille compte.
+
+- **Trois couleurs avec un sens** : ambre pour les récompenses, rubis pour le danger, écume pour toi et ce qui est interactif.
+- **Éclairage dynamique** : ta lanterne, les lanternes murales, les vitraux, les sorts, les projectiles et le butin éclairent la salle. Reflets d’eau (caustiques) sur le sol, rayons de lumière colorés, particules en suspension et bulles.
+- **Trois biomes dessinés** : la Cathédrale engloutie (pierre bleue, vitraux), les Archives du Néant (rayonnages, pages, bougies) et le Jardin des Oubliés (racines, champignons lumineux). Une rosace de vitrail est incrustée au centre de chaque salle. Après l’étage 3, des veines rubis signalent la corruption des profondeurs.
+- **Nouvelles créatures** : gelées translucides, noyés, raies des abysses, acolytes, colosses de corail, oursins explosifs, yeux-oracles… et trois gardiens redessinés.
+- **Lisibilité du combat** : tirs ennemis cerclés de noir, zones dangereuses avec compte à rebours, barres de vie qui n’apparaissent qu’en cas de besoin, arrêts sur image à l’impact, écran qui rougit quand tes PV sont bas.
+- **Menu animé** autour d’une grande rosace, avec ton personnage personnalisé. Nouvelles polices (Grenze Gotisch et Alegreya Sans, incluses, licence libre) et interface entièrement redessinée.
+- **Options** : qualité des effets « Haute » ou « Légère » pour les ordinateurs modestes, tremblements et flashs désactivables.
+
+### Rejouabilité
+
+- **Les Échos** : chaque montée de niveau propose 3 échos (commun, rare, épique). Les échos rares et épiques changent ta façon de jouer : Orbes gardiens, Arc statique, Lame d’écho, Nova funèbre, Ricochet, Percée, Écho du givre, Rempart, Double dash, Sillage de braises, Faucheur, Élan. Ils se combinent entre eux et avec les sorts (par exemple Givre + laser, Arc statique + feu).
+- **Relances** : 1 au départ, +1 à chaque étage et à chaque gardien. Le Sanctuaire vend jusqu’à 3 relances de départ supplémentaires.
+- **Autels de départ** : au début de chaque expédition, trois autels offrent un écho rare ou épique. Un seul peut être pris.
+- **Salles variées** : piliers, colonnades, ruines, éboulis et bassins. Les piliers bloquent les tirs (les tiens aussi), les bassins ralentissent ceux qui marchent mais pas ceux qui volent. Deux nouveaux types de salles : l’**autel de sang** (un écho contre 20% de tes PV max) et la **fontaine** (soigne 50% une fois).
+- **Portes et carte** : les portes s’illuminent de la couleur de la salle voisine et la carte révèle les salles adjacentes. Tu peux choisir ton chemin.
+- **Élites avec affixes** : Véloce, Blindé (−40% dégâts reçus), Explosif (explose à sa mort), Scissipare (se divise).
+- **Créatures par biome** : chaque étage a ses propres monstres, mélangés dans les cycles suivants.
+- **Pactes de l’abîme** (menu principal) : 7 malédictions à activer (Hordes, Chair de pierre, Crocs de l’abîme, Ténèbres, Fragilité, Élites enragées, Gardiens éveillés). Chaque point de menace donne +12% d’or, +1 éclat en fin d’expédition et +25% au score. Utile pour retrouver du défi avec les reliques suprêmes.
+- **Expédition du jour** : le même donjon pour tout le monde ce jour-là (salles, créatures, autels et deux pactes imposés), sans achats permanents. Compare ton score avec tes amis.
+- **Score et Chroniques** : chaque fin d’expédition donne un score. Les Chroniques gardent ton meilleur score, ton étage le plus profond et tes 12 dernières descentes.
+
+Les anciennes sauvegardes restent compatibles. En coop, les échos, les autels, les salles et les affixes fonctionnent ; les pactes et l’expédition du jour sont réservés au solo.
+
+
 ## Coop en ligne à deux joueurs
 
 Le bouton **Coop en ligne · 2 joueurs** permet de créer ou rejoindre un salon privé. Le salon affiche les deux personnages, leurs pseudos, leurs apparences, leur rôle, leur arme de départ et leur état prêt/pas prêt. Chaque invité peut ajuster son apparence depuis le salon ; l’autre la voit pendant la modification. L’hôte ne peut lancer que lorsque l’invité est prêt. Chacun garde ses couleurs, accessoires et achats permanents ; l’or et le butin sont individuels. **Maintiens E près d’un partenaire à terre pendant 2 secondes pour le réanimer.**
@@ -206,7 +236,7 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-Syntaxe JavaScript vérifiée. **82 contrôles automatisés de logique réussis**, avec un DOM et un Canvas simulés. Ils couvrent notamment la progression, l’encaissement, les achats, le code de triche, les sorts, les nouvelles armes, les icônes, la sauvegarde et le ramassage.
+Syntaxe JavaScript vérifiée. **92 contrôles automatisés de logique réussis**, avec un DOM et un Canvas simulés. Ils couvrent notamment la progression, l’encaissement, les achats, le code de triche, les sorts, les nouvelles armes, les icônes, la sauvegarde et le ramassage.
 
 Pour les relancer avec Node.js : `node tests/regression.cjs`.
 
@@ -216,8 +246,8 @@ Le test navigateur optionnel est fourni dans `tests/browser.cjs`. Il nécessite 
 
 La personnalisation a aussi été vérifiée dans Chromium : 20 boutons de couleur, aperçu réactif, sauvegarde et rechargement, annulation, remise aux couleurs d’origine, modification depuis Pause, reprise de partie, statistiques conservées et affichage en fenêtre réduite. Test optionnel : `node tests/customization-browser.cjs` (mêmes dépendances que le test navigateur précédent).
 
-Les nouveaux ajouts ont été vérifiés dans Chromium avec `tests/features-browser.cjs` : huit défis, accessoires offerts et gagnés, échanges par Tab et inventaire, phase II, contrepartie des reliques, sauvegarde/reprise et fenêtre réduite. Les 82 contrôles de logique couvrent aussi les combos, les recharges conservées, les attaques des boss et les déblocages permanents.
+Les nouveaux ajouts ont été vérifiés dans Chromium avec `tests/features-browser.cjs` : huit défis, accessoires offerts et gagnés, échanges par Tab et inventaire, phase II, contrepartie des reliques, sauvegarde/reprise et fenêtre réduite. Les 92 contrôles de logique couvrent aussi les combos, les recharges conservées, les attaques des boss et les déblocages permanents.
 
 Test supplémentaire : `tests/roulette-browser.cjs` vérifie les mises, les verrouillages pendant l’animation, les résultats, le rechargement pendant un tirage et les petites fenêtres.
 
-La coop a été vérifiée avec deux processus Chromium distincts et un vrai relais WebSocket local. Les 82 contrôles de logique incluent désormais le chargement des profils, le butin individuel, la mort des deux joueurs, les changements d’étage et l’encaissement avec reprise sur erreur. Le test serveur contrôle les salons, les rôles, les origines autorisées et les paquets invalides. Voir `COOP-DEPLOIEMENT.md` pour l’installation et les limites de la version.
+La coop a été vérifiée avec deux processus Chromium distincts et un vrai relais WebSocket local. Les 92 contrôles de logique incluent désormais le chargement des profils, le butin individuel, la mort des deux joueurs, les changements d’étage et l’encaissement avec reprise sur erreur. Le test serveur contrôle les salons, les rôles, les origines autorisées et les paquets invalides. Voir `COOP-DEPLOIEMENT.md` pour l’installation et les limites de la version.
