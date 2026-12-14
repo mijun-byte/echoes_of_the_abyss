@@ -133,6 +133,10 @@ function angleDiff(a, b) {
 function insideRoom(x, y, p = 0) {
   return x > 55 + p && x < W - 55 - p && y > 55 + p && y < H - 55 - p;
 }
+/** Mode développeur : ajouter ?dev=1 à l'adresse affiche les outils de test (code de triche). */
+function devMode() {
+  return /[?&]dev=1(&|$)/.test(globalThis.location?.search || '');
+}
 function loadMeta() {
   try {
     return JSON.parse(localStorage.getItem(META)) || { shards: 0 };

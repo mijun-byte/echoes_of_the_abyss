@@ -347,16 +347,35 @@ test('boss choice and loot survive a saved portal return', () => {
   assert.ok(t.game.drops.some(d => d.type === 'weapon'));
   assert.ok(t.game.room.portal);
 });
+// Le code de triche n'existe qu'en mode développeur (?dev=1 dans l'adresse).
+function withDev(fn) {
+  sandbox.location = { search: '?dev=1' };
+  try {
+    return fn();
+  } finally {
+    delete sandbox.location;
+  }
+}
+test('cheat is refused and hidden from the shop outside developer mode', () => {
+  fresh({ bank: 50 });
+  assert.match(t.redeemCheat('ABYSSE10M'), /mode développeur/);
+  assert.equal(t.loadMeta().bank, 50);
+  t.bankShop();
+  assert.ok(!el('#modalCard').innerHTML.includes('cheatForm'));
+  assert.ok(!el('#modalCard').innerHTML.includes('ABYSSE10M'));
+  withDev(() => t.bankShop());
+  assert.ok(el('#modalCard').innerHTML.includes('cheatForm'));
+});
 test('cheat grants exactly 10M to the bank, is reusable and rejects wrong codes', () => {
   fresh({ bank: 123, owned: ['charm'] });
   const carried = t.game.player.gold;
-  t.redeemCheat('nope');
+  withDev(() => t.redeemCheat('nope'));
   assert.equal(t.loadMeta().bank, 123);
-  t.redeemCheat(' abysse10m ');
+  withDev(() => t.redeemCheat(' abysse10m '));
   assert.equal(t.loadMeta().bank, 10000123);
   assert.equal(t.game.player.gold, carried);
   assert.equal(t.loadMeta().owned[0], 'charm');
-  t.redeemCheat('ABYSSE10M');
+  withDev(() => t.redeemCheat('ABYSSE10M'));
   assert.equal(t.loadMeta().bank, 20000123);
 });
 test('cheat storage failure does not claim success or change bank', () => {
@@ -365,7 +384,7 @@ test('cheat storage failure does not claim success or change bank', () => {
   storage.setItem = () => {
     throw Error('quota');
   };
-  const message = t.redeemCheat('ABYSSE10M');
+  const message = withDev(() => t.redeemCheat('ABYSSE10M'));
   storage.setItem = set;
   assert.ok(message.includes('Impossible'));
   assert.equal(t.loadMeta().bank, 11);
@@ -533,7 +552,7 @@ test('all spell visuals execute without error in simulated Canvas', () => {
 test('currency uses gold coins without changing balances', () => {
   fresh({ bank: 300 });
   assert.equal(t.money(1000), '1 000 PO');
-  assert.ok(!t.redeemCheat('ABYSSE10M').includes('€'));
+  assert.ok(!withDev(() => t.redeemCheat('ABYSSE10M')).includes('€'));
   assert.equal(t.loadMeta().bank, 10000300);
 });
 test('every passive and shop object has a shipped icon', () => {

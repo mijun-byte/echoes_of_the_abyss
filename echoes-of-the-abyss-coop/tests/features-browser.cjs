@@ -35,6 +35,10 @@ const server = createGameServer(
         await page.screenshot({ path: path.join(shots, name + '.png') });
       }
     }
+    // Sans ?dev=1, la boutique ne montre pas le code de triche.
+    await page.locator('[data-action=shop]').click();
+    assert.equal(await page.locator('#cheatForm').count(), 0);
+    await page.locator('#shopBack').click();
     await page.locator('[data-action=challenges]').click();
     assert.equal(await page.locator('.challenge-card').count(), 8);
     await screenshot('challenges-locked');

@@ -275,6 +275,7 @@ function metaMenu() {
     );
 }
 function redeemCheat(code) {
+  if (!devMode()) return 'Les codes de triche sont réservés au mode développeur.';
   if (String(code).trim().toUpperCase() !== 'ABYSSE10M')
     return 'Code inconnu. Pour tester : ABYSSE10M.';
   const m = loadMeta();
@@ -477,7 +478,7 @@ function bankShop(message = '') {
       )
       .join(
         '',
-      )}</select><form id="cheatForm" class="cheat-form"><label for="cheatCode">Code de triche <small>Test : ABYSSE10M → +10 millions de pièces d’or (réutilisable)</small></label><div><input id="cheatCode" name="code" type="text" maxlength="30" placeholder="ABYSSE10M" autocomplete="off" spellcheck="false"><button type="submit">Activer le code</button></div></form><p role="status">${message}</p><div class="shop-grid">${catalog
+      )}</select>${devMode() ? '<form id="cheatForm" class="cheat-form"><label for="cheatCode">Code de triche · mode développeur <small>Test : ABYSSE10M → +10 millions de pièces d’or (réutilisable)</small></label><div><input id="cheatCode" name="code" type="text" maxlength="30" placeholder="ABYSSE10M" autocomplete="off" spellcheck="false"><button type="submit">Activer le code</button></div></form>' : ''}<p role="status">${message}</p><div class="shop-grid">${catalog
       .map(it => {
         const owned = m.owned?.includes(it.id),
           afford = (m.bank || 0) >= it.price;
@@ -488,10 +489,12 @@ function bankShop(message = '') {
   $('#startingWeapon').onchange = e => {
     chooseStartingWeapon(e.target.value);
   };
-  $('#cheatForm').onsubmit = e => {
-    e.preventDefault();
-    bankShop(redeemCheat($('#cheatCode').value));
-  };
+  const cheatForm = $('#cheatForm');
+  if (cheatForm)
+    cheatForm.onsubmit = e => {
+      e.preventDefault();
+      bankShop(redeemCheat($('#cheatCode').value));
+    };
   $('#shopBack').onclick = mainMenu;
   $('#modalCard')
     .querySelectorAll('[data-shop]')
