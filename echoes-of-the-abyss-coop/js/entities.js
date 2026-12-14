@@ -401,7 +401,9 @@ class Player {
       audio('block', { x: this.x });
       return;
     }
-    d = Math.max(1, d * (this.incomingMul || 1) - this.armor);
+    // L'armure retire des points à chaque coup, mais jamais plus de 60 % du coup.
+    const raw = d * (this.incomingMul || 1);
+    d = Math.max(1, raw * ARMOR_FLOOR, raw - this.armor);
     if (game.boss && !game.boss.dead) game.boss.damageTaken = (game.boss.damageTaken || 0) + d;
     this.hp -= d;
     recordDamageTaken(from, d);

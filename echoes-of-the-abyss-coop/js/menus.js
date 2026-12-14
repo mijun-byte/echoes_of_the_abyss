@@ -520,7 +520,7 @@ function bankShop(message = '') {
   const m = loadMeta(),
     catalog = [...SHOP_ITEMS, ...SHOP_WEAPONS, ...SPELLS];
   showModal(
-    `${counterTabs('shop')}<div class="eyebrow">LE COMPTOIR DU SANCTUAIRE</div><h2>Boutique permanente</h2><p class="bank-balance">${money(m.bank)}</p><p>Achats uniques et cumulables, actifs à chaque <b>nouvelle expédition</b>.<br>Une partie sauvegardée garde son équipement actuel.</p><p class="currency-note">PO = pièces d’or · Tes soldes et achats sont conservés.</p><label class="loadout-label" for="startingWeapon">Arme de la prochaine expédition</label><select id="startingWeapon">${startingWeapons(
+    `${counterTabs('shop')}<div class="eyebrow">LE COMPTOIR DU SANCTUAIRE</div><h2>Boutique permanente</h2><p class="bank-balance">${money(m.bank)}</p><p>Achats uniques et cumulables, actifs à chaque <b>nouvelle expédition</b>.<br>Une partie sauvegardée garde son équipement actuel.</p><p class="currency-note">Les bonus de dégâts et de vitesse d’attaque des reliques s’additionnent entre eux.</p><p class="currency-note">PO = pièces d’or · Tes soldes et achats sont conservés.</p><label class="loadout-label" for="startingWeapon">Arme de la prochaine expédition</label><select id="startingWeapon">${startingWeapons(
       m,
     )
       .map(

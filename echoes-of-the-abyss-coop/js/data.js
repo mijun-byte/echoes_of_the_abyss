@@ -654,102 +654,84 @@ function enemyPool(f) {
   return pool;
 }
 // Permanent equipment is bought once and applied only when a new run starts.
+/** Effets possibles d'une relique de la boutique : libellé affiché et application.
+ *  Les dégâts et la vitesse d'attaque n'ont pas d'« apply » : applyOwned les additionne
+ *  entre reliques, puis les applique une seule fois (voir EQUILIBRAGE.md). */
+const relicPct = v => Math.round(v * 100) + '%';
+const RELIC_STATS = {
+  damage: { label: v => `+${relicPct(v)} dégâts` },
+  attack: { label: v => `+${relicPct(v)} vitesse d’attaque` },
+  hp: {
+    label: v => `+${v} PV maximum`,
+    apply: (p, v) => {
+      p.maxHp += v;
+      p.hp += v;
+    },
+  },
+  armor: { label: v => `+${v} armure`, apply: (p, v) => (p.armor += v) },
+  speed: { label: v => `+${relicPct(v)} vitesse`, apply: (p, v) => (p.speed *= 1 + v) },
+  dash: { label: v => `recharge du dash −${relicPct(v)}`, apply: (p, v) => (p.dashCdMax *= 1 - v) },
+  crit: {
+    label: v => `+${Math.round(v * 100)} points de critique`,
+    apply: (p, v) => (p.crit += v),
+  },
+  critDamage: { label: v => `+${relicPct(v)} dégâts critiques`, apply: (p, v) => (p.critMul += v) },
+  lifesteal: { label: v => `+${relicPct(v)} vol de vie`, apply: (p, v) => (p.lifesteal += v) },
+  projectiles: {
+    label: v => `+${v} projectile${v > 1 ? 's' : ''}`,
+    apply: (p, v) => (p.extraProj += v),
+  },
+};
+/** Part d'un coup que l'armure laisse toujours passer (elle n'annule jamais un coup). */
+const ARMOR_FLOOR = 0.4;
+/** Bonus de la boutique qui s'additionnent entre reliques au lieu de se multiplier. */
+const RELIC_ADDITIVE = ['damage', 'attack'];
 const SHOP_ITEMS = [
-  {
-    id: 'charm',
-    name: 'Talisman du voyageur',
-    price: 1000,
-    desc: '+15 PV maximum',
-    apply: p => {
-      p.maxHp += 15;
-      p.hp += 15;
-    },
-  },
-  {
-    id: 'gloves',
-    name: 'Gants de l’éclaireur',
-    price: 3000,
-    desc: '+10% vitesse d’attaque',
-    apply: p => (p.attackMul *= 1.1),
-  },
-  {
-    id: 'mail',
-    name: 'Cotte du sanctuaire',
-    price: 7500,
-    desc: '+4 armure · +25 PV maximum',
-    apply: p => {
-      p.armor += 4;
-      p.maxHp += 25;
-      p.hp += 25;
-    },
-  },
-  {
-    id: 'ruby',
-    name: 'Rubis de guerre',
-    price: 15000,
-    desc: '+25% dégâts',
-    apply: p => (p.damageMul *= 1.25),
-  },
+  { id: 'charm', name: 'Talisman du voyageur', price: 1000, stats: { hp: 15 } },
+  { id: 'gloves', name: 'Gants de l’éclaireur', price: 3000, stats: { attack: 0.1 } },
+  { id: 'mail', name: 'Cotte du sanctuaire', price: 7500, stats: { armor: 3, hp: 25 } },
+  { id: 'ruby', name: 'Rubis de guerre', price: 15000, stats: { damage: 0.2 } },
   {
     id: 'boots',
     name: 'Bottes du crépuscule',
     price: 30000,
-    desc: '+15% vitesse · recharge du dash −15%',
-    apply: p => {
-      p.speed *= 1.15;
-      p.dashCdMax *= 0.85;
-    },
+    stats: { speed: 0.15, dash: 0.15 },
   },
   {
     id: 'eye',
     name: 'Œil des profondeurs',
     price: 60000,
-    desc: '+10 points de critique · +30% dégâts critiques',
-    apply: p => {
-      p.crit += 0.1;
-      p.critMul += 0.3;
-    },
+    stats: { crit: 0.1, critDamage: 0.3 },
   },
   {
     id: 'crown',
     name: 'Couronne du Roi déchu',
     price: 100000,
-    desc: '+60% dégâts · +100 PV maximum · +5 armure',
     legend: true,
-    apply: p => {
-      p.damageMul *= 1.6;
-      p.maxHp += 100;
-      p.hp += 100;
-      p.armor += 5;
-    },
+    stats: { damage: 0.3, hp: 50, armor: 2 },
   },
   {
     id: 'heart',
     name: 'Cœur du Néant',
     price: 500000,
-    desc: '+100% dégâts · +40% vitesse d’attaque · +8% vol de vie',
     legend: true,
-    apply: p => {
-      p.damageMul *= 2;
-      p.attackMul *= 1.4;
-      p.lifesteal += 0.08;
-    },
+    stats: { damage: 0.3, attack: 0.15, lifesteal: 0.04 },
   },
   {
     id: 'abyss',
     name: 'Héritage de l’Abîme',
     price: 1000000,
-    desc: '+200% dégâts · +300 PV maximum · +15 armure · +2 projectiles',
     legend: true,
-    apply: p => {
-      p.damageMul *= 3;
-      p.maxHp += 300;
-      p.hp += 300;
-      p.armor += 15;
-      p.extraProj += 2;
-    },
+    stats: { damage: 0.4, hp: 100, armor: 3, projectiles: 1 },
   },
 ];
+/** Description affichée et effet d'une relique seule, tirés de ses statistiques. */
+for (const item of SHOP_ITEMS) {
+  item.desc = Object.entries(item.stats)
+    .map(([k, v]) => RELIC_STATS[k].label(v))
+    .join(' · ');
+  item.apply = p => applyRelics(p, [item]);
+}
 const SHOP_WEAPONS = [
   {
     id: 'unlock_axe',
@@ -872,12 +854,21 @@ function difficulty(floor) {
     gold: 1.5 ** n,
   };
 }
+/** Applique des reliques : les bonus de dégâts et de vitesse d'attaque s'additionnent
+ *  (deux reliques à +30 % donnent +60 %, pas +69 %), les autres effets s'appliquent un à un. */
+function applyRelics(p, items) {
+  const sum = { damage: 0, attack: 0 };
+  for (const item of items)
+    for (const [k, v] of Object.entries(item.stats))
+      if (RELIC_ADDITIVE.includes(k)) sum[k] += v;
+      else RELIC_STATS[k].apply(p, v);
+  p.damageMul *= 1 + sum.damage;
+  p.attackMul *= 1 + sum.attack;
+}
 function applyOwned(p, m) {
-  for (const item of SHOP_ITEMS)
-    if (m.owned?.includes(item.id)) {
-      item.apply(p);
-      p.passives.push(item.name);
-    }
+  const owned = SHOP_ITEMS.filter(item => m.owned?.includes(item.id));
+  applyRelics(p, owned);
+  for (const item of owned) p.passives.push(item.name);
 }
 function awardGold(amount) {
   audio('gold');

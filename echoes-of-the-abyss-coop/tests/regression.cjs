@@ -233,13 +233,14 @@ test('all supreme prices and effects persist without double application', () => 
   for (const id of ['crown', 'heart', 'abyss']) el('buy' + id).onclick();
   assert.equal(t.loadMeta().bank, 0);
   t.startGame();
-  assert.equal(t.game.player.maxHp, 500);
-  assert.equal(t.game.player.extraProj, 2);
-  assert.ok(Math.abs(t.game.player.damageMul - 9.6) < 1e-8);
+  // Équilibrage de l'étape 3 : +50 et +100 PV, +30 % +30 % +40 % de dégâts additionnés.
+  assert.equal(t.game.player.maxHp, 250);
+  assert.equal(t.game.player.extraProj, 1);
+  assert.ok(Math.abs(t.game.player.damageMul - 2) < 1e-8);
   t.saveRun();
   t.continueRun();
-  assert.equal(t.game.player.maxHp, 500);
-  assert.ok(Math.abs(t.game.player.damageMul - 9.6) < 1e-8);
+  assert.equal(t.game.player.maxHp, 250);
+  assert.ok(Math.abs(t.game.player.damageMul - 2) < 1e-8);
   assert.equal(t.game.player.passives.length, 3);
 });
 test('death loses carried cash, preserves bank and owned gear', () => {
@@ -259,7 +260,7 @@ test('inventory includes passive effects, stacks and combat stats', () => {
   for (const text of [
     '+6% critique',
     '×2',
-    '+60% dégâts',
+    '+30% dégâts',
     'DPS hors critique',
     'Armure',
     'Vol de vie',
@@ -3120,5 +3121,80 @@ test('guardian attacks survive a reload, travel to the coop guest and draw in ev
   ];
   g2.spellEffects = fx;
   assert.doesNotThrow(() => t.drawSpellEffects());
+});
+// ---------- Étape 3 : équilibrage des reliques ----------
+/** Avance d'un joueur équipé, en étages : la vie des monstres croît de ×1,55 par étage. */
+function floorsOfAdvantage(p, base) {
+  const critFactor = q => 1 + q.crit * (q.critMul - 1),
+    dps = q => q.damageMul * q.attackMul * critFactor(q);
+  return Math.log(dps(p) / dps(base)) / Math.log(1.55);
+}
+test('shop relics: damage and attack speed bonuses add up instead of multiplying', () => {
+  const g = fresh({ owned: ['ruby', 'crown'] });
+  assert.ok(Math.abs(g.player.damageMul - 1.5) < 1e-9, '+20 % et +30 % donnent +50 %');
+  const g2 = fresh({ owned: ['gloves', 'heart'] });
+  assert.ok(Math.abs(g2.player.attackMul - 1.25) < 1e-9);
+  assert.ok(Math.abs(g2.player.damageMul - 1.3) < 1e-9);
+  assert.deepEqual([...g2.player.passives.slice(-2)], ['Gants de l’éclaireur', 'Cœur du Néant']);
+});
+test('the whole shop is worth about two and a half floors, not seven', () => {
+  const all = t.SHOP_ITEMS.map(i => i.id),
+    base = fresh().player;
+  const g = fresh({ owned: all }),
+    adv = floorsOfAdvantage(g.player, base);
+  assert.ok(adv > 2 && adv < 2.75, 'avance offensive : ' + adv.toFixed(2));
+  // Chaque relique suprême seule reste sous un étage d'avance.
+  for (const id of ['crown', 'heart', 'abyss']) {
+    const one = floorsOfAdvantage(fresh({ owned: [id] }).player, base);
+    assert.ok(one > 0.4 && one < 1, id + ' : ' + one.toFixed(2));
+  }
+  const p = g.player;
+  assert.equal(p.maxHp, 100 + 15 + 25 + 50 + 100);
+  assert.equal(p.armor, 1 + 3 + 2 + 3);
+  assert.equal(p.extraProj, 1);
+});
+test('each relic description is generated from the effect it really applies', () => {
+  fresh();
+  for (const item of t.SHOP_ITEMS) {
+    const before = new t.Player(),
+      after = new t.Player();
+    item.apply(after);
+    const words = [];
+    if (after.maxHp !== before.maxHp) words.push(`+${after.maxHp - before.maxHp} PV maximum`);
+    if (after.armor !== before.armor) words.push(`+${after.armor - before.armor} armure`);
+    if (after.damageMul !== before.damageMul)
+      words.push(`+${Math.round((after.damageMul / before.damageMul - 1) * 100)}% dégâts`);
+    if (after.attackMul !== before.attackMul)
+      words.push(
+        `+${Math.round((after.attackMul / before.attackMul - 1) * 100)}% vitesse d’attaque`,
+      );
+    if (after.lifesteal !== before.lifesteal)
+      words.push(`+${Math.round((after.lifesteal - before.lifesteal) * 100)}% vol de vie`);
+    if (after.extraProj !== before.extraProj)
+      words.push(`+${after.extraProj - before.extraProj} projectile`);
+    if (after.crit !== before.crit)
+      words.push(`+${Math.round((after.crit - before.crit) * 100)} points de critique`);
+    for (const w of words)
+      assert.ok(item.desc.includes(w), `${item.id} : « ${w} » dans « ${item.desc} »`);
+    assert.ok(words.length || item.stats.speed, item.id);
+  }
+});
+test('armor softens every blow but never removes more than 60 % of it', () => {
+  const g = meleeArena(),
+    p = g.player;
+  p.armor = 50;
+  calm(g);
+  p.hit(20);
+  assert.equal(p.hp, p.maxHp - 8);
+  p.armor = 4;
+  calm(g);
+  const hp = p.hp;
+  p.hit(30);
+  assert.equal(p.hp, hp - 26, 'au-delà, l’armure retire ses points');
+  p.armor = 1;
+  calm(g);
+  const hp2 = p.hp;
+  p.hit(1);
+  assert.equal(p.hp, hp2 - 1, 'un coup fait toujours au moins 1');
 });
 console.log(`${count} regression checks passed.`);
