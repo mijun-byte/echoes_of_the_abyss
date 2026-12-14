@@ -376,8 +376,8 @@ Object.assign(CREATURE_ART, {
     eyeGlow(c, 4, -13, 1.9, col);
     // Plume géante : levée pendant qu'il trace ses runes.
     c.save();
-    c.translate(11, -2);
-    c.rotate(-0.45 - write * 0.65);
+    c.translate(14, 3);
+    c.rotate(0.15 - write * 0.75);
     c.fillStyle = hexA('#f3ecd9', 0.95);
     c.strokeStyle = INK;
     c.lineWidth = 1.4;

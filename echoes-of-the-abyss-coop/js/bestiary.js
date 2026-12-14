@@ -189,7 +189,7 @@ const CREATURE_ACTS = {
     if (
       e.cool <= 0 &&
       (e.waves || 0) < BESTIARY.grimoireWaves &&
-      pages < BESTIARY.grimoirePages &&
+      pages + 2 <= BESTIARY.grimoirePages &&
       d < 520
     ) {
       e.startWindup(aim, GRIMOIRE_SUMMON, { kind: 'summon', reach: 40 });

@@ -84,7 +84,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard}`,
 );
 
 let count = 0;
@@ -2546,5 +2546,294 @@ test('strike zones: sectors include the edge of the body, circles cover everythi
   assert.ok(!t.inStrikeZone(w, { x: -30, y: 0, r: 15 }), 'derrière');
   assert.ok(!t.inStrikeZone(w, { x: 0, y: 45, r: 15 }), 'sur le côté');
   assert.ok(t.inStrikeZone({ ...w, arc: Math.PI }, { x: -30, y: 0, r: 15 }));
+});
+// ---------- Étape 3 : bestiaire ----------
+const NEW_CREATURES = ['gargoyle', 'choir', 'scribe', 'grimoire', 'page', 'sporecap', 'thorn'];
+function creature(g, type, dx, dy = 0, opts = {}) {
+  const p = g.player,
+    e = new t.Enemy(type, p.x + dx, p.y + dy, false);
+  Object.assign(e, { spawn: 0 }, opts);
+  g.enemies.push(e);
+  return e;
+}
+const until = (e, cond, max = 600) => {
+  let n = 0;
+  while (!cond() && n++ < max) e.update(1 / 60);
+  return n;
+};
+test('each biome gains two creatures; summoned pages never appear on their own', () => {
+  for (const [floor, types] of [
+    [1, ['gargoyle', 'choir']],
+    [2, ['scribe', 'grimoire']],
+    [3, ['sporecap', 'thorn']],
+  ])
+    for (const type of types)
+      assert.ok(t.enemyPool(floor).includes(type), type + ' étage ' + floor);
+  for (let f = 1; f <= 15; f++) assert.ok(!t.enemyPool(f).includes('page'), 'étage ' + f);
+  assert.deepEqual([...t.SUMMONED_ONLY], ['page']);
+  for (const type of NEW_CREATURES) {
+    assert.ok(t.ENEMY[type] && t.ENEMY_NAMES[type], type);
+    assert.ok(t.CREATURE_COLORS[type] && t.BESTIARY_SIZE[type], type);
+  }
+});
+test('gargoyle: a stone statue that wakes up, then leaps onto an announced landing zone', () => {
+  const g = meleeArena(),
+    p = g.player;
+  const e = creature(g, 'gargoyle', 300, 0, { maxHp: 1e6, hp: 1e6 });
+  assert.equal(e.dormant, true);
+  for (let i = 0; i < 60; i++) e.update(1 / 60);
+  assert.equal(e.dormant, true, 'de loin, elle reste de pierre');
+  assert.equal(e.x, p.x + 300);
+  e.hit(100, 0, 200);
+  assert.equal(e.hp, 1e6 - 50, 'la pierre encaisse mal');
+  assert.equal(e.x, p.x + 300, 'aucun recul');
+  assert.equal(e.dormant, false, 'frappée, elle s’éveille');
+  const near = creature(g, 'gargoyle', 0, 150);
+  near.update(1 / 60);
+  assert.equal(near.dormant, false, 'elle s’éveille à l’approche');
+  g.enemies = [e];
+  e.x = p.x + 250;
+  e.cool = 0;
+  calm(g);
+  const hp = p.hp;
+  e.update(1 / 60);
+  assert.equal(e.windup?.kind, 'leap');
+  assert.ok(Math.hypot(e.windup.x - p.x, e.windup.y - p.y) < 1, 'zone sous le joueur');
+  assert.equal(p.hp, hp);
+  until(e, () => !e.windup && !e.air);
+  assert.ok(p.hp < hp, 'atterrissage sur le joueur');
+  assert.equal(g.stats.lastHit.key, 'gargoyle');
+  // Esquive : on quitte la zone pendant l'élan.
+  e.cool = 0;
+  e.x = p.x + 250;
+  calm(g);
+  const hp2 = p.hp;
+  e.update(1 / 60);
+  p.x -= 120;
+  until(e, () => !e.windup && !e.air);
+  assert.equal(p.hp, hp2, 'hors de la zone d’atterrissage');
+});
+test('choir: sings a veil over its allies that absorbs blows, then fades; alone, it shoots', () => {
+  const g = meleeArena(),
+    p = g.player;
+  const c = creature(g, 'choir', 250, 0, { cool: 0 }),
+    ally = creature(g, 'skeleton', 330, 60, { cool: 99, maxHp: 100, hp: 100 });
+  c.update(1 / 60);
+  assert.equal(c.windup?.kind, 'song');
+  assert.equal(ally.veil, undefined, 'rien avant la fin du chant');
+  until(c, () => !c.windup);
+  assert.equal(ally.veil, 40);
+  ally.hit(30, 0, 0);
+  assert.equal(ally.hp, 100, 'le voile absorbe');
+  assert.equal(ally.veil, 10);
+  ally.hit(30, 0, 0);
+  assert.equal(ally.hp, 80, 'puis il se brise');
+  c.cool = 0;
+  c.update(1 / 60);
+  until(c, () => !c.windup);
+  assert.ok(ally.veil > 0);
+  for (let i = 0; i < 60 * 8 + 10; i++) ally.update(1 / 60);
+  assert.equal(ally.veil, 0, 'le voile s’efface après 8 s');
+  g.enemies = [c];
+  g.projectiles = [];
+  c.cool = 0;
+  c.update(1 / 60);
+  assert.ok(
+    g.projectiles.some(s => s.owner === 'enemy' && s.from?.key === 'choir'),
+    'seul, il tire',
+  );
+});
+test('scribe: runes that arm one after another along a line, and a blink when cornered', () => {
+  const g = meleeArena(),
+    p = g.player;
+  const s = creature(g, 'scribe', 260, 0, { cool: 0 });
+  s.update(1 / 60);
+  assert.equal(s.windup?.kind, 'runes');
+  assert.equal(g.hazards.length, 0, 'rien avant la fin de l’élan');
+  until(s, () => !s.windup);
+  const runes = g.hazards.filter(h => h.rune);
+  assert.equal(runes.length, 4);
+  assert.ok(
+    runes.every((h, i) => !i || h.armed > runes[i - 1].armed),
+    'l’une après l’autre',
+  );
+  assert.ok(runes.every(h => h.from.key === 'scribe'));
+  assert.ok(runes[3].x < runes[0].x, 'la ligne va vers le joueur');
+  // Sur une rune armée, le joueur est touché.
+  g.enemies = [];
+  p.x = runes[0].x;
+  p.y = runes[0].y;
+  calm(g);
+  const hp = p.hp;
+  for (let i = 0; i < 70; i++) g.update(1 / 60);
+  assert.ok(p.hp < hp, 'la rune éclate');
+  // Trop approché, il disparaît et réapparaît loin du joueur.
+  g.enemies = [s];
+  s.cool = 9;
+  s.blinkCd = 0;
+  p.x = 640;
+  p.y = 360;
+  s.x = p.x + 60;
+  s.y = p.y;
+  s.update(1 / 60);
+  assert.ok(Math.hypot(s.x - p.x, s.y - p.y) >= 199, 'il s’éclipse');
+});
+test('grimoire: pages in waves, no loot from pages, and its death tears them all', () => {
+  const g = meleeArena(),
+    p = g.player;
+  const b = creature(g, 'grimoire', 250, 0, { maxHp: 1e6, hp: 1e6 });
+  const summon = () => {
+    b.cool = 0;
+    b.windup = null;
+    b.update(1 / 60);
+    if (b.windup?.kind !== 'summon') return false;
+    until(b, () => !b.windup);
+    return true;
+  };
+  const alive = () => g.enemies.filter(e => e.type === 'page' && !e.dead);
+  assert.ok(summon());
+  assert.equal(alive().length, 2);
+  assert.ok(alive().every(pg => pg.minion && pg.owner === b.uid));
+  assert.ok(summon());
+  assert.equal(alive().length, 4);
+  assert.equal(summon(), false, 'jamais plus de 4 pages');
+  const gold = p.gold,
+    drops = g.drops.length,
+    kills = g.stats.kills;
+  alive()[0].hit(1e9, 0, 0);
+  assert.equal(p.gold, gold, 'une page ne rapporte pas d’or');
+  assert.equal(g.drops.length, drops, 'ni objet');
+  assert.equal(g.stats.kills, kills + 1);
+  alive()[0].hit(1e9, 0, 0);
+  assert.ok(summon(), 'troisième vague');
+  assert.equal(summon(), false, 'trois vagues au plus');
+  const before = g.stats.kills;
+  b.hit(1e9, 0, 0);
+  assert.ok(
+    g.enemies.every(e => e.dead),
+    'les pages se déchirent',
+  );
+  assert.equal(g.stats.kills, before + 1, 'seul le grimoire compte');
+});
+test('puffball: an announced spore cloud that stings again and again while you stay inside', () => {
+  const g = meleeArena(),
+    p = g.player;
+  const m = creature(g, 'sporecap', 200, 0, { cool: 0 });
+  m.update(1 / 60);
+  assert.equal(m.windup?.kind, 'spore');
+  assert.equal(m.windup.x, p.x);
+  until(m, () => !m.windup);
+  const cloud = g.hazards.find(h => h.cloud);
+  assert.ok(cloud && cloud.every > 0 && cloud.from.key === 'sporecap');
+  assert.equal(m.x, p.x + 200, 'enracinée');
+  let hits = 0;
+  for (let i = 0; i < 180; i++) {
+    const before = p.hp;
+    g.update(1 / 60);
+    if (p.hp < before) hits++;
+  }
+  assert.ok(hits >= 3, 'plusieurs piqûres : ' + hits);
+});
+test('creeping thorn: burrows, surfaces under you after a warning, then lashes', () => {
+  const g = meleeArena(),
+    p = g.player;
+  const th = creature(g, 'thorn', 220, 0, { cool: 9, maxHp: 1e6, hp: 1e6 });
+  until(th, () => th.buried);
+  assert.ok(th.buried, 'elle s’enfouit');
+  const hp0 = th.hp,
+    x0 = th.x;
+  th.hit(100, 0, 300);
+  assert.equal(Math.round(hp0 - th.hp), 30, 'sous terre : 30 % des dégâts');
+  assert.equal(th.x, x0, 'aucun recul');
+  calm(g);
+  const hp = p.hp;
+  until(th, () => th.burrow.state !== 'under');
+  assert.equal(th.windup?.kind, 'erupt');
+  assert.ok(Math.hypot(th.x - p.x, th.y - p.y) < 60, 'sous le joueur');
+  assert.equal(p.hp, hp, 'l’avertissement ne blesse pas');
+  until(th, () => !th.windup);
+  assert.ok(p.hp < hp, 'éruption');
+  assert.equal(th.buried, false);
+});
+test('new creatures survive a reload, travel to the coop guest and draw in every pose', () => {
+  const g = fresh(),
+    p = g.player;
+  g.room.obstacles = [];
+  g.enemies = [];
+  const garg = creature(g, 'gargoyle', 200, 0),
+    book = creature(g, 'grimoire', -200, 0, { cool: 0 }),
+    th = creature(g, 'thorn', 0, 200, { buried: true, burrow: { state: 'under', t: 2 } }),
+    sk = creature(g, 'skeleton', 0, -150, { veil: 12, veilMax: 20, veilT: 4 });
+  book.update(1 / 60);
+  until(book, () => !book.windup);
+  t.saveRun();
+  t.continueRun();
+  const back = t.game.enemies,
+    of = type => back.filter(e => e.type === type);
+  assert.equal(of('gargoyle')[0].dormant, true);
+  assert.equal(of('thorn')[0].buried, true);
+  assert.equal(of('skeleton')[0].veil, 12);
+  assert.equal(of('page').length, 2);
+  assert.ok(of('page').every(pg => pg.owner === of('grimoire')[0].uid));
+  of('grimoire')[0].hit(1e9, 0, 0);
+  assert.ok(
+    of('page').every(pg => pg.dead),
+    'les pages rechargées suivent leur grimoire',
+  );
+  assert.ok(garg && th && sk);
+  // L'état envoyé à l'invité se sérialise sans boucle.
+  const cg = coopFixture();
+  try {
+    cg.enemies = NEW_CREATURES.map(type => creature(cg, type, 100, 0));
+    cg.enemies[3].update(1 / 60);
+    assert.doesNotThrow(() => JSON.stringify(t.coopStateData()));
+  } finally {
+    t.coop = null;
+  }
+  // Chaque pose se dessine sans erreur (canevas simulé).
+  const g2 = meleeArena();
+  const poses = [
+    ['gargoyle', {}],
+    ['gargoyle', { dormant: false, hop: 30 }],
+    [
+      'choir',
+      {
+        windup: { kind: 'song', t: 0.3, max: 0.9, angle: 0, x: 0, y: 0, reach: 280, arc: Math.PI },
+      },
+    ],
+    [
+      'scribe',
+      { windup: { kind: 'runes', t: 0.2, max: 0.55, angle: 1, x: 0, y: 0, reach: 300, arc: 0.1 } },
+    ],
+    [
+      'grimoire',
+      {
+        windup: { kind: 'summon', t: 0.2, max: 0.6, angle: 0, x: 0, y: 0, reach: 40, arc: Math.PI },
+      },
+    ],
+    ['page', {}],
+    [
+      'sporecap',
+      {
+        windup: { kind: 'spore', t: 0.2, max: 0.75, angle: 0, x: 9, y: 9, reach: 56, arc: Math.PI },
+      },
+    ],
+    ['thorn', { buried: true }],
+    ['thorn', { windup: { t: 0.2, max: 0.45, angle: 0, x: 0, y: 0, reach: 60, arc: 1.3 } }],
+    ['skeleton', { veil: 5, veilMax: 10 }],
+  ];
+  for (const [type, state] of poses) {
+    const e = Object.assign(new t.Enemy(type, 300, 300), { spawn: 0 }, state);
+    g2.enemies = [e];
+    assert.doesNotThrow(() => {
+      t.drawEnemy(e);
+      t.drawEnemyIntent(e);
+    }, type);
+  }
+  for (const h of [
+    { x: 9, y: 9, r: 30, t: 1, armed: 0.4, arm0: 0.8, rune: true },
+    { x: 9, y: 9, r: 56, t: 2, armed: 0.2, arm0: 0.2, every: 0.55, cloud: true },
+  ])
+    assert.doesNotThrow(() => t.drawHazard(h));
 });
 console.log(`${count} regression checks passed.`);
