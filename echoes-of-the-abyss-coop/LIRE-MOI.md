@@ -2,7 +2,21 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : le son
+## Dernière mise à jour : prise en main et confort
+
+Le jeu se prend mieux en main, au clavier comme à la manette.
+
+- **Un entraînement pour les nouveaux joueurs** : ta toute première expédition commence par une salle guidée. Déplace-toi, frappe le mannequin, fais un dash, prends un écho sur un autel, puis franchis une porte : la vraie descente commence. « Passer l’entraînement » l’arrête à tout moment, et l’Aide permet de le revoir. Si tu as déjà joué, il ne s’affiche pas tout seul.
+- **Choisir un écho au clavier** : touches 1, 2 et 3 (ou &, é, " sur un clavier AZERTY), R pour relancer. Les touches sont écrites sur les cartes. Ça marche aussi en coop.
+- **Comparer les armes** : près d’une arme au sol, la bulle montre ses dégâts par seconde (DPS) et l’écart avec ton arme en main, en ambre si c’est mieux, en rubis si c’est moins bien, et ce que deviendra ton arme actuelle.
+- **Savoir ce qui t’a vaincu** : l’écran de fin dit qui a porté le dernier coup (élite et affixe compris), quels ennemis t’ont fait le plus de dégâts, et rappelle les échos de la descente.
+- **Des touches au choix** : Options, Commandes. Jusqu’à 4 touches par action, et une touche ne sert qu’à une action. Les touches affichées dans le jeu (bulles, barre d’armes, aide) suivent tes choix. « Touches par défaut » remet tout comme avant.
+- **La manette** : branche une manette (type Xbox ou PlayStation) à tout moment. Stick gauche pour bouger, stick droit pour viser, gâchette droite pour attaquer, gâchette gauche pour le pouvoir, A pour le dash, X pour interagir. La liste complète est dans Options, Commandes. Dans les menus : la croix pour choisir, A pour valider, B pour revenir.
+- **Un menu plus clair** : la Boutique et le Sanctuaire sont réunis sous un seul bouton, avec deux onglets. Le bouton affiche ton or et tes éclats.
+- **Emporter sa sauvegarde** : Options, Sauvegarde. Copie ton code (ou télécharge-le dans un fichier), puis colle-le (ou choisis le fichier) sur un autre ordinateur ou navigateur. Avant de remplacer quoi que ce soit, le jeu compare les deux progressions et demande confirmation. La progression remplacée est gardée et peut être récupérée.
+- Tes réglages, sauvegardes, achats et apparences sont conservés. Le serveur coop n’a pas besoin d’être mis à jour.
+
+## Mise à jour : le son
 
 Le jeu a maintenant des sons et une ambiance sous-marine. Tout est créé en direct par le navigateur : aucun fichier audio à télécharger, et ça marche hors ligne.
 
@@ -240,14 +254,18 @@ Chaque objet passif affiche son effet. Les doublons sont regroupés avec leur qu
 
 ## Commandes
 
+Voici les touches par défaut. Elles se changent dans **Options, Commandes**, où se trouve aussi la liste des boutons de la manette.
+
 - ZQSD, WASD ou flèches : déplacement.
 - Souris : viser ; clic gauche : attaquer.
 - Espace : dash.
 - Tab : échanger l’arme active et celle en réserve.
 - F : boule de feu ; R : chaîne de foudre ; T : éruption terrestre (après achat et nouvelle partie).
 - E : interagir, acheter chez le marchand, ramasser, utiliser le portail.
-- 1 / 2 / 3 : sélectionner un pouvoir ; clic droit : le lancer.
+- 1 / 2 / 3 (ou & / é / " en AZERTY) : sélectionner un pouvoir ; clic droit : le lancer.
 - I : inventaire ; M : carte ; Échap : pause.
+- Au choix d’un écho : 1 / 2 / 3 pour choisir, R pour relancer.
+- Manette : stick gauche bouger, stick droit viser, RT attaquer, LT pouvoir, A dash, X interagir, Y changer d’arme, LB boule de feu, RB foudre, B terre, R3 pouvoir suivant, L3 carte, Select inventaire, Start pause.
 
 ## Sauvegardes
 
@@ -257,9 +275,13 @@ Pour retrouver la progression, utilise le même navigateur et remplace les fichi
 
 Le choix après boss, les montées de niveau en attente, les bonus précis de l’arme et le butin conservé dans les salles sont sauvegardés. Un identifiant d’expédition empêche d’encaisser deux fois une partie déjà terminée.
 
+**Changer d’ordinateur ou de navigateur** : Options, Sauvegarde. Le code (ou le fichier `.txt`) contient toute ta progression : banque, éclats, achats, apparence, réglages, pseudo coop et expédition en cours. Sur l’autre appareil, colle le code ou choisis le fichier, regarde la comparaison, puis confirme. Si tu te trompes, la progression remplacée reste récupérable depuis le même écran. Garde ce code pour toi : il permet de copier ta progression.
+
 ## Vérifications
 
-**108 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **6 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+**127 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **9 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+
+Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
 Pour le son : chaque effet est vérifié audible, sans saturation et bien terminé à la fin prévue ; tous les sons demandés par le jeu existent ; les volumes sont sauvegardés sans effacer les autres réglages ; l’ambiance change avec le biome, le combat et les gardiens ; le son s’arrête quand l’onglet est masqué ; en coop, l’invité entend bien les sons de l’hôte. Le son n’utilise jamais le hasard du jeu : l’expédition du jour reste la même pour tout le monde. Ces contrôles ne remplacent pas une longue session de jeu pour affiner l’équilibrage.
 
@@ -282,10 +304,13 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/render-world.js` | Décor, vitraux, éclairage, atmosphère, mini-carte |
 | `js/render-creatures.js` | `CREATURE_ART`, joueur, accessoires, armes tenues |
 | `js/render-fx.js` | Projectiles, sorts, dangers, butin, autels, scène du menu |
-| `js/hud.js` | Interface en jeu et fenêtres |
-| `js/menus.js` | Menus, boutique, sanctuaire, roulette, pause, inventaire |
-| `js/input.js` | Clavier et souris |
+| `js/hud.js` | Interface en jeu, fenêtres, comparaison de DPS, résumé de fin |
+| `js/menus.js` | Menus, boutique, sanctuaire, roulette, pause, inventaire, options |
+| `js/controls.js` | Commandes : touches au choix, manette |
+| `js/tutorial.js` | Entraînement de la première partie |
+| `js/input.js` | Clavier, souris, boutons du menu principal |
 | `js/coop.js` | Coop en ligne |
+| `js/backup.js` | Sauvegarde portable : exporter, importer, revenir en arrière |
 | `js/main.js` | Démarrage |
 
 **À chaque livraison**, change la version dans `build.json`, dans `boot.js` (version de secours pour `file://`) et dans `index.html` : un contrôle automatique vérifie qu’elles sont identiques. Sinon les joueurs gardent l’ancienne version en cache.
@@ -301,9 +326,13 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 108 contrôles de logique, sans dépendance.
-- `npm run screenshots` : 11 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause).
+- `npm run test:logic` : seulement les 127 contrôles de logique, sans dépendance.
+- `npm run screenshots` : 16 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement).
 - `npm run format` : remet en forme le code avec Prettier.
+
+**Ajouter une action au clavier.** Dans `js/controls.js`, ajoute une ligne à `CONTROL_ACTIONS` : identifiant, nom affiché, touche « canonique » et touches par défaut. Le jeu lit toujours `keys[touche canonique]` : les touches choisies par le joueur (et la manette) sont traduites vers elle, ce qui ne change rien pour la coop. `keyName('identifiant')` donne le nom de la touche à afficher.
+
+**Données ajoutées par cette version**, toutes avec une valeur par défaut : `bindings` dans les réglages (`null` : touches par défaut), `tutorialDone` dans la progression (absent : entraînement jamais fait), et la clé `echoesAbyssBeforeImportV1` (absente : aucun import fait), qui garde la progression remplacée par le dernier import.
 
 **Ajouter un son.** Dans `js/audio.js`, ajoute une recette dans `SFX` (oscillateurs, bruit filtré et cloches avec `sTone`, `sNoise`, `sBell`), puis appelle `audio('nom', { x })` dans le jeu, `x` plaçant le son à gauche ou à droite. Les tests refusent un nom inconnu, une recette jamais jouée et un son qui ne s’arrête pas.
 
