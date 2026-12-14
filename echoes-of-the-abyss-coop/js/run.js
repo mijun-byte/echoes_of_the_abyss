@@ -60,6 +60,7 @@ function startGame(opts = {}) {
 }
 function loop(t) {
   requestAnimationFrame(loop);
+  soundFrame();
   if (coop?.active) {
     coopFrame(t);
     return;
@@ -140,12 +141,16 @@ class Game {
         this.hazards.push({ x: q.x, y: q.y, r: 32, t: 999, armed: 0, spike: true });
     this.fade = 0.32;
     audio('room');
+    if (this.boss && !this.boss.dead) audio('boss-intro');
+    else if (r.locked && this.enemies.some(e => !e.dead)) audio('doors-close');
     saveRun();
   }
   checkClear() {
     if (this.enemies.every(e => e.dead)) {
+      const wasLocked = this.room.locked;
       this.room.cleared = true;
       this.room.locked = false;
+      if (wasLocked) audio('doors-open');
     }
   }
   levelUp() {
@@ -154,6 +159,7 @@ class Game {
     this.openLevel();
   }
   openLevel() {
+    audio('level');
     this.pendingLevels--;
     this.levelChoice = true;
     this.paused = true;
@@ -172,7 +178,7 @@ class Game {
               this.levelChoice = false;
               hideModal();
               this.paused = false;
-              audio('level');
+              audio('echo');
               saveRun();
               if (this.pendingLevels > 0) this.openLevel();
               else if (this.bossChoice) this.openBossChoice();
@@ -184,6 +190,7 @@ class Game {
         rr.onclick = () => {
           p.rerolls--;
           opts = rollUpgrades(p);
+          audio('reroll');
           render();
         };
     };
@@ -261,7 +268,7 @@ class Game {
       this.drops.push(
         makeDrop(this.room.chest.x, this.room.chest.y + 35, this.room.chest.rare ? 'rare' : null),
       );
-      audio('chest');
+      audio('chest', { x: this.room.chest.x });
       saveRun();
       return;
     }
@@ -273,7 +280,7 @@ class Game {
         this.player.heal(this.player.maxHp * 0.5);
         burst(fo.x, fo.y, '#7df3e1', 30);
         spellNotice('La fontaine apaise tes blessures.');
-        audio('level');
+        audio('fountain', { x: fo.x });
         saveRun();
         return;
       }
@@ -299,10 +306,12 @@ class Game {
     if (d.price) {
       if (this.player.gold < d.price) {
         spellNotice('Pas assez de pièces d’or.');
+        audio('denied');
         return;
       }
       this.player.gold -= d.price;
       d.bought = true;
+      audio('purchase', { x: d.x });
     }
     pickup(d);
   }
@@ -336,6 +345,7 @@ class Game {
   }
   gameOver() {
     this.paused = true;
+    audio('player-death');
     const secs = Math.floor((performance.now() - this.start) / 1000),
       threat = threatOf(this.pacts),
       shards =
@@ -540,6 +550,7 @@ Game.prototype.cashOut = function () {
   try {
     localStorage.setItem(META, JSON.stringify(m));
     localStorage.removeItem(SAVE);
+    audio('cashout');
   } catch {
     showModal(
       '<h2>Encaissement interrompu</h2><p>Le stockage du navigateur est indisponible. Libère de la place puis réessaie.</p><button id="retryCash">Réessayer</button>',

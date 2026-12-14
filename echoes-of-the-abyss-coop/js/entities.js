@@ -82,7 +82,7 @@ function echoOnKill(e) {
   if (!p) return;
   if (p.reaper) p.heal(p.maxHp * 0.02 * p.reaper);
   if (p.momentum) p.momentumT = 2.5;
-  if (e.affix === 'volatile')
+  if (e.affix === 'volatile') {
     game.hazards.push({
       x: e.x,
       y: e.y,
@@ -93,6 +93,8 @@ function echoOnKill(e) {
       damage: e.damage * 1.2,
       blast: true,
     });
+    audio('explosion', { x: e.x, delay: 0.7, big: true });
+  }
   if (e.affix === 'splitter' && !e.mini)
     for (const s of [-1, 1]) {
       const m = new Enemy('slime', clamp(e.x + s * 24, 90, W - 90), e.y, false);
@@ -270,6 +272,7 @@ class Fireball extends Projectile {
     this.life = 0;
     spellEffect({ type: 'fire', x: this.x, y: this.y, r: 110, color: '#ff9757', life: 0.55 });
     burst(this.x, this.y, '#ff9757', 30);
+    audio('explosion', { x: this.x });
     const targets = game.enemies.filter(e => !e.dead && dist(this, e) < 110 + e.r);
     for (const e of targets) {
       e.hit(this.damage, Math.atan2(e.y - this.y, e.x - this.x), 150, { element: 'fire' });
@@ -389,6 +392,7 @@ class Player {
       this.inv = 0.35;
       burst(this.x, this.y, '#a8e4ff', 18);
       game.texts.push(new FloatText(this.x, this.y - 34, 'Bloqué', '#a8e4ff'));
+      audio('block', { x: this.x });
       return;
     }
     d = Math.max(1, d * (this.incomingMul || 1) - this.armor);
@@ -398,7 +402,7 @@ class Player {
     game.shake = Math.max(game.shake, 5);
     game.texts.push(new FloatText(this.x - 10, this.y - 24, `-${Math.round(d)}`, '#ff6b6b'));
     burst(this.x, this.y, '#c33', 8);
-    audio('hurt');
+    audio('hurt', { x: this.x });
     game.hitstop = Math.max(game.hitstop || 0, 0.05);
     if (this.hp <= 0) {
       if (coop?.active) coopDown(this);
@@ -531,7 +535,7 @@ class Player {
       if (w.kind === 'magic')
         burst(this.x + Math.cos(a) * 34, this.y + Math.sin(a) * 34, '#9b70ff', 5);
     }
-    audio('attack');
+    audio('swing', { x: this.x, weapon: this.weapon.type });
   }
   damage(v) {
     v *= this.weapon.extra === 'element' ? 1.1 : 1;
@@ -558,6 +562,7 @@ class Player {
     this.dashId = (this.dashId || 0) + 1;
     this.trailTimer = 0;
     burst(this.x, this.y, '#75d7ff', 14);
+    audio('dash', { x: this.x });
   }
   draw() {
     drawPlayerFigure(this);
@@ -627,6 +632,7 @@ function overload(e, damage) {
   spellEffect({ type: 'fire', x: e.x, y: e.y, r: 100, color: '#ffdf83', life: 0.6 });
   burst(e.x, e.y, '#ffdf83', 22);
   spellNotice('SURCHARGE · Feu + Foudre');
+  audio('overload', { x: e.x });
   const targets = game.enemies.filter(o => !o.dead && dist(e, o) < 100 + o.r);
   for (const o of targets)
     o.hit(damage, Math.atan2(o.y - e.y, o.x - e.x), 100, { element: 'overload' });
@@ -686,6 +692,13 @@ class Enemy {
     game.stats.damage += d;
     game.texts.push(new FloatText(this.x, this.y - 20, Math.round(d), crit ? '#ffd85c' : '#fff'));
     burst(this.x, this.y, this.elite ? '#c85cff' : '#c45b55', 5);
+    audio('hit', {
+      x: this.x,
+      weapon: source?.weapon,
+      element: source?.element || (source ? undefined : 'spell'),
+      big: d > 32,
+    });
+    if (crit) audio('crit', { x: this.x });
     if (d > 32) game.shake = Math.max(game.shake, 4);
     const leech = game.player.lifesteal + (source?.life || 0);
     if (leech) game.player.heal(Math.min(d, Math.max(0, this.hp + d)) * leech);
@@ -713,7 +726,7 @@ class Enemy {
       for (const p of game.coopPlayers) coopAs(p, () => p.gainXp(this.elite ? 32 : 14));
     else game.player.gainXp(this.elite ? 32 : 14);
     burst(this.x, this.y, this.elite ? '#bf67ff' : '#8e3e43', 18);
-    audio('death');
+    if (!(this instanceof Boss)) audio(this.elite ? 'death-elite' : 'death', { x: this.x });
     if (Math.random() < 0.55) {
       let n = irnd(2, 8) * (this.elite ? 3 : 1);
       awardGold(n * 30 * difficulty(game.floor).gold);
@@ -760,10 +773,12 @@ class Enemy {
             5,
           ),
         );
+      audio('enemy-shot', { x: this.x, kind: 'magic' });
     }
     if (this.type === 'bomber' && d < 115 && this.cool <= 0) {
       this.cool = 3;
       game.hazards.push({ x: p.x, y: p.y, r: 68, t: 1.4, armed: 0.85, damage: this.damage });
+      audio('explosion', { x: p.x, delay: 0.85 });
     }
     if (this.type === 'sentinel' && this.cool <= 0) {
       this.cool = 2.8;
@@ -807,6 +822,7 @@ class Enemy {
             6,
           ),
         );
+        audio('enemy-shot', { x: this.x, kind: this.type === 'mage' ? 'magic' : 'arrow' });
         if (this.type === 'mage' && Math.random() < 0.3) {
           this.x = clamp(this.x + rnd(-150, 150), 90, W - 90);
           this.y = clamp(this.y + rnd(-110, 110), 90, H - 90);
@@ -879,6 +895,7 @@ class Boss extends Enemy {
     burst(this.x, this.y, '#f6ce86', 30);
     game.flash = 0.3;
     game.shake = Math.max(game.shake, 10);
+    audio('boss-phase', { x: this.x });
   }
   planAttack() {
     const p = game.player,
@@ -928,6 +945,7 @@ class Boss extends Enemy {
               }));
       this.action = { type: 'roots', points, r: phase === 2 ? 43 : 50, left: 1 };
     }
+    audio('boss-warn', { x: this.x });
   }
   resolveAttack() {
     const action = this.action,
@@ -990,6 +1008,9 @@ class Boss extends Enemy {
         });
       }
     }
+    if (action.type === 'charge') audio('dash', { x: this.x, gain: 1.4 });
+    else if (action.type === 'volley') audio('enemy-shot', { x: this.x, kind: 'magic', gain: 1.6 });
+    else audio('boss-slam', { x: action.x ?? this.x });
     this.special = (this.bossPhase === 2 ? 1.15 : 1.8) * (pactActive('guardians') ? 0.75 : 1);
   }
   fireVolley(offset) {
@@ -1072,7 +1093,7 @@ class Boss extends Enemy {
     game.projectiles = [];
     game.hazards = [];
     if (!game.paused) game.openBossChoice();
-    audio('boss');
+    audio('boss-death', { x: this.x });
   }
   draw() {
     drawBoss(this);
@@ -1144,7 +1165,13 @@ function pickup(d) {
   }
   d.taken = true;
   checkChallenges();
-  audio('pickup');
+  if (d.type === 'boon') audio(d.blood ? 'altar-blood' : 'altar', { x: d.x });
+  else if (d.type === 'passive' && isCurse(d.item[0])) audio('curse', { x: d.x });
+  else
+    audio('pickup', {
+      x: d.x,
+      rarity: d.type === 'weapon' ? d.weapon.rarity : (d.rarity ?? 1),
+    });
   saveRun();
 }
 Player.prototype.castSoul = function () {
@@ -1184,7 +1211,7 @@ Player.prototype.castSoul = function () {
   game.ripples = game.ripples || [];
   game.ripples.push({ x: this.x, y: this.y, r: k === 2 ? 285 : 190, life: 0.65, color: s.color });
   burst(this.x, this.y, s.color, 35);
-  audio('level');
+  audio('soul', { x: this.x, kind: k });
 };
 Player.prototype.updateLaser = function (dt) {
   if (game.paused || this.weapon.type !== 'laser' || !mouse.down || this.cool > 0) {
@@ -1242,7 +1269,7 @@ Player.prototype.updateLaser = function (dt) {
     checkChallenges();
   }
   game.shake = Math.max(game.shake, 5);
-  audio('laser');
+  audio('laser', { x: this.x });
 };
 Player.prototype.castSpell = function (id) {
   const s = SPELLS.find(s => s.id === id);
@@ -1311,7 +1338,7 @@ Player.prototype.castSpell = function (id) {
       e.hit(damage, Math.atan2(e.y - y, e.x - x), 300, { element: 'earth' });
     }
   }
-  audio('level');
+  audio(SPELL_SOUNDS[id], { x: this.x });
   updateSpellHud();
   saveRun();
   return true;

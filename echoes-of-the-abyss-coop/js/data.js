@@ -107,6 +107,7 @@ function checkChallenges() {
     ...won.map(c => ACCESSORIES.find(a => a.id === c.accessory).name),
   ];
   game.achievementUntil = performance.now() + 7000;
+  audio('achievement');
   $('#achievementToast').textContent =
     'ACCESSOIRE DÉBLOQUÉ · ' +
     won.map(c => ACCESSORIES.find(a => a.id === c.accessory).name).join(' · ');
@@ -800,6 +801,7 @@ function applyOwned(p, m) {
     }
 }
 function awardGold(amount) {
+  audio('gold');
   if (coop?.active) {
     for (const p of game.coopPlayers) {
       const n = Math.round(amount * p.goldMul);

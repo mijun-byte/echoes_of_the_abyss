@@ -175,7 +175,10 @@ function coopConnect(mode) {
         c.eventsRemote = (c.eventsRemote || []).concat(input.events).slice(-30);
       }
     }
-    if (m.type === 'state' && c.role === 'guest' && c.active) coopReceive(m.data);
+    if (m.type === 'state' && c.role === 'guest' && c.active) {
+      coopReceive(m.data);
+      playRemoteSounds(m.data?.sfx);
+    }
   };
 }
 function coopLobbyPlayers(c) {
@@ -456,6 +459,7 @@ function coopDown(p) {
   p.laserCharge = 0;
   p.dashing = 0;
   spellNotice(p.name + ' est à terre ! Maintiens E à proximité.');
+  audio('downed', { x: p.x });
   if (game.coopPlayers.every(p => p.downed)) coopFinish(false);
 }
 function coopFinish(cash) {
@@ -468,7 +472,8 @@ function coopFinish(cash) {
   };
   game.paused = true;
   coop.pauseOwner = null;
-  coopSend({ type: 'state', data: coopSerialize() });
+  audio(cash ? 'cashout' : 'player-death');
+  coopSend({ type: 'state', data: coopStateData() });
 }
 function coopBank(end) {
   if (!end.cash) return true;
@@ -504,7 +509,10 @@ function coopEvent(id, event) {
     const n = +event.split(':')[1],
       index = p.choices?.[n];
     if (index !== undefined) {
-      coopAs(p, () => applyUpgrade(p, index));
+      coopAs(p, () => {
+        applyUpgrade(p, index);
+        audio('echo');
+      });
       delete p.choices;
     }
     return;
@@ -571,6 +579,7 @@ function coopPauseState() {
     if (p.pendingUp > 0 && !p.choices) {
       p.pendingUp--;
       p.choices = rollUpgrades(p);
+      coopAs(p, () => audio('level'));
     }
   game.paused = !!(
     game.coopEnd ||
@@ -632,6 +641,7 @@ function coopHostTick(dt, input) {
         p.hp = Math.max(1, p.maxHp * 0.35);
         p.inv = 2;
         p.revive = 0;
+        audio('revive', { x: p.x });
       }
     } else p.revive = 0;
   }
@@ -739,6 +749,12 @@ function coopReceive(s) {
   coop.pauseKind = s.pauseKind;
   if (game.coopEnd?.cash) coopBank(game.coopEnd);
 }
+/** État envoyé à l'invité, avec les sons joués depuis le dernier envoi : il les rejoue chez lui. */
+function coopStateData() {
+  const data = coopSerialize();
+  data.sfx = (coop.sfxOut || []).splice(0);
+  return data;
+}
 function coopNetwork() {
   const c = coop;
   if (!c?.active || c.offline) return;
@@ -748,7 +764,7 @@ function coopNetwork() {
     return;
   }
   if (c.role === 'host') {
-    if (game) coopSend({ type: 'state', data: coopSerialize() });
+    if (game) coopSend({ type: 'state', data: coopStateData() });
   } else {
     const input = coopInput({
       seq: ++c.seq,
