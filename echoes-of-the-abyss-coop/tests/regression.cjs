@@ -3,7 +3,7 @@ const fs = require('node:fs'),
   vm = require('node:vm'),
   assert = require('node:assert/strict'),
   path = require('node:path');
-const { loadGame } = require('./harness.cjs');
+const { loadGame, gameScripts } = require('./harness.cjs');
 const elements = new Map();
 function el(key) {
   if (!elements.has(key))
@@ -1458,5 +1458,49 @@ test('chronicles record deaths and cash-outs with score, pact shards and persona
   m = t.loadMeta();
   assert.equal(m.records.runs.length, 2);
   assert.equal(m.records.runs[0].result, 'cash');
+});
+// Structure du projet : versions, liste des scripts et images réellement utilisées.
+test('build version is the same in build.json, boot.js and index.html', () => {
+  const root = path.join(__dirname, '..');
+  const version = JSON.parse(fs.readFileSync(path.join(root, 'build.json'), 'utf8')).version;
+  const boot = fs.readFileSync(path.join(root, 'boot.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(version, /^\d{8}-[a-z0-9-]+$/);
+  assert.ok(boot.includes(`let version = '${version}';`), 'version de secours de boot.js');
+  assert.ok(html.includes(`style.css?v=${version}`), 'version du style dans index.html');
+  assert.ok(html.includes(`boot.js?v=${version}`), 'version de boot.js dans index.html');
+});
+test('boot.js lists every game script exactly once and every listed script exists', () => {
+  const root = path.join(__dirname, '..');
+  const listed = gameScripts();
+  const onDisk = fs
+    .readdirSync(path.join(root, 'js'))
+    .filter(f => f.endsWith('.js'))
+    .map(f => 'js/' + f);
+  assert.equal(new Set(listed).size, listed.length);
+  assert.deepEqual([...listed].sort(), onDisk.sort());
+  assert.equal(listed[listed.length - 1], 'js/main.js');
+});
+test('every image at the top of assets/ is used by the game', () => {
+  const root = path.join(__dirname, '..');
+  const sources = [
+    ...gameScripts().map(f => fs.readFileSync(path.join(root, f), 'utf8')),
+    fs.readFileSync(path.join(root, 'style.css'), 'utf8'),
+    fs.readFileSync(path.join(root, 'index.html'), 'utf8'),
+  ].join('\n');
+  const files = fs
+    .readdirSync(path.join(root, 'assets'), { withFileTypes: true })
+    .filter(d => d.isFile())
+    .map(d => d.name);
+  for (const file of files)
+    assert.ok(sources.includes('assets/' + file), 'image inutilisée : ' + file);
+  for (const removed of [
+    'Gragas_Rendu.webp',
+    'hugo.jpeg',
+    'peter.jpg',
+    'boss.JPG',
+    'Witch_BE.webp',
+  ])
+    assert.ok(!files.includes(removed), removed);
 });
 console.log(`${count} regression checks passed.`);
