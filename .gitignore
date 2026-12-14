@@ -1,0 +1,11 @@
+# Dépendances installées localement (npm ci)
+node_modules/
+
+# Sorties des tests et captures temporaires
+echoes-of-the-abyss-coop/test-results/
+echoes-of-the-abyss-coop/captures/
+*.log
+
+# Fichiers système
+.DS_Store
+Thumbs.db
