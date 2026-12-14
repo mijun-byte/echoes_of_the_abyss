@@ -27,6 +27,8 @@ const server = createGameServer(
       Date.now = () => 1765700000000;
       window.requestAnimationFrame = () => 0;
       localStorage.clear();
+      // Les captures habituelles montrent une partie sans entraînement (voir 16-entrainement).
+      localStorage.setItem('echoesAbyssMetaV2', JSON.stringify({ tutorialDone: true }));
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.waitForFunction(() => window.__test);
@@ -191,6 +193,22 @@ const server = createGameServer(
     });
     await shot('15-commandes');
     await page.evaluate(() => window.saveSettings({ bindings: null }));
+
+    // Entraînement : première étape faite, le héros face au mannequin.
+    await page.evaluate(() => {
+      window.startGame({ tutorial: true });
+      const g = __test.game,
+        d = g.tutorial.dummy;
+      g.tutorial.done.move = true;
+      window.renderTutorial(g);
+      g.player.x = d.x - 120;
+      g.player.y = d.y - 10;
+      __test.mouse.x = d.x;
+      __test.mouse.y = d.y;
+      for (let i = 0; i < 30; i++) g.update(1 / 60);
+    });
+    await frames();
+    await shot('16-entrainement');
 
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(

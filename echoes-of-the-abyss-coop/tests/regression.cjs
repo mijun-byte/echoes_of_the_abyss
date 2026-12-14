@@ -84,7 +84,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS}`,
 );
 
 let count = 0;
@@ -2233,5 +2233,99 @@ test('a rebound key moves the hero like the old one did', () => {
   t.controlRelease(keyEv('w'));
   assert.ok(g.player.y <= y2 - 10, 'W reste lié au haut tant qu’on ne le retire pas');
   freshControls();
+});
+/* ---------- Entraînement (étape 2) ---------- */
+test('tutorial is offered only to brand new players, and only once', () => {
+  data.clear();
+  assert.equal(t.tutorialWanted(), true);
+  for (const meta of [
+    { bank: 10 },
+    { shards: 1 },
+    { records: { bestScore: 5, runs: [{ score: 5 }] } },
+    { tutorialDone: true },
+  ]) {
+    data.clear();
+    storage.setItem(t.META, JSON.stringify(meta));
+    assert.equal(t.tutorialWanted(), false, JSON.stringify(meta));
+  }
+});
+test('training dummy: harmless, unkillable, never saved, never counted as a threat', () => {
+  data.clear();
+  t.startGame({ tutorial: true });
+  const g = t.game,
+    p = g.player,
+    d = g.enemies.find(e => e.training);
+  assert.ok(d && g.tutorial && !g.tutorial.over);
+  assert.equal(g.room.type, 'start');
+  d.hit(1e6, 0);
+  t.applyBurn(d, 50);
+  for (let i = 0; i < 30; i++) d.update(1 / 60);
+  assert.equal(d.dead, false);
+  assert.equal(d.hp, d.maxHp);
+  assert.ok(Math.hypot(d.x - d.homeX, d.y - d.homeY) < 2, 'il revient à sa place');
+  assert.equal(g.stats.damage, 0, 'les coups d’entraînement ne gonflent pas les statistiques');
+  assert.equal(g.stats.kills, 0);
+  const hp = p.hp;
+  p.x = d.x - 20;
+  p.y = d.y;
+  for (let i = 0; i < 90; i++) g.update(1 / 60);
+  assert.equal(p.hp, hp, 'le mannequin ne frappe pas');
+  assert.equal(t.desiredAmbience().mood, 'calm');
+  assert.equal(g.room.locked, false);
+  t.saveRun();
+  assert.equal(JSON.parse(data.get(t.SAVE)).enemies.length, 0);
+});
+test('tutorial steps follow the player; a door ends it and it is never offered again', () => {
+  data.clear();
+  t.startGame({ tutorial: true });
+  const g = t.game,
+    p = g.player,
+    tu = g.tutorial;
+  p.x += 90;
+  g.update(1 / 60);
+  p.x -= 90;
+  g.update(1 / 60);
+  assert.equal(tu.done.move, true);
+  for (let i = 0; i < 3; i++) tu.dummy.hit(5, 0);
+  g.update(1 / 60);
+  assert.equal(tu.done.attack, true);
+  p.dashCd = 0;
+  p.dash();
+  g.update(1 / 60);
+  assert.equal(tu.done.dash, true);
+  const altar = g.room.boons[1];
+  p.x = altar.x;
+  p.y = altar.y + 30;
+  t.keys.ePress = true;
+  g.update(1 / 60);
+  g.update(1 / 60);
+  assert.equal(tu.done.echo, true, 'écho pris sur un autel');
+  assert.equal(tu.over, undefined);
+  g.enterRoom([...g.rooms.values()].find(r => r !== g.room && r.type !== 'boss'));
+  g.update(1 / 60);
+  assert.equal(tu.over, true);
+  assert.equal(tu.done.door, true);
+  assert.equal(
+    g.enemies.some(e => e.training),
+    false,
+  );
+  assert.equal(JSON.parse(data.get(t.META)).tutorialDone, true);
+  assert.equal(t.tutorialWanted(), false);
+  assert.equal(t.TUTORIAL_STEPS.length, 5);
+});
+test('skipping the tutorial removes the dummy at once and keeps the run going', () => {
+  data.clear();
+  t.startGame({ tutorial: true });
+  const g = t.game;
+  t.endTutorial(g, false);
+  assert.equal(g.tutorial.over, true);
+  assert.equal(g.tutorial.done.door, undefined);
+  assert.equal(g.enemies.length, 0);
+  assert.equal(JSON.parse(data.get(t.META)).tutorialDone, true);
+  assert.equal(t.game, g, 'l’expédition continue');
+  // Une expédition du jour ne lance jamais l'entraînement.
+  data.clear();
+  t.startGame({ tutorial: true, daily: '2026-12-14' });
+  assert.equal(t.game.tutorial, undefined);
 });
 console.log(`${count} regression checks passed.`);

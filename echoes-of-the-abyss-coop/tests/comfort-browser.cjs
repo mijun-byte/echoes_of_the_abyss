@@ -158,9 +158,42 @@ const server = createGameServer(`{get game(){return game},Enemy,Weapon,updateHud
     assert.match(await other.locator('#metaMoney').innerText(), /Banque : 2\s500 PO/);
     await fresh.close();
 
+    // Entraînement : proposé à un tout nouveau joueur, passable, et revu depuis l'Aide.
+    const newbie = await browser.newContext({ viewport: { width: 1280, height: 900 } }),
+      first = await newbie.newPage();
+    first.on('pageerror', e => errors.push(e.message));
+    await first.goto('http://127.0.0.1:' + server.address().port);
+    await first.waitForFunction(() => window.__test);
+    await first.locator('[data-action=new]').click();
+    await first.waitForSelector('#tutorial li.current');
+    assert.equal(await first.locator('#tutorial li').count(), 5);
+    assert.match(await first.locator('#tutorial li.current').innerText(), /Déplace-toi : Z Q S D/);
+    await first.keyboard.down('d');
+    await first.waitForSelector('#tutorial li.done');
+    await first.keyboard.up('d');
+    assert.match(await first.locator('#tutorial li.current').innerText(), /frappe le mannequin/);
+    await first.locator('#tutorialSkip').click();
+    assert.equal(await first.locator('#tutorial').isHidden(), true);
+    assert.equal(
+      await first.evaluate(
+        () => JSON.parse(localStorage.getItem('echoesAbyssMetaV2')).tutorialDone,
+      ),
+      true,
+    );
+    // Partie suivante : plus d'entraînement ; l'Aide permet de le revoir.
+    await first.evaluate(() => window.mainMenu());
+    await first.locator('[data-action=new]').click();
+    await first.waitForFunction(() => window.__test.game?.player);
+    assert.equal(await first.locator('#tutorial').isHidden(), true);
+    await first.evaluate(() => window.mainMenu());
+    await first.locator('[data-action=help]').click();
+    await first.locator('#replayTutorial').click();
+    await first.waitForSelector('#tutorial li.current');
+    await newbie.close();
+
     assert.deepEqual(errors, []);
     console.log(
-      'Comfort browser checks passed: shop and sanctuary tabs, echo choice with 1/2/3 and R, DPS comparison tooltip, death recap, save export and import (code, file, undo).',
+      'Comfort browser checks passed: shop and sanctuary tabs, echo choice with 1/2/3 and R, DPS comparison tooltip, death recap, save export and import (code, file, undo), first-run tutorial (offered, skipped, replayed).',
     );
   } finally {
     if (browser) await browser.close();
