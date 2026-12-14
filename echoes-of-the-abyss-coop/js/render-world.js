@@ -1096,22 +1096,6 @@ function drawAtmosphere() {
   if (hq()) drawGodRays(t, b);
   drawMotes(t, b, hq() ? 52 : 18);
   X.save();
-  for (const e of game.enemies) {
-    if (e.dead) continue;
-    if (e.charge > 0.4) {
-      X.strokeStyle = hexA('#ff6a85', 0.8);
-      X.setLineDash([7, 7]);
-      X.lineWidth = 2;
-      X.beginPath();
-      X.arc(e.x, e.y, 60, 0, 7);
-      X.stroke();
-      X.setLineDash([]);
-      X.beginPath();
-      X.moveTo(e.x, e.y);
-      X.lineTo(e.x + Math.cos(e.chargeAngle || 0) * 90, e.y + Math.sin(e.chargeAngle || 0) * 90);
-      X.stroke();
-    }
-  }
   const ward = game.player;
   if (ward.ward > 0) {
     X.strokeStyle = '#f0b455';

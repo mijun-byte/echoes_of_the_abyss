@@ -660,6 +660,42 @@ function statusTick(e, dt) {
 function enemySpeed(e) {
   return e.speed * (e.slowLeft > 0 ? (e instanceof Boss ? 0.75 : 0.45) : 1);
 }
+/**
+ * Coups au corps à corps : la créature s'arrête et prend son élan (la zone visée s'affiche en
+ * rubis), puis bondit et frappe cette zone. Aucun dégât au simple contact.
+ * windup : durée de l'élan (s) · reach : portée au-delà du corps · arc : demi-angle de la zone
+ * (π = tout autour) · lunge : bond vers l'avant à la frappe · recover : délai avant le coup suivant.
+ */
+const MELEE_STYLES = {
+  slime: { windup: 0.5, reach: 24, arc: 1.15, lunge: 22, recover: 0.95 },
+  skeleton: { windup: 0.42, reach: 30, arc: 1, lunge: 12, recover: 0.8 },
+  bat: { windup: 0.34, reach: 22, arc: 0.9, lunge: 40, recover: 0.75 },
+  tank: { windup: 0.72, reach: 40, arc: Math.PI, lunge: 0, recover: 1.15, heavy: true },
+  wraith: { windup: 0.38, reach: 28, arc: 1, lunge: 28, recover: 0.8 },
+  sentinel: { windup: 0.5, reach: 30, arc: 1.1, lunge: 10, recover: 0.95 },
+  bomber: { windup: 0.46, reach: 24, arc: 1.2, lunge: 16, recover: 0.95 },
+  boss: { windup: 0.55, reach: 38, arc: 1.25, lunge: 22, recover: 1, heavy: true },
+};
+const MELEE_DEFAULT = { windup: 0.45, reach: 26, arc: 1.1, lunge: 14, recover: 0.9 };
+function meleeStyle(e) {
+  return MELEE_STYLES[e instanceof Boss ? 'boss' : e.type] || MELEE_DEFAULT;
+}
+/** Distance à partir de laquelle une créature commence son élan vers sa cible. */
+function meleeTrigger(e, target, style = meleeStyle(e)) {
+  return e.r + target.r + style.reach * 0.7 + style.lunge * 0.6;
+}
+/** Joueurs qu'un coup peut toucher : en coop, tous ceux qui sont debout. */
+function strikeTargets() {
+  return coop?.active && game.coopPlayers ? game.coopPlayers.filter(p => !p.downed) : [game.player];
+}
+/** La cible est-elle dans la zone annoncée (secteur ou cercle) d'un élan ? */
+function inStrikeZone(w, target) {
+  const d = Math.hypot(target.x - w.x, target.y - w.y);
+  if (d > w.reach + target.r) return false;
+  if (w.arc >= Math.PI || d < target.r) return true;
+  const spread = w.arc + Math.asin(Math.min(1, target.r / d));
+  return Math.abs(angleDiff(Math.atan2(target.y - w.y, target.x - w.x), w.angle)) <= spread;
+}
 class Enemy {
   constructor(type, x, y, elite = false) {
     this.type = type;
@@ -719,6 +755,40 @@ class Enemy {
   weaponBaseGuess() {
     return game.player.weapon.base.damage * game.player.damageMul;
   }
+  /** Commence l'élan d'un coup dans la direction a : la zone touchée est fixée dès maintenant. */
+  startWindup(a, style = meleeStyle(this)) {
+    const t = style.windup * (this.affix === 'swift' ? 0.8 : 1);
+    this.windup = {
+      t,
+      max: t,
+      angle: a,
+      x: this.x,
+      y: this.y,
+      reach: this.r + style.lunge + style.reach,
+      arc: style.arc,
+    };
+    audio('enemy-windup', { x: this.x, kind: style.heavy ? 'heavy' : 'light' });
+  }
+  /** Fait avancer l'élan (plus lentement si la créature est ralentie), puis frappe la zone. */
+  tickWindup(dt) {
+    const w = this.windup;
+    w.t -= dt * (this.slowLeft > 0 ? 0.7 : 1);
+    if (w.t > 0) return;
+    this.windup = null;
+    const style = meleeStyle(this);
+    if (style.lunge)
+      moveEntity(this, Math.cos(w.angle) * style.lunge, Math.sin(w.angle) * style.lunge);
+    for (const target of strikeTargets())
+      if (inStrikeZone(w, target) || dist(this, target) < this.r + target.r)
+        target.hit(this.damage, this);
+    this.cool = style.recover;
+    this.strikeFx = { x: w.x, y: w.y, angle: w.angle, arc: w.arc, reach: w.reach, life: 0.2 };
+    audio('enemy-swing', { x: this.x, kind: style.heavy ? 'heavy' : 'light' });
+  }
+  /** Efface la trace de la dernière frappe une fois son éclair passé. */
+  fadeStrike(dt) {
+    if (this.strikeFx && (this.strikeFx.life -= dt) <= 0) this.strikeFx = null;
+  }
   die() {
     if (this.dead || this.training) return; // le mannequin d'entraînement ne meurt pas
     this.dead = true;
@@ -760,8 +830,10 @@ class Enemy {
       return;
     }
     if (this.dead || statusTick(this, dt)) return;
+    this.fadeStrike(dt);
     if (this.stun > 0) {
       this.stun = Math.max(0, this.stun - dt);
+      this.windup = null; // étourdie, la créature perd son élan
       return;
     }
     this.flash -= dt;
@@ -770,10 +842,15 @@ class Enemy {
     this.hitKick = Math.max(0, this.hitKick - dt);
     this.animT += dt * (this.type === 'bat' ? 12 : 6);
     if (this.spawn > 0) return;
+    if (this.windup) {
+      this.tickWindup(dt);
+      return;
+    }
     const p = game.player,
       d = dist(this, p);
     if (d > 560) return;
-    let a = Math.atan2(p.y - this.y, p.x - this.x),
+    const aim = Math.atan2(p.y - this.y, p.x - this.x);
+    let a = aim,
       dx = 0,
       dy = 0;
     if (this.type === 'oracle' && this.cool <= 0) {
@@ -810,19 +887,28 @@ class Enemy {
       audio('explosion', { x: p.x, delay: 0.85 });
     }
     if (this.type === 'sentinel' && this.cool <= 0) {
+      // Charge annoncée : 0,4 s d'élan (couloir rubis), puis 0,4 s de course qui touche une fois.
       this.cool = 2.8;
       this.chargeAngle = a;
-      this.charge = 0.65;
+      this.charge = 0.8;
+      this.chargeHit = false;
+      audio('enemy-windup', { x: this.x, kind: 'heavy' });
     }
     if (this.charge > 0) {
       this.charge -= dt;
-      if (this.charge < 0.4)
+      if (this.charge < 0.4) {
         moveEntity(
           this,
           Math.cos(this.chargeAngle) * 470 * (this.slowLeft > 0 ? 0.45 : 1) * dt,
           Math.sin(this.chargeAngle) * 470 * (this.slowLeft > 0 ? 0.45 : 1) * dt,
         );
-      if (d < 45) p.hit(this.damage, this);
+        if (!this.chargeHit)
+          for (const target of strikeTargets())
+            if (dist(this, target) < this.r + target.r + 10) {
+              target.hit(this.damage, this);
+              this.chargeHit = true;
+            }
+      }
       return;
     }
     if (this.type === 'wraith') {
@@ -864,9 +950,9 @@ class Enemy {
       let wob = this.type === 'bat' ? Math.sin(performance.now() / 180 + this.phase) * 0.8 : 0;
       dx = Math.cos(a + wob);
       dy = Math.sin(a + wob);
-      if (d < this.r + p.r + 7 && this.cool <= 0) {
-        p.hit(this.damage, this);
-        this.cool = 0.8;
+      if (this.cool <= 0 && d < meleeTrigger(this, p)) {
+        this.startWindup(aim);
+        return;
       }
     }
     // séparation
@@ -919,6 +1005,7 @@ class Boss extends Enemy {
     this.bossPhase = 2;
     this.phaseShift = 1.2;
     this.action = null;
+    this.windup = null;
     this.special = 1;
     this.pattern = 0;
     this.spiralBursts = 0;
@@ -1075,6 +1162,7 @@ class Boss extends Enemy {
   }
   update(dt) {
     if (this.dead || statusTick(this, dt)) return;
+    this.fadeStrike(dt);
     this.flash -= dt;
     this.animT += dt * 3.4;
     this.spawn -= dt;
@@ -1086,6 +1174,7 @@ class Boss extends Enemy {
     }
     if (this.stun > 0) {
       this.stun = Math.max(0, this.stun - dt);
+      this.windup = null;
       return;
     }
     if (this.spawn > 0) return;
@@ -1103,6 +1192,10 @@ class Boss extends Enemy {
       if (this.action.left <= 0) this.resolveAttack();
       return;
     }
+    if (this.windup) {
+      this.tickWindup(dt);
+      return;
+    }
     this.special -= dt;
     if (this.special <= 0) {
       this.planAttack();
@@ -1113,10 +1206,8 @@ class Boss extends Enemy {
       d = dist(this, p);
     if (this.kind !== 1 && d > 65)
       moveEntity(this, Math.cos(a) * enemySpeed(this) * dt, Math.sin(a) * enemySpeed(this) * dt);
-    if (d < 60 && this.cool <= 0) {
-      p.hit(this.damage, this);
-      this.cool = 1;
-    }
+    // Coup de griffe annoncé quand un joueur s'approche, comme les autres créatures.
+    if (this.cool <= 0 && d < meleeTrigger(this, p)) this.startWindup(a);
   }
 
   die() {

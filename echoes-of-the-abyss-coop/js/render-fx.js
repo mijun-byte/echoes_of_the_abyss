@@ -346,6 +346,87 @@ function drawBossIntent(b) {
   }
   X.restore();
 }
+/** Zone d'un élan : secteur (ou cercle) devant la créature. */
+function strikePath(w, r) {
+  X.beginPath();
+  if (w.arc >= Math.PI) X.arc(w.x, w.y, r, 0, Math.PI * 2);
+  else {
+    X.moveTo(w.x, w.y);
+    X.arc(w.x, w.y, r, w.angle - w.arc, w.angle + w.arc);
+    X.closePath();
+  }
+}
+/**
+ * Ce qu'une créature s'apprête à faire : la zone de son coup se remplit de rubis pendant l'élan,
+ * le couloir de charge de la sentinelle s'allume, puis un éclair marque la frappe.
+ */
+function drawEnemyIntent(e) {
+  const w = e.windup,
+    fx = e.strikeFx,
+    t = performance.now() / 1000;
+  X.save();
+  if (w) {
+    const prog = clamp(1 - w.t / Math.max(w.max, 0.01), 0, 1);
+    strikePath(w, w.reach);
+    X.fillStyle = hexA('#e0466e', 0.07 + 0.2 * prog);
+    X.strokeStyle = hexA('#ff6a85', 0.55 + 0.4 * prog);
+    X.lineWidth = 2;
+    X.setLineDash([7, 5]);
+    X.lineDashOffset = -t * 30;
+    X.fill();
+    X.stroke();
+    X.setLineDash([]);
+    // Le front clair avance jusqu'au bord de la zone : quand il l'atteint, le coup part.
+    X.strokeStyle = hexA('#ffd6de', 0.9);
+    X.lineWidth = 2;
+    X.beginPath();
+    if (w.arc >= Math.PI) X.arc(w.x, w.y, Math.max(1, w.reach * prog), 0, Math.PI * 2);
+    else X.arc(w.x, w.y, Math.max(1, w.reach * prog), w.angle - w.arc, w.angle + w.arc);
+    X.stroke();
+  } else if (fx && fx.life > 0) {
+    const k = clamp(fx.life / 0.2, 0, 1);
+    X.globalCompositeOperation = 'lighter';
+    X.strokeStyle = hexA('#ff8aa0', 0.85 * k);
+    X.lineWidth = 3 + 5 * k;
+    X.lineCap = 'round';
+    X.beginPath();
+    if (fx.arc >= Math.PI) X.arc(fx.x, fx.y, fx.reach * (1.05 - 0.2 * k), 0, Math.PI * 2);
+    else
+      X.arc(
+        fx.x,
+        fx.y,
+        fx.reach * (1.05 - 0.2 * k),
+        fx.angle - fx.arc * 0.8,
+        fx.angle + fx.arc * 0.8,
+      );
+    X.stroke();
+  }
+  if (e.charge > 0.4) {
+    // Sentinelle : couloir de charge, du corps jusqu'au bout de sa course.
+    const prog = clamp((0.8 - e.charge) / 0.4, 0, 1),
+      len = 470 * 0.4 * (e.slowLeft > 0 ? 0.45 : 1) + e.r;
+    X.translate(e.x, e.y);
+    X.rotate(e.chargeAngle || 0);
+    X.fillStyle = hexA('#e0466e', 0.08 + 0.2 * prog);
+    X.strokeStyle = hexA('#ff6a85', 0.85);
+    X.lineWidth = 2;
+    X.setLineDash([8, 6]);
+    X.lineDashOffset = -t * 40;
+    X.beginPath();
+    X.rect(0, -e.r, len, e.r * 2);
+    X.fill();
+    X.stroke();
+    X.setLineDash([]);
+    X.fillStyle = hexA('#ff6a85', 0.9);
+    polyPath(X, [
+      [len + 14, 0],
+      [len, -10],
+      [len, 10],
+    ]);
+    X.fill();
+  }
+  X.restore();
+}
 function drawFloatText(f) {
   const crit = f.c === '#ffd85c',
     k = clamp(f.life / 0.8, 0, 1),

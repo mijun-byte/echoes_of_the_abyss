@@ -16,6 +16,8 @@ const VARIANTS = {
   pickup: [0, 1, 2, 3, 4].map(rarity => ({ rarity })),
   soul: [0, 1, 2].map(kind => ({ kind })),
   'enemy-shot': [{ kind: 'arrow' }, { kind: 'magic' }],
+  'enemy-windup': [{ kind: 'light' }, { kind: 'heavy' }],
+  'enemy-swing': [{ kind: 'light' }, { kind: 'heavy' }],
   explosion: [{}, { big: true }],
 };
 

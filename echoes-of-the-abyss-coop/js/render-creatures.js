@@ -1056,12 +1056,21 @@ function drawTrainingDummy(e) {
   }
   X.restore();
 }
+/** Recul pendant l'élan : la créature se ramasse à l'opposé de sa cible, puis se détend. */
+function windupLean(e, amount) {
+  const w = e.windup;
+  if (!w) return { x: 0, y: 0, k: 0 };
+  const k = clamp(1 - w.t / Math.max(w.max, 0.01), 0, 1),
+    pull = Math.sin(k * Math.PI * 0.5) * amount;
+  return { x: -Math.cos(w.angle) * pull, y: -Math.sin(w.angle) * pull, k };
+}
 function drawEnemy(e) {
   if (e.dead) return;
   const t = performance.now() / 1000,
     spawnScale = clamp(1 - e.spawn * 1.4, 0.2, 1),
+    lean = windupLean(e, 6),
     bob = Math.sin(e.animT + e.phase) * (e.type === 'bat' ? 4 : 1.5),
-    size = enemySize(e) * spawnScale * (e.hitKick > 0 ? 1.1 : 1);
+    size = enemySize(e) * spawnScale * (e.hitKick > 0 ? 1.1 : 1) * (1 + lean.k * 0.06);
   X.save();
   X.globalAlpha = clamp(1 - e.spawn * 1.5, 0.15, 1);
   if (e.spawn > 0 && e.spawn < 1) {
@@ -1083,8 +1092,14 @@ function drawEnemy(e) {
     X.stroke();
     X.restore();
   }
-  drawCreature(e.type, e.x, e.y + bob, size, e.animT, null, undefined, X, {
-    face: game.player && game.player.x < e.x ? -1 : 1,
+  drawCreature(e.type, e.x + lean.x, e.y + bob + lean.y, size, e.animT, null, undefined, X, {
+    face: e.windup
+      ? Math.cos(e.windup.angle) < 0
+        ? -1
+        : 1
+      : game.player && game.player.x < e.x
+        ? -1
+        : 1,
   });
   if (e.flash > 0) {
     X.globalCompositeOperation = 'lighter';
@@ -1092,12 +1107,20 @@ function drawEnemy(e) {
     const s = size * 0.85;
     X.drawImage(glowSprite('#ffffff'), e.x - s, e.y + bob - s, s * 2, s * 2);
   }
+  if (lean.k > 0.55) {
+    // Juste avant la frappe, une lueur rubis sur la créature.
+    X.globalCompositeOperation = 'lighter';
+    X.globalAlpha = (lean.k - 0.55) * 1.6;
+    const s = size * 0.7;
+    X.drawImage(glowSprite('#ff4d6d'), e.x + lean.x - s, e.y + bob + lean.y - s, s * 2, s * 2);
+  }
   X.restore();
 }
 function drawBoss(b) {
   if (b.dead) return;
   const t = performance.now() / 1000,
     col = ['#ff6a5a', '#b48cff', '#62dfc6'][b.kind] || '#ff6a5a',
+    lean = windupLean(b, 9),
     size =
       104 *
       (1 + Math.sin(b.animT) * 0.03 + (b.hitKick > 0 ? 0.05 : 0)) *
@@ -1124,8 +1147,8 @@ function drawBoss(b) {
   if (b.phaseShift > 0) glowAt(b.x, b.y, 120, '#fff1a4', 0.6 + 0.3 * Math.sin(t * 20));
   drawCreature(
     ['knight', 'voidmage', 'rootbeast'][b.kind] || 'knight',
-    b.x,
-    b.y,
+    b.x + lean.x,
+    b.y + lean.y,
     size,
     b.animT,
     null,

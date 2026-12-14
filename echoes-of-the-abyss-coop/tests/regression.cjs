@@ -84,7 +84,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone}`,
 );
 
 let count = 0;
@@ -1541,6 +1541,8 @@ const SOUND_VARIANTS = {
   pickup: [0, 1, 2, 3, 4].map(rarity => ({ rarity })),
   soul: [0, 1, 2].map(kind => ({ kind })),
   'enemy-shot': [{ kind: 'arrow' }, { kind: 'magic' }],
+  'enemy-windup': [{ kind: 'light' }, { kind: 'heavy' }],
+  'enemy-swing': [{ kind: 'light' }, { kind: 'heavy' }],
   explosion: [{}, { big: true }],
 };
 test('settings: old saves keep their choices and get default volumes', () => {
@@ -2327,5 +2329,219 @@ test('skipping the tutorial removes the dummy at once and keeps the run going', 
   data.clear();
   t.startGame({ tutorial: true, daily: '2026-12-14' });
   assert.equal(t.game.tutorial, undefined);
+});
+// ---------- Étape 3 : combat ----------
+function meleeArena() {
+  const g = fresh();
+  const p = g.player;
+  p.maxHp = p.hp = 1e6;
+  p.dodge = 0;
+  p.x = 640;
+  p.y = 360;
+  g.room.obstacles = [];
+  g.enemies = [];
+  g.hazards = [];
+  return g;
+}
+function calm(g) {
+  Object.assign(g.player, { inv: 0, ward: 0, dashing: 0, shield: false });
+  g.hitstop = 0;
+}
+/** Une créature prête à frapper, juste à portée, à droite du joueur. */
+function brute(g, type, opts = {}) {
+  const p = g.player,
+    e = new t.Enemy(type, 0, 0, false);
+  e.x = p.x + t.meleeTrigger(e, p) - 2;
+  e.y = p.y;
+  Object.assign(e, { spawn: 0, cool: 0, charge: 0, maxHp: 1e6, hp: 1e6 }, opts);
+  g.enemies.push(e);
+  return e;
+}
+const frames = s => Math.round(s * 60);
+test('melee creatures wind up before striking: no damage on contact, a visible zone, then the hit', () => {
+  const g = meleeArena(),
+    p = g.player;
+  for (const type of ['slime', 'skeleton', 'bat', 'tank', 'wraith']) {
+    g.enemies = [];
+    const e = brute(g, type),
+      style = t.meleeStyle(e);
+    calm(g);
+    const hp = p.hp;
+    e.update(1 / 60);
+    assert.ok(e.windup, type + ' prend son élan');
+    assert.equal(p.hp, hp, type + ' : aucun dégât au contact');
+    assert.ok(
+      Math.abs(e.windup.angle - Math.PI) < 0.01 || Math.abs(e.windup.angle + Math.PI) < 0.01,
+    );
+    assert.equal(e.windup.reach, e.r + style.lunge + style.reach);
+    const x = e.x;
+    for (let i = 0; i < frames(style.windup) - 3; i++) e.update(1 / 60);
+    assert.ok(e.windup, type + ' : l’élan dure ' + style.windup + ' s');
+    assert.equal(p.hp, hp, type + ' : rien pendant l’élan');
+    assert.equal(e.x, x, type + ' : immobile pendant l’élan');
+    while (e.windup) e.update(1 / 60);
+    assert.ok(p.hp < hp, type + ' frappe à la fin de l’élan');
+    assert.equal(g.stats.lastHit.key, type);
+    assert.ok(e.strikeFx?.life > 0, type + ' : éclair de la frappe');
+    assert.equal(e.cool, style.recover);
+    // Pas de deuxième coup avant la récupération.
+    calm(g);
+    const after = p.hp;
+    for (let i = 0; i < frames(style.recover) - 2; i++) e.update(1 / 60);
+    assert.equal(p.hp, after, type + ' : récupération');
+  }
+  assert.ok(
+    t.MELEE_STYLES.tank.windup > t.MELEE_STYLES.bat.windup,
+    'les lourds préviennent plus tôt',
+  );
+});
+test('a wind-up can be dodged: step out, stand behind, dash, or stun the creature', () => {
+  const g = meleeArena(),
+    p = g.player;
+  // S'éloigner pendant l'élan.
+  let e = brute(g, 'skeleton');
+  calm(g);
+  let hp = p.hp;
+  e.update(1 / 60);
+  p.x -= 150;
+  while (e.windup) e.update(1 / 60);
+  assert.equal(p.hp, hp, 'hors de la zone');
+  // Passer derrière une créature qui frappe devant elle.
+  p.x = 640;
+  g.enemies = [];
+  e = brute(g, 'skeleton');
+  e.update(1 / 60);
+  p.x = e.x + 45;
+  while (e.windup) e.update(1 / 60);
+  assert.equal(p.hp, hp, 'derrière le noyé');
+  // Le colosse frappe tout autour de lui : derrière ne suffit pas.
+  p.x = 640;
+  g.enemies = [];
+  e = brute(g, 'tank');
+  e.update(1 / 60);
+  p.x = e.x + 45;
+  while (e.windup) e.update(1 / 60);
+  assert.ok(p.hp < hp, 'le colosse frappe à 360°');
+  // Le dash rend intouchable au moment du coup.
+  p.x = 640;
+  g.enemies = [];
+  calm(g);
+  hp = p.hp;
+  e = brute(g, 'slime');
+  e.update(1 / 60);
+  while (e.windup.t > 1 / 60) e.update(1 / 60);
+  p.dashing = 0.2;
+  e.update(1 / 60);
+  assert.equal(e.windup, null);
+  assert.equal(p.hp, hp, 'dash');
+  // Étourdie, la créature perd son élan ; ralentie, elle le prend plus lentement.
+  calm(g);
+  g.enemies = [];
+  e = brute(g, 'skeleton');
+  e.update(1 / 60);
+  e.stun = 0.3;
+  e.update(1 / 60);
+  assert.equal(e.windup, null, 'étourdissement');
+  for (let i = 0; i < 30; i++) e.update(1 / 60);
+  assert.equal(p.hp, hp);
+  const count = slow => {
+    g.enemies = [];
+    const c = brute(g, 'skeleton', { slowLeft: slow ? 99 : 0 });
+    c.update(1 / 60);
+    let n = 0;
+    while (c.windup && n < 500) {
+      c.update(1 / 60);
+      n++;
+    }
+    return n;
+  };
+  assert.ok(count(true) > count(false) * 1.3, 'le givre allonge l’élan');
+});
+test('sentinel charge: an announced lane, then one hit per charge', () => {
+  const g = meleeArena(),
+    p = g.player,
+    e = new t.Enemy('sentinel', p.x + 120, p.y, false);
+  Object.assign(e, { spawn: 0, cool: 0, maxHp: 1e6, hp: 1e6 });
+  g.enemies = [e];
+  calm(g);
+  const hp = p.hp;
+  e.update(1 / 60);
+  assert.ok(e.charge > 0.75, 'la charge commence par un élan');
+  for (let i = 0; i < 20; i++) e.update(1 / 60);
+  assert.equal(p.hp, hp, 'rien pendant l’élan de la charge');
+  assert.equal(e.x, p.x + 120, 'immobile pendant l’élan');
+  let hits = 0;
+  while (e.charge > 0) {
+    calm(g);
+    const before = p.hp;
+    e.update(1 / 60);
+    if (p.hp < before) hits++;
+  }
+  assert.equal(hits, 1, 'une seule touche par charge');
+});
+test('guardians swipe with a wind-up too, and a phase change cancels it', () => {
+  const g = meleeArena(),
+    p = g.player,
+    b = new t.Boss(0, p.x + 70, p.y);
+  Object.assign(b, { spawn: 0, cool: 0, special: 99 });
+  g.enemies = [b];
+  g.boss = b;
+  calm(g);
+  const hp = p.hp;
+  b.update(1 / 60);
+  assert.ok(b.windup, 'élan du gardien');
+  assert.equal(p.hp, hp, 'pas de dégât au contact');
+  while (b.windup) b.update(1 / 60);
+  assert.ok(p.hp < hp, 'coup de griffe');
+  assert.equal(g.stats.lastHit.key, 'boss0');
+  b.cool = 0;
+  calm(g);
+  b.update(1 / 60);
+  assert.ok(b.windup);
+  b.beginSecondPhase();
+  assert.equal(b.windup, null, 'la phase II interrompt l’élan');
+});
+test('coop: a strike hits every standing player in its zone, never a downed one', () => {
+  const g = coopFixture();
+  try {
+    const [a, b] = g.coopPlayers;
+    g.room.obstacles = [];
+    for (const p of [a, b]) Object.assign(p, { maxHp: 1e6, hp: 1e6, dodge: 0, inv: 0 });
+    a.x = 600;
+    a.y = 360;
+    b.x = 690;
+    b.y = 360;
+    const e = new t.Enemy('tank', 645, 360, false);
+    Object.assign(e, { spawn: 0, cool: 0, maxHp: 1e6, hp: 1e6 });
+    g.enemies = [e];
+    e.update(1 / 60);
+    while (e.windup) e.update(1 / 60);
+    assert.ok(a.hp < 1e6 && b.hp < 1e6, 'les deux joueurs sont touchés');
+    b.downed = true;
+    const ha = a.hp,
+      hb = b.hp;
+    a.inv = b.inv = 0;
+    e.cool = 0;
+    e.update(1 / 60);
+    while (e.windup) e.update(1 / 60);
+    assert.ok(a.hp < ha);
+    assert.equal(b.hp, hb, 'un joueur à terre n’est pas frappé');
+    // L'élan voyage avec l'état envoyé à l'invité.
+    e.cool = 0;
+    e.update(1 / 60);
+    const sent = JSON.parse(JSON.stringify(t.coopStateData())).enemies[0];
+    assert.ok(sent.windup && sent.windup.reach > 0);
+  } finally {
+    t.coop = null;
+  }
+});
+test('strike zones: sectors include the edge of the body, circles cover everything', () => {
+  const w = { x: 0, y: 0, angle: 0, arc: 0.5, reach: 50 };
+  assert.ok(t.inStrikeZone(w, { x: 40, y: 0, r: 15 }));
+  assert.ok(t.inStrikeZone(w, { x: 60, y: 0, r: 15 }), 'le bord du corps compte');
+  assert.ok(!t.inStrikeZone(w, { x: 80, y: 0, r: 15 }));
+  assert.ok(!t.inStrikeZone(w, { x: -30, y: 0, r: 15 }), 'derrière');
+  assert.ok(!t.inStrikeZone(w, { x: 0, y: 45, r: 15 }), 'sur le côté');
+  assert.ok(t.inStrikeZone({ ...w, arc: Math.PI }, { x: -30, y: 0, r: 15 }));
 });
 console.log(`${count} regression checks passed.`);

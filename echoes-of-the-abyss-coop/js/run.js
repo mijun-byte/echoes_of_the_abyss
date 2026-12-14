@@ -413,6 +413,7 @@ class Game {
     drawLighting();
     for (const h of this.hazards) drawHazard(h);
     for (const e of this.enemies) if (e instanceof Boss && !e.dead) drawBossIntent(e);
+    for (const e of this.enemies) if (!e.dead && !e.training) drawEnemyIntent(e);
     drawAtmosphere();
     drawEnemyBars();
     for (const t of this.texts) t.draw();

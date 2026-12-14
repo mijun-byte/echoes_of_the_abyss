@@ -713,6 +713,28 @@ const SFX = {
       return sTone(ac, o, t, { type: 'triangle', f: 500, to: 300, dur: 0.08, gain: 0.05 });
     },
   },
+  // Élan d'une créature avant son coup : un souffle qui monte (plus grave pour les lourds).
+  'enemy-windup': {
+    gap: 0.12,
+    play(ac, o, t, p) {
+      if (p.kind === 'heavy') {
+        sNoise(ac, o, t, { filter: 'lowpass', f: 250, to: 700, glide: 0.4, dur: 0.42, gain: 0.08 });
+        return sTone(ac, o, t, { f: 70, to: 105, dur: 0.42, gain: 0.07, attack: 0.08 });
+      }
+      return sNoise(ac, o, t, { f: 420, to: 1100, q: 0.9, glide: 0.3, dur: 0.3, gain: 0.1 });
+    },
+  },
+  // Le coup part : un sifflement court, ou un fracas sourd pour les créatures lourdes.
+  'enemy-swing': {
+    gap: 0.06,
+    play(ac, o, t, p) {
+      if (p.kind === 'heavy') {
+        sNoise(ac, o, t, { filter: 'lowpass', f: 1000, to: 180, dur: 0.24, gain: 0.14 });
+        return sTone(ac, o, t, { f: 95, to: 48, dur: 0.24, gain: 0.12 });
+      }
+      return sNoise(ac, o, t, { f: 2000, to: 650, q: 1.1, dur: 0.12, gain: 0.08 });
+    },
+  },
   'boss-intro': {
     play(ac, o, t) {
       sTone(ac, o, t, { f: 32.7, dur: 3, attack: 0.5, gain: 0.28 });
