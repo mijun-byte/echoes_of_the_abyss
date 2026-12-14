@@ -113,14 +113,32 @@ function roundRectPath(c, x, y, w, h, r) {
   c.closePath();
 }
 let settingsCache = null;
+/** Réglages par défaut : toute nouvelle option doit avoir sa valeur ici (anciens réglages compatibles). */
+const SETTINGS_DEFAULTS = {
+  shake: true,
+  quality: 'high',
+  flashes: true,
+  masterVolume: 80,
+  sfxVolume: 85,
+  musicVolume: 55,
+};
 function settings() {
   if (!settingsCache) {
     let s = {};
     try {
       s = JSON.parse(localStorage.getItem(SETTINGS) || '{}') || {};
     } catch {}
-    settingsCache = { shake: true, quality: 'high', flashes: true, ...s };
+    if (!s || typeof s !== 'object' || Array.isArray(s)) s = {};
+    settingsCache = { ...SETTINGS_DEFAULTS, ...s };
   }
+  return settingsCache;
+}
+/** Enregistre des réglages en conservant tous les autres. */
+function saveSettings(patch) {
+  settingsCache = { ...settings(), ...patch };
+  try {
+    localStorage.setItem(SETTINGS, JSON.stringify(settingsCache));
+  } catch {}
   return settingsCache;
 }
 const hq = () => settings().quality !== 'low';
