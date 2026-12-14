@@ -11,7 +11,7 @@ const screenshotDir =
   process.env.ABYSS_SCREENSHOTS || path.join(require('node:os').tmpdir(), 'abyss-review');
 fs.mkdirSync(screenshotDir, { recursive: true });
 const server = createGameServer(
-  `{get game(){return game},get coop(){return coop},Enemy,Boss,Weapon,PASSIVES,CURSES,coopSerialize,coopFinish,coopDown,coopEvent,coopPersonalLoot,coopSend,coopInput,coopReceive,loadMeta,META,SAVE,get look(){return playerLook}}`,
+  `{get game(){return game},get coop(){return coop},Enemy,Boss,Weapon,PASSIVES,CURSES,coopSerialize,coopFinish,coopDown,coopEvent,coopPersonalLoot,coopSend,coopInput,coopReceive,loadMeta,META,SAVE,SOUND,get look(){return playerLook}}`,
 );
 (async () => {
   let browser, browserGuest, relay;
@@ -125,6 +125,21 @@ const server = createGameServer(
     await guest.waitForFunction(() => __test.game?.coopPlayers?.length === 2);
     await host.waitForFunction(() => __test.game?.coopPlayers?.length === 2);
     console.log('started');
+    // Sons : l'hôte note ce qu'il joue chez lui, l'invité ce qu'il reçoit avec l'état.
+    await host.evaluate(() => {
+      const play = window.playSound;
+      window.__played = [];
+      window.playSound = (name, opts) => (window.__played.push(name), play(name, opts));
+    });
+    await guest.evaluate(() => {
+      const replay = window.playRemoteSounds;
+      window.__heard = [];
+      window.playRemoteSounds = list => {
+        for (const m of Array.isArray(list) ? list : []) window.__heard.push(m?.n);
+        return replay(list);
+      };
+    });
+    const heard = name => guest.waitForFunction(n => window.__heard.includes(n), name);
     // Browser focus produces shared pause by design; explicitly clear between test gestures.
     async function resume() {
       await host.evaluate(() => {
@@ -159,6 +174,12 @@ const server = createGameServer(
       await host.evaluate(() => __test.game.coopPlayers[0].passives.includes('Anneau fendu')),
       false,
     );
+    await heard('pickup');
+    assert.equal(
+      await host.evaluate(() => window.__played.includes('pickup')),
+      false,
+      'le ramassage de l’invité ne sonne que chez l’invité',
+    );
     console.log('personal loot');
     // Both hit the same authoritative targets, including delayed projectiles.
     await host.evaluate(() => {
@@ -180,6 +201,10 @@ const server = createGameServer(
     await guest.waitForTimeout(700);
     await guest.mouse.up();
     assert.ok(await host.evaluate(() => __test.game.enemies[0].hp < 10000));
+    await heard('swing');
+    await heard('hit');
+    assert.ok(await host.evaluate(() => window.__played.includes('hit')));
+    assert.ok(await guest.evaluate(() => __test.SOUND.last.has('hit')), 'l’invité entend le coup');
     console.log('guest combat');
     await guest.screenshot({ path: path.join(screenshotDir, 'coop-combat.png') });
     // Shared pause / inventory must not consume or alter the solo saves.
@@ -204,6 +229,8 @@ const server = createGameServer(
     await guest.waitForTimeout(2450);
     await guest.keyboard.up('e');
     await guest.waitForFunction(() => !__test.game.coopPlayers[0].downed);
+    await heard('downed');
+    await heard('revive');
     console.log('revive');
     // Independent level choices, paused until both are done.
     await host.evaluate(() => {
@@ -214,6 +241,8 @@ const server = createGameServer(
     await host.locator('[data-coop-up="0"]').click();
     await guest.locator('[data-coop-up="1"]').click();
     await guest.waitForFunction(() => !__test.game.coopPlayers.some(p => p.choices));
+    await heard('echo');
+    assert.ok(await host.evaluate(() => window.__played.includes('echo')));
     console.log('level choices');
     await resume();
     await host.evaluate(() => {
@@ -252,12 +281,13 @@ const server = createGameServer(
       await guest.evaluate(() => localStorage.getItem(__test.SAVE)),
       'solo-guest-must-survive',
     );
+    await heard('cashout');
     await host.locator('#coopEndBack').click();
     await guest.waitForTimeout(200);
     assert.equal(await guest.evaluate(() => __test.loadMeta().bank), 500 + balances[1]);
     assert.deepEqual(errors, []);
     console.log(
-      'Coop integration passed: two independent profiles, input, combat, personal loot, pause, revival, upgrades, boss phases, individual cashout, disconnect and solo-save preservation.',
+      'Coop integration passed: two independent profiles, input, combat, personal loot, pause, revival, upgrades, boss phases, individual cashout, disconnect, solo-save preservation and host sounds replayed on the guest.',
     );
   } finally {
     if (browser) await browser.close();

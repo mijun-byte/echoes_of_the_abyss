@@ -35,6 +35,8 @@ const server = createGameServer(
     const shots = [];
     const shot = async name => {
       await page.waitForTimeout(120);
+      // Les fondus CSS (apparition des fenêtres) sont terminés : chaque capture est identique.
+      await page.evaluate(() => document.getAnimations().forEach(a => a.finish()));
       const file = path.join(outDir, name + '.png');
       await page.screenshot({ path: file });
       shots.push(path.relative(ROOT, file));

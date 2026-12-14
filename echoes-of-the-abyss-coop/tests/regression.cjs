@@ -80,7 +80,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game}}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null}}`,
 );
 
 let count = 0;
@@ -1502,5 +1502,329 @@ test('every image at the top of assets/ is used by the game', () => {
     'Witch_BE.webp',
   ])
     assert.ok(!files.includes(removed), removed);
+});
+/* ---------- Son ---------- */
+const { FakeAudioContext } = require('./fake-audio.cjs');
+const timers = [];
+function soundSandbox() {
+  sandbox.AudioContext = FakeAudioContext;
+  sandbox.setTimeout = fn => timers.push(fn);
+  const S = t.SOUND;
+  Object.assign(S, { ctx: null, amb: null, hum: null, voices: 0, hidden: false, unlocked: false });
+  S.muffled = undefined;
+  S.last.clear();
+  S.recent.clear();
+  timers.length = 0;
+  t.unlockSound();
+  return S.ctx;
+}
+function endSoundSandbox() {
+  delete sandbox.AudioContext;
+  delete sandbox.setTimeout;
+  Object.assign(t.SOUND, { ctx: null, amb: null, hum: null, voices: 0, unlocked: false });
+  t.coop = null;
+}
+function storedSettings() {
+  return JSON.parse(storage.getItem(t.SETTINGS));
+}
+const SOUND_VARIANTS = {
+  swing: ['sword', 'great', 'daggers', 'axe', 'bow', 'staff'].map(weapon => ({ weapon })),
+  hit: [
+    ...['sword', 'great', 'daggers', 'axe', 'bow', 'staff', 'laser'].map(weapon => ({ weapon })),
+    ...['burn', 'fire', 'overload', 'earth', 'spell'].map(element => ({ element })),
+    { weapon: 'axe', big: true },
+  ],
+  pickup: [0, 1, 2, 3, 4].map(rarity => ({ rarity })),
+  soul: [0, 1, 2].map(kind => ({ kind })),
+  'enemy-shot': [{ kind: 'arrow' }, { kind: 'magic' }],
+  explosion: [{}, { big: true }],
+};
+test('settings: old saves keep their choices and get default volumes', () => {
+  storage.setItem(t.SETTINGS, JSON.stringify({ shake: false, quality: 'low' }));
+  t.resetSettingsCache();
+  const st = t.settings();
+  assert.equal(st.shake, false);
+  assert.equal(st.quality, 'low');
+  assert.equal(st.flashes, true);
+  assert.equal(st.masterVolume, 80);
+  assert.equal(st.sfxVolume, 85);
+  assert.equal(st.musicVolume, 55);
+  for (const broken of ['{oops', '[1,2]', 'null', '42']) {
+    storage.setItem(t.SETTINGS, broken);
+    t.resetSettingsCache();
+    assert.deepEqual({ ...t.settings() }, { ...t.SETTINGS_DEFAULTS }, broken);
+  }
+  storage.removeItem(t.SETTINGS);
+  t.resetSettingsCache();
+});
+test('settings: saving one option keeps all the others', () => {
+  storage.setItem(t.SETTINGS, JSON.stringify({ shake: false, quality: 'low', custom: 7 }));
+  t.resetSettingsCache();
+  t.saveSettings({ sfxVolume: 40 });
+  assert.deepEqual(storedSettings(), {
+    ...t.SETTINGS_DEFAULTS,
+    shake: false,
+    quality: 'low',
+    custom: 7,
+    sfxVolume: 40,
+  });
+  // L'écran Options enregistre les curseurs et les cases sans effacer le reste.
+  t.options();
+  Object.assign(el('#musicVolume'), { value: '35' });
+  el('#musicVolume').onchange();
+  assert.equal(el('#musicVolumeOut').textContent, '35 %');
+  Object.assign(el('#masterVolume'), { value: 'abc' });
+  el('#masterVolume').oninput();
+  assert.equal(t.settings().masterVolume, 80);
+  Object.assign(el('#shakeOpt'), { checked: true });
+  Object.assign(el('#flashOpt'), { checked: false });
+  Object.assign(el('#qualityOpt'), { value: 'high' });
+  el('#saveOpt').onclick();
+  const saved = storedSettings();
+  assert.equal(saved.musicVolume, 35);
+  assert.equal(saved.sfxVolume, 40);
+  assert.equal(saved.shake, true);
+  assert.equal(saved.flashes, false);
+  assert.equal(saved.custom, 7);
+  storage.removeItem(t.SETTINGS);
+  t.resetSettingsCache();
+});
+test('volumes: perceptual curve, bounds and invalid values', () => {
+  assert.equal(t.volumeGain(0), 0);
+  assert.equal(t.volumeGain(50), 0.25);
+  assert.equal(t.volumeGain(100), 1);
+  assert.equal(t.volumeGain(180), 1);
+  assert.equal(t.volumeGain(-20), 0);
+  t.saveSettings({ masterVolume: 'fort', sfxVolume: 140, musicVolume: 33.4 });
+  assert.equal(t.volumeSetting('masterVolume'), 80);
+  assert.equal(t.volumeSetting('sfxVolume'), 100);
+  assert.equal(t.volumeSetting('musicVolume'), 33);
+  storage.removeItem(t.SETTINGS);
+  t.resetSettingsCache();
+});
+test('every sound the game asks for exists, and every sound is used', () => {
+  const root = path.join(__dirname, '..');
+  const used = new Set(Object.values(t.SPELL_SOUNDS));
+  for (const file of gameScripts()) {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const m of src.matchAll(/\b(?:audio|playSound)\(\s*([^,)]*)/g))
+      for (const name of m[1].matchAll(/'([a-z-]+)'/g)) used.add(name[1]);
+  }
+  for (const name of used) assert.ok(t.SFX[name], 'son inconnu : ' + name);
+  for (const name of Object.keys(t.SFX)) assert.ok(used.has(name), 'son jamais joué : ' + name);
+  assert.ok(used.size >= 40, 'au moins 40 effets différents');
+  for (const spell of t.SPELLS) assert.ok(t.SPELL_SOUNDS[spell.id], 'sort sans son : ' + spell.id);
+});
+test('every sound recipe builds a valid, finite graph that stops by itself', () => {
+  const ac = new FakeAudioContext();
+  for (const name of Object.keys(t.SFX))
+    for (const opts of SOUND_VARIANTS[name] || [{}]) {
+      const before = ac.sources.length,
+        out = ac.createGain(),
+        end = t.renderSound(ac, out, 0.01, name, opts);
+      const label = name + JSON.stringify(opts);
+      assert.ok(Number.isFinite(end) && end > 0.01 && end < 8, label + ' durée');
+      const made = ac.sources.slice(before);
+      assert.ok(made.length > 0, label + ' produit un son');
+      for (const src of made) {
+        assert.ok(src.stoppedAt !== undefined, label + ' : une source ne s’arrête jamais');
+        assert.ok(src.stoppedAt <= end + 0.2, label + ' : une source dure plus que l’effet');
+      }
+    }
+});
+test('sound engine: unlock, per-sound rate limit and voice limit', () => {
+  const ac = soundSandbox();
+  try {
+    assert.ok(ac instanceof FakeAudioContext);
+    assert.equal(ac.state, 'running');
+    assert.equal(t.playSound('nope'), false);
+    assert.equal(t.playSound('hit', { x: 100 }), true);
+    assert.equal(t.playSound('hit', { x: 100 }), false, 'même son trop rapproché');
+    ac.currentTime += 0.05;
+    assert.equal(t.playSound('hit', { x: 100 }), true);
+    let played = 0;
+    for (let i = 0; i < 60; i++) {
+      ac.currentTime += 0.2;
+      if (t.playSound('explosion')) played++;
+    }
+    assert.equal(t.SOUND.voices, t.SOUND_MAX_VOICES);
+    assert.equal(played, t.SOUND_MAX_VOICES - 2);
+    while (timers.length) timers.shift()();
+    assert.equal(t.SOUND.voices, 0);
+    ac.currentTime += 1;
+    assert.equal(t.playSound('explosion', { x: Number.NaN, gain: 'fort' }), true);
+  } finally {
+    endSoundSandbox();
+  }
+});
+test('sound engine: volumes reach the mix buses', () => {
+  const ac = soundSandbox();
+  try {
+    t.saveSettings({ masterVolume: 50, sfxVolume: 100, musicVolume: 0 });
+    t.applyVolumes(0);
+    assert.ok(Math.abs(t.SOUND.master.gain.value - 0.25 * 0.9) < 1e-9);
+    assert.equal(t.SOUND.sfx.gain.value, 1);
+    assert.equal(t.SOUND.music.gain.value, 0);
+    assert.ok(ac.created.compressor >= 1, 'limiteur en sortie');
+  } finally {
+    storage.removeItem(t.SETTINGS);
+    t.resetSettingsCache();
+    endSoundSandbox();
+  }
+});
+test('hidden tab suspends the sound, coming back resumes it', () => {
+  const ac = soundSandbox();
+  try {
+    t.soundVisibility(true);
+    assert.equal(ac.state, 'suspended');
+    assert.equal(ac.calls.suspend, 1);
+    ac.currentTime += 1;
+    assert.equal(t.playSound('dash'), false);
+    t.unlockSound();
+    assert.equal(ac.state, 'suspended', 'un clic ne relance pas le son d’un onglet masqué');
+    t.soundVisibility(false);
+    assert.equal(ac.state, 'running');
+    assert.equal(t.playSound('dash'), true);
+  } finally {
+    endSoundSandbox();
+  }
+});
+test('ambience follows the screen, the biome, the fight and the pause', () => {
+  const ac = soundSandbox();
+  try {
+    t.game = null;
+    assert.deepEqual({ ...t.desiredAmbience() }, { kind: 'menu', mood: 'calm' });
+    t.soundFrame();
+    assert.equal(t.SOUND.amb.kind, 'menu');
+    const menu = t.SOUND.amb;
+    const g = fresh();
+    const kinds = [1, 2, 3, 4, 5, 6].map(floor => {
+      g.floor = floor;
+      return t.desiredAmbience().kind;
+    });
+    assert.deepEqual(kinds, ['cathedral', 'archives', 'garden', 'cathedral', 'archives', 'garden']);
+    g.floor = 2;
+    g.enemies = [];
+    g.boss = null;
+    t.soundFrame();
+    assert.equal(t.SOUND.amb.kind, 'archives');
+    assert.ok(
+      menu.nodes.every(n => n.stoppedAt !== undefined),
+      'l’ambiance précédente s’éteint',
+    );
+    assert.equal(t.SOUND.amb.mood, 'calm');
+    g.enemies.push(new t.Enemy('slime', 300, 300, false));
+    t.soundFrame();
+    assert.equal(t.SOUND.amb.mood, 'combat');
+    g.boss = new t.Boss(640, 300, 0);
+    g.enemies.push(g.boss);
+    t.soundFrame();
+    assert.equal(t.SOUND.amb.mood, 'boss');
+    g.paused = true;
+    t.soundFrame();
+    assert.equal(t.SOUND.musicFilter.frequency.value, 700, 'musique assourdie en pause');
+    g.paused = false;
+    // Une minute d'ambiance de gardien reste raisonnable en nombre de notes.
+    const before = ac.sources.length;
+    for (let i = 0; i < 600; i++) {
+      ac.currentTime += 0.1;
+      t.soundFrame();
+    }
+    const perMinute = ac.sources.length - before;
+    assert.ok(perMinute > 40 && perMinute < 1500, 'notes par minute : ' + perMinute);
+    assert.equal(t.SOUND.musicFilter.frequency.value, 16000);
+  } finally {
+    endSoundSandbox();
+  }
+});
+test('laser charge hums while charging and stops at once', () => {
+  const ac = soundSandbox();
+  try {
+    const g = fresh();
+    g.player.weapon = new t.Weapon('laser', 0);
+    g.player.laserCharge = 0.4;
+    t.soundFrame();
+    const hum = t.SOUND.hum;
+    assert.ok(hum, 'bourdonnement actif');
+    const low = hum.saw.frequency.value;
+    g.player.laserCharge = 5;
+    ac.currentTime += 0.1;
+    t.soundFrame();
+    assert.ok(hum.saw.frequency.value > low, 'la note monte avec la charge');
+    g.player.laserCharge = 0;
+    t.soundFrame();
+    assert.equal(t.SOUND.hum, null);
+    assert.ok(hum.saw.stoppedAt !== undefined && hum.sine.stoppedAt !== undefined);
+  } finally {
+    endSoundSandbox();
+  }
+});
+test('sound never draws from Math.random, so seeded runs stay identical', () => {
+  const root = path.join(__dirname, '..');
+  assert.ok(!fs.readFileSync(path.join(root, 'js/audio.js'), 'utf8').includes('Math.random'));
+  const real = Math.random;
+  let calls = 0;
+  const ac = soundSandbox();
+  Math.random = () => {
+    calls++;
+    return real();
+  };
+  try {
+    for (const name of Object.keys(t.SFX)) {
+      ac.currentTime += 0.5;
+      t.playSound(name, { x: 200, rarity: 4 });
+      while (timers.length) timers.shift()();
+    }
+    t.game = null;
+    for (let i = 0; i < 200; i++) {
+      ac.currentTime += 0.1;
+      t.soundFrame();
+    }
+  } finally {
+    Math.random = real;
+    endSoundSandbox();
+  }
+  assert.equal(calls, 0);
+});
+test('coop: host sends shared and partner sounds, guest replays only valid ones', () => {
+  const g = coopFixture();
+  const ac = soundSandbox();
+  t.coop = Object.assign(coopFixture() && t.coop, { sfxOut: [] });
+  try {
+    const game = t.game,
+      [host, guest] = game.coopPlayers;
+    game.player = guest;
+    const voices = t.SOUND.voices;
+    t.audio('pickup', { x: 410.6, rarity: 3, weapon: { evil: true } });
+    assert.deepEqual({ ...t.coop.sfxOut[0] }, { n: 'pickup', x: 411, rarity: 3 });
+    assert.equal(t.SOUND.voices, voices, 'le ramassage de l’invité ne sonne que chez lui');
+    game.player = host;
+    t.audio('level');
+    assert.equal(t.coop.sfxOut.length, 1, 'la montée de niveau de l’hôte reste chez l’hôte');
+    assert.equal(t.SOUND.voices, voices + 1);
+    ac.currentTime += 1;
+    t.audio('hit', { x: 90, weapon: 'axe', big: true });
+    assert.equal(t.coop.sfxOut.length, 2, 'les coups s’entendent des deux côtés');
+    assert.equal(t.SOUND.voices, voices + 2);
+    for (let i = 0; i < 100; i++) t.audio('gold');
+    assert.equal(t.coop.sfxOut.length, 48, 'file d’attente bornée');
+    const data = t.coopStateData();
+    assert.equal(data.sfx.length, 48);
+    assert.equal(t.coop.sfxOut.length, 0, 'chaque son ne part qu’une fois');
+    assert.ok(JSON.stringify(data).length < 60000);
+    // Côté invité : seules les entrées valides sont jouées.
+    t.coop = null;
+    ac.currentTime += 1;
+    assert.equal(t.playRemoteSounds('pickup'), 0);
+    assert.equal(
+      t.playRemoteSounds([null, 'hit', { n: 'nope' }, { n: 'pickup', rarity: 4 }, { n: 'dash' }]),
+      2,
+    );
+    ac.currentTime += 1;
+    const flood = Array.from({ length: 80 }, (_, i) => ({ n: Object.keys(t.SFX)[i % 43] }));
+    assert.ok(t.playRemoteSounds(flood) <= 48);
+  } finally {
+    endSoundSandbox();
+  }
 });
 console.log(`${count} regression checks passed.`);
