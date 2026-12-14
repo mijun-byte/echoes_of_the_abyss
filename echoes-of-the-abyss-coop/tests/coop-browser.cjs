@@ -239,7 +239,8 @@ const server = createGameServer(
     await host.waitForSelector('[data-coop-up]');
     await guest.waitForSelector('[data-coop-up]');
     await host.locator('[data-coop-up="0"]').click();
-    await guest.locator('[data-coop-up="1"]').click();
+    await guest.waitForSelector('[data-coop-up="1"] .echo-key');
+    await guest.keyboard.press('2'); // choix au clavier, comme en solo
     await guest.waitForFunction(() => !__test.game.coopPlayers.some(p => p.choices));
     await heard('echo');
     assert.ok(await host.evaluate(() => window.__played.includes('echo')));

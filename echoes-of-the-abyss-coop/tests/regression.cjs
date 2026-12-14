@@ -80,7 +80,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null}}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY}`,
 );
 
 let count = 0;
@@ -1826,5 +1826,138 @@ test('coop: host sends shared and partner sounds, guest replays only valid ones'
   } finally {
     endSoundSandbox();
   }
+});
+/* ---------- Confort (étape 2) ---------- */
+test('DPS comparison: numbers match the inventory sheet, gains and losses are labelled', () => {
+  const g = fresh();
+  const p = g.player;
+  const sword = Object.assign(new t.Weapon('sword', 0), { bonus: 1, extra: null });
+  p.weapon = sword;
+  p.reserveWeapon = null;
+  const n = t.weaponNumbers(sword, p);
+  assert.ok(Math.abs(n.dps - n.damage * n.rate) < 1e-9);
+  assert.ok(Math.abs(n.damage - t.WEAPONS.sword.damage * p.damageMul) < 1e-9);
+  const better = Object.assign(new t.Weapon('sword', 4), { bonus: 2, extra: null });
+  const up = t.dpsComparison(better, p);
+  assert.match(up, /dps-up/);
+  assert.match(up, /\+100 %/);
+  assert.match(up, /passera en réserve/);
+  const worse = Object.assign(new t.Weapon('sword', 0), { bonus: 0.5, extra: null });
+  p.reserveWeapon = new t.Weapon('bow', 0);
+  const down = t.dpsComparison(worse, p);
+  assert.match(down, /dps-down/);
+  assert.match(down, /−50 %/);
+  assert.match(down, /restera au sol/);
+  assert.match(t.dpsComparison(sword, p), /dps-same[\s\S]*identique/);
+  // Le laser compte sa charge dans la cadence.
+  const laser = Object.assign(new t.Weapon('laser', 0), { bonus: 1, extra: null });
+  const l = t.weaponNumbers(laser, p);
+  assert.ok(l.charge >= 0.25 && l.rate < 1 / t.WEAPONS.laser.rate);
+});
+test('damage sources: enemies, elites, guardians, traps and unknown values', () => {
+  fresh();
+  const elite = Object.assign(new t.Enemy('sentinel', 100, 100, true), { affix: 'armored' });
+  assert.deepEqual(
+    { ...t.damageSource(elite) },
+    { key: 'sentinel', elite: true, affix: 'armored' },
+  );
+  assert.deepEqual({ ...t.damageSource(new t.Enemy('slime', 1, 1, false)) }, { key: 'slime' });
+  assert.deepEqual({ ...t.damageSource(new t.Boss(1, 300, 300)) }, { key: 'boss1' });
+  assert.deepEqual({ ...t.damageSource('trap') }, { key: 'trap' });
+  assert.equal(t.damageSource(null), null);
+  assert.equal(t.damageSource({ nothing: true }), null);
+  for (const type of Object.keys(t.ENEMY)) assert.ok(t.ENEMY_NAMES[type], 'nom manquant : ' + type);
+  assert.equal(t.damageSourceName('boss2'), t.GUARDIAN_NAMES[2]);
+  assert.equal(t.damageSourceName('trap'), 'Piège');
+  assert.equal(t.damageSourceName('???'), 'Créature inconnue');
+  assert.equal(new t.Boss(0, 300, 300).name, t.GUARDIAN_NAMES[0]);
+});
+test('every way to hurt the player says who did it', () => {
+  const g = fresh();
+  const p = g.player;
+  p.maxHp = p.hp = 1e6;
+  p.dodge = 0;
+  const reset = () => {
+    Object.assign(p, { inv: 0, ward: 0, dashing: 0, shield: false });
+    g.hitstop = 0; // l'arrêt sur image après un coup suspend la mise à jour suivante
+  };
+  // Tir d'archer.
+  const archer = new t.Enemy('archer', p.x + 300, p.y, false);
+  archer.cool = 0;
+  archer.spawn = 0;
+  g.enemies = [archer];
+  g.projectiles = [];
+  archer.update(0.016);
+  const shot = g.projectiles.find(pr => pr.owner === 'enemy');
+  assert.ok(shot, 'l’archer tire');
+  assert.equal(shot.from.key, 'archer');
+  // Contact, projectile, piège et zone explosive.
+  reset();
+  p.hit(10, new t.Enemy('slime', 0, 0, false));
+  reset();
+  shot.x = p.x;
+  shot.y = p.y;
+  shot.update(0.001);
+  g.projectiles = []; // le tir a touché : il ne doit plus compter
+  reset();
+  g.hazards = [{ x: p.x, y: p.y, r: 30, t: 1, armed: 0, spike: true }];
+  g.update(0.016);
+  const taken = g.stats.taken;
+  assert.ok(taken.slime > 0 && taken.archer > 0 && taken.trap > 0, JSON.stringify(taken));
+  assert.equal(g.stats.lastHit.key, 'trap');
+  // Explosion d'un oursin : la zone garde son auteur.
+  const bomber = new t.Enemy('bomber', p.x + 50, p.y, false);
+  bomber.cool = 0;
+  bomber.spawn = 0;
+  g.enemies = [bomber];
+  g.hazards = [];
+  bomber.update(0.016);
+  assert.equal(g.hazards[0]?.from?.key, 'bomber');
+});
+test('death recap names the killer, sorts damage by source and survives old saves', () => {
+  const g = fresh();
+  const p = g.player;
+  p.dodge = 0;
+  const hits = [
+    [new t.Enemy('archer', 0, 0, false), 12],
+    [new t.Enemy('slime', 0, 0, false), 30],
+    [new t.Enemy('archer', 0, 0, false), 25],
+    [Object.assign(new t.Enemy('tank', 0, 0, true), { affix: 'volatile' }), 9999],
+  ];
+  for (const [from, d] of hits) {
+    Object.assign(p, { inv: 0, ward: 0, dashing: 0, shield: false });
+    if (d < 9999) p.maxHp = p.hp = 1000;
+    p.hit(d, from);
+  }
+  const html = el('#modalCard').innerHTML;
+  assert.match(
+    html,
+    /Vaincu par <b>Colosse de corail<\/b><span class="killer-tag">élite · Explosif/,
+  );
+  const order = [...html.matchAll(/<li><span>([^<]+)<\/span>/g)].map(m => m[1]);
+  assert.deepEqual(order, ['Colosse de corail', 'Archer noyé', 'Gelée des profondeurs']);
+  // Une sauvegarde d'avant cette version n'a ni dégâts subis ni dernier coup.
+  assert.equal(t.deathRecap({ stats: { kills: 3 } }), '');
+  assert.equal(t.deathRecap({}), '');
+  // Les dégâts subis voyagent avec la sauvegarde de l'expédition.
+  const g2 = fresh();
+  Object.assign(g2.player, { inv: 0, dodge: 0 });
+  g2.player.hit(15, new t.Enemy('wraith', 0, 0, false));
+  t.saveRun();
+  t.continueRun();
+  assert.ok(t.game.stats.taken.wraith > 0);
+});
+test('shop and sanctuary share tabs, and the menu shows both balances', () => {
+  data.clear();
+  storage.setItem(t.META, JSON.stringify({ bank: 1500, shards: 7 }));
+  t.bankShop();
+  let html = el('#modalCard').innerHTML;
+  assert.match(html, /data-tab="shop" aria-selected="true"/);
+  assert.match(html, /data-tab="meta" aria-selected="false"[^>]*>Sanctuaire<small>7 éclats/);
+  t.metaMenu();
+  html = el('#modalCard').innerHTML;
+  assert.match(html, /data-tab="meta" aria-selected="true"/);
+  t.mainMenu();
+  assert.match(el('#shopHint').textContent, /1\s?500 PO · 7 éclats/);
 });
 console.log(`${count} regression checks passed.`);

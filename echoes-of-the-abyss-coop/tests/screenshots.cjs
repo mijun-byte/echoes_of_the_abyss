@@ -9,7 +9,7 @@ const { createGameServer, chromiumOptions, ROOT } = require('./harness.cjs');
 
 const outDir = path.resolve(ROOT, process.argv[2] || 'captures');
 const server = createGameServer(
-  `{get game(){return game},loop,mainMenu,bankShop,options,metaMenu,inventory,pauseMenu,hideModal,updateHud,mouse,keys,Enemy}`,
+  `{get game(){return game},loop,mainMenu,bankShop,options,metaMenu,inventory,pauseMenu,hideModal,updateHud,mouse,keys,Enemy,Weapon}`,
 );
 
 (async () => {
@@ -60,7 +60,8 @@ const server = createGameServer(
       await page.evaluate(() => __test.mainMenu());
     }
 
-    await page.locator('[data-action=new]').click();
+    // Clic par le code : la souris reste dans un coin et ne survole aucun bouton des captures.
+    await page.evaluate(() => document.querySelector('[data-action=new]').click());
     await frames();
     await shot('05-salle-de-depart');
 
@@ -119,6 +120,50 @@ const server = createGameServer(
       __test.pauseMenu();
     });
     await shot('11-pause');
+
+    // Bulle du butin : arme au sol comparée à l'arme en main.
+    await page.evaluate(() => {
+      const g = __test.game;
+      __test.hideModal();
+      g.paused = false;
+      g.boss.dead = true;
+      g.enemies = [];
+      g.drops.push({
+        type: 'weapon',
+        weapon: new __test.Weapon('axe', 3),
+        x: g.player.x + 30,
+        y: g.player.y,
+        r: 13,
+      });
+      __test.updateHud();
+    });
+    await frames();
+    await shot('12-bulle-arme');
+
+    // Fin d'expédition : ce qui t'a vaincu et les dégâts subis par source.
+    await page.evaluate(() => {
+      const g = __test.game,
+        p = g.player;
+      g.drops = [];
+      p.dodge = 0;
+      const foe = (type, elite, affix) =>
+        Object.assign(new __test.Enemy(type, 200, 200, elite), affix ? { affix } : {});
+      for (const [from, d] of [
+        [foe('archer'), 14],
+        [foe('slime'), 9],
+        [g.boss, 30],
+        [foe('bomber'), 18],
+        ['trap', 10],
+        [foe('archer'), 12],
+        [foe('sentinel', true, 'armored'), 999],
+      ]) {
+        p.inv = p.ward = p.dashing = 0;
+        p.shield = false;
+        if (typeof d === 'number' && d < 999) p.maxHp = p.hp = 1000;
+        p.hit(d, from);
+      }
+    });
+    await shot('13-fin-expedition');
 
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
