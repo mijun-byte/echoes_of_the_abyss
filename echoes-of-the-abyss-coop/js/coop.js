@@ -77,6 +77,12 @@ function coopSend(m) {
   return true;
 }
 function coopConnect(mode) {
+  // Jeu ouvert sans réseau (il marche hors ligne) : inutile d'attendre le serveur.
+  if (globalThis.navigator?.onLine === false) {
+    $('#coopStatus').textContent =
+      'Pas de réseau : la coop a besoin d’Internet. Le jeu en solo, lui, marche hors ligne.';
+    return;
+  }
   const name = $('#coopName').value.trim() || 'Aventurier',
     code = $('#coopCode').value.trim().toUpperCase(),
     prefs = coopPrefs();

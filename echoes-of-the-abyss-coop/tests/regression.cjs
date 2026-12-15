@@ -4986,4 +4986,45 @@ test('knockback never pushes a creature into a wall, even a rooted one', () => {
   assert.ok(Math.abs(mid.x - (640 + 80 * 0.035)) < 1e-9);
 });
 
+test('coop without network says so at once and opens no connection', () => {
+  const opened = [],
+    keep = ['WebSocket', 'URL', 'location', 'navigator', 'setTimeout', 'setInterval'],
+    saved = Object.fromEntries(keep.map(k => [k, sandbox[k]])),
+    previous = t.coop;
+  class FakeSocket {
+    constructor(url) {
+      opened.push(url);
+      this.readyState = 0;
+    }
+    close() {}
+  }
+  Object.assign(sandbox, {
+    WebSocket: FakeSocket,
+    URL,
+    location: { protocol: 'https:', search: '' },
+    navigator: { onLine: false },
+    setTimeout: () => 0,
+    setInterval: () => 0,
+  });
+  try {
+    el('#coopName').value = 'Aube';
+    el('#coopCode').value = '';
+    el('#coopServer').value = 'wss://exemple.invalid/coop';
+    el('#coopStatus').textContent = '';
+    t.coopConnect('create');
+    assert.match(el('#coopStatus').textContent, /Pas de réseau : la coop a besoin d’Internet/);
+    assert.deepEqual(opened, [], 'aucune connexion tentée');
+    // En ligne, ou si le navigateur ne sait pas le dire, la connexion part comme avant.
+    for (const navigator of [{ onLine: true }, {}]) {
+      sandbox.navigator = navigator;
+      t.coopConnect('create');
+      assert.equal(el('#coopStatus').textContent, 'Connexion au serveur…');
+    }
+    assert.deepEqual(opened, ['wss://exemple.invalid/coop', 'wss://exemple.invalid/coop']);
+  } finally {
+    Object.assign(sandbox, saved);
+    t.coop = previous;
+  }
+});
+
 console.log(`${count} regression checks passed.`);
