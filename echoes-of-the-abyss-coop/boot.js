@@ -37,7 +37,7 @@
   ];
   let status = document.getElementById('bootStatus');
   try {
-    let version = '20261220-robot';
+    let version = '20261221-hors-ligne';
     if (location.protocol !== 'file:') {
       const response = await fetch('build.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('manifest');

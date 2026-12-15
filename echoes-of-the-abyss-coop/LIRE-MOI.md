@@ -2,7 +2,19 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : un robot joueur qui traque les bugs
+## Dernière mise à jour : le jeu marche sans réseau
+
+Une fois ouvert en ligne, le jeu garde ses fichiers sur l’appareil. Ensuite, il s’ouvre et se joue **même sans réseau** : dans le métro, en avion, ou depuis l’icône de l’écran d’accueil d’un téléphone, avec ses polices, ses images et tes sauvegardes.
+
+- **En ligne, rien ne change.** Le jeu demande toujours d’abord la dernière version publiée ; la copie gardée ne sert que si le réseau manque. À chaque livraison, la nouvelle version arrive comme avant, puis remplace la copie gardée.
+- **Une copie légère** : environ 1,2 Mo, gardée une seule fois. Les fichiers déjà reçus ne sont pas retéléchargés : le navigateur demande juste au serveur s’ils ont changé.
+- **La coop a besoin d’Internet.** Sans réseau, « Créer un salon » et « Rejoindre » le disent tout de suite, au lieu d’attendre le serveur.
+- L’aide (menu Aide) le rappelle dans une rubrique « Sans réseau », qui n’apparaît que quand le jeu est bien gardé sur l’appareil.
+- Le jeu ouvert depuis le disque (fichier `index.html` du ZIP) marche comme avant : il n’a besoin de rien de tout cela.
+
+Rien ne change pour tes sauvegardes et tes réglages. Rien à redéployer sur Render.
+
+## Mise à jour : un robot joueur qui traque les bugs
 
 Un robot joue maintenant au jeu tout seul, comme un vrai joueur, et vérifie à chaque image que tout reste sain. Ses longues parties ont trouvé quatre défauts, tous corrigés :
 
@@ -15,7 +27,7 @@ Un robot joue maintenant au jeu tout seul, comme un vrai joueur, et vérifie à 
 
 **Où il joue.** À chaque `npm test`, il fait deux parties courtes : deux étages, puis un grand étage avec six pactes et toute la boutique achetée (moins d’une minute). Pour une longue partie : `ABYSS_AUTOPLAY_FLOORS=20 node tests/autoplay-browser.cjs`. Avec les corrections, trois longues parties sur des tirages différents passent sans aucun problème. Chacune fait 20 étages, puis 10 grands étages avec six pactes : au total 2 636 entrées dans une salle, et 767 enregistrements repris à l’identique.
 
-Rien ne change pour tes sauvegardes et tes réglages. Rien à redéployer sur Render.
+Rien ne change pour tes sauvegardes et tes réglages.
 
 ## Mise à jour : plus fluide, plus lisible sur petit écran
 
@@ -392,7 +404,7 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**207 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **12 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, et les parties du robot joueur.
+**210 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **13 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, les parties du robot joueur, et le jeu gardé sur l’appareil puis ouvert sans réseau.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
@@ -405,6 +417,8 @@ Pour l’écran tactile : un téléphone simulé (844 × 390) reçoit de vrais t
 Pour la fluidité : l’éclairage allégé est comparé à l’ancien sur les 32 captures du jeu ; l’écart ne dépasse jamais 2 sur 255 pour un point de l’image, ce qui est invisible (seul le code de sauvegarde change, avec le nouveau réglage). Le temps de chaque image est mesuré avec un processeur ralenti quatre fois. Sur un téléphone simulé : les textes grossissent selon la taille de l’image, le bandeau de l’épreuve passe sous les boutons du haut, un vrai coup fait vibrer (une égratignure non), la fenêtre Options tient sans défiler, sa case coupe les vibrations et le choix est enregistré avec les autres réglages, et cacher la page met la partie en pause, l’enregistre et relâche le doigt posé sur le stick. Sur ordinateur aussi, cacher l’onglet met en pause et enregistre.
 
 Pour la solidité : le robot joueur (`tests/autoplay-browser.cjs`) joue deux parties à chaque `npm test` (deux étages ; puis un grand étage avec six pactes et toute la boutique achetée), en moins d’une minute. Les nouveaux contrôles de logique vérifient la boutique (malédiction déjà liée remplacée, au même prix ; arme rare quand plus aucune ne convient ; achat réel ; sauvegarde ; coop ; expédition du jour), les chiffres de dégâts additionnés et les plafonds d’effets, le portail et le butin d’un gardien abattu dans un coin, et le recul qui s’arrête au mur, même pour une vesse-de-loup. Les 32 captures restent identiques à celles d’avant.
+
+Pour le jeu sans réseau (`tests/installed-browser.cjs`) : le jeu est ouvert une fois en ligne sur un vrai serveur, puis le serveur s’arrête et le réseau est coupé. Le jeu doit s’ouvrir quand même, avec ses polices et ses images ; une partie démarre ; l’aide et la coop expliquent la situation. Puis une nouvelle version est publiée : de retour en ligne, elle s’affiche aussitôt, remplace la copie gardée (l’ancienne est effacée), et c’est elle qui s’ouvre ensuite sans réseau. Les contrôles de logique vérifient que la coop sans réseau le dit sans rien tenter, que la liste des fichiers gardés couvre tout le jeu (chaque script, chaque image, chaque police, tout ce que demandent la page, le style et le manifeste), que le réseau passe toujours d’abord, et qu’une adresse inconnue ou une autre page n’ouvre jamais une copie à la place.
 
 Pour la coop : la différence d’état est comparée à l’état complet sur des centaines de cas tirés au hasard et sur une vraie partie (l’invité reconstruit exactement l’état de l’hôte) ; une différence abîmée ou hostile est refusée sans rien casser ; le mouvement anticipé suit au millième près celui de l’hôte, dash, murs et rochers compris ; un ancien partenaire reçoit toujours l’état complet. Avec deux vrais navigateurs et un vrai serveur : discussion dans le salon et en jeu (le texte n’est jamais lu comme du HTML), retrait puis retour de l’invité, 250 ms de retard simulé, coupure de l’invité (première tentative ratée, la suivante réussit), coupure de l’hôte, puis toute la suite d’une partie coop (butin, combat, réanimation, gardien, encaissement). Le serveur a 9 tests : jeton secret, discussion, retrait, reprise à temps ou trop tard, ancienne connexion remplacée, anciens clients inchangés.
 
@@ -448,8 +462,9 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/backup.js` | Sauvegarde portable : exporter, importer, revenir en arrière |
 | `js/main.js` | Démarrage |
 | `manifest.webmanifest`, `assets/app/` | Installation sur l’écran d’accueil : nom, plein écran à l’horizontale, icônes (rosace dessinée pour le jeu) |
+| `sw.js` | Jeu sans réseau : garde les fichiers du jeu sur l’appareil ; le réseau passe toujours d’abord |
 
-**À chaque livraison**, change la version dans `build.json`, dans `boot.js` (version de secours pour `file://`) et dans `index.html` : un contrôle automatique vérifie qu’elles sont identiques. Sinon les joueurs gardent l’ancienne version en cache.
+**À chaque livraison**, change la version dans `build.json`, dans `boot.js` (version de secours pour `file://`) et dans `index.html` : un contrôle automatique vérifie qu’elles sont identiques. Sinon les joueurs gardent l’ancienne version en cache. Rien à changer dans `sw.js` : `boot.js` lui donne la version, et chaque nouvelle version remplace la copie gardée sur l’appareil. **Si tu ajoutes un fichier** (une image ou une police dans `assets/`, ou un script dans `GAME_SCRIPTS`), ajoute-le aussi à la liste de `sw.js` : un contrôle automatique te dit lequel manque.
 
 **Installer les outils** (Node.js 22 ou plus) :
 
@@ -462,7 +477,7 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 207 contrôles de logique, sans dépendance.
+- `npm run test:logic` : seulement les 210 contrôles de logique, sans dépendance.
 - `ABYSS_AUTOPLAY_FLOORS=20 node tests/autoplay-browser.cjs` : une longue partie du robot joueur (20 étages, puis 10 grands étages avec six pactes), environ dix minutes. `ABYSS_AUTOPLAY_SEED=3` (ou un autre nombre) change le tirage.
 - `npm run screenshots` : 32 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil et discussion du salon).
 - `npm run format` : remet en forme le code avec Prettier.

@@ -45,6 +45,7 @@ Les étapes 2 à 6 restent à réaliser. Les couleurs et accessoires sont déjà
 - **Fluidité** : faite. Le fond des salles était déjà mis en cache ; la mesure a montré que l’éclairage faisait l’essentiel du travail de chaque image. Calculé au quart de la taille, il coûte 2,5 à 2,8 fois moins, sans différence visible. Le point « rendu mis en cache » de l’étape 4 est donc traité.
 - **Confort** : textes de salle agrandis sur petit écran, vibrations (manette, téléphone Android), pause et sauvegarde quand la page passe à l’arrière-plan.
 - **Solidité** : un robot joueur (`tests/autoplay-browser.cjs`) joue des parties entières et vérifie l’état du jeu à chaque image, sauvegarde et reprise comprises. Ses longues parties (20 étages, puis 10 grands étages avec six pactes) ont fait corriger une relique maudite invendable en boutique, les créatures enracinées poussées dans les murs, le portail d’un gardien abattu contre un mur et l’empilement des chiffres de dégâts en fin de partie.
+- **Sans réseau** : une fois ouvert en ligne, le jeu garde ses fichiers sur l’appareil (`sw.js`, environ 1,2 Mo) et s’ouvre ensuite même sans réseau. Le réseau passe toujours d’abord : en ligne, la dernière version arrive comme avant. La coop, qui a besoin d’Internet, le dit tout de suite.
 
 ## Reprendre sans clé USB
 
