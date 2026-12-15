@@ -261,7 +261,7 @@ function dailyMenu() {
       })
       .join(
         '',
-      )}</div><div class="stat-grid"><div><small>Meilleur score du jour</small><b>${d ? scoreFmt(d.best) : '—'}</b></div><div><small>Tentatives</small><b>${d?.tries || 0}</b></div><div><small>Score ×</small><b>${fmt(1 + 0.25 * threatOf(pacts))}</b></div></div><div class="custom-actions"><button id="dailyBack">Retour</button><button id="dailyGo" class="btn-primary">Partir dans l’expédition du jour</button></div>${best ? shareButtonHtml('Partager mon meilleur score du jour') : ''}<small>Commencer remplace ta partie solo sauvegardée.</small>`,
+      )}</div><div class="stat-grid"><div><small>Meilleur score du jour</small><b>${d ? scoreFmt(d.best) : '—'}</b></div><div><small>Tentatives</small><b>${d?.tries || 0}</b></div><div><small>Score ×</small><b>${fmt(1 + 0.25 * threatOf(pacts))}</b></div></div>${dailyLogHtml(m, date)}<div class="custom-actions"><button id="dailyBack">Retour</button><button id="dailyGo" class="btn-primary">Partir dans l’expédition du jour</button></div>${best ? shareButtonHtml('Partager mon meilleur score du jour') : ''}<small>Commencer remplace ta partie solo sauvegardée.</small>`,
   );
   if (best) bindShare(shareText(best));
   $('#dailyBack').onclick = mainMenu;
@@ -301,10 +301,7 @@ function mainMenu() {
       .filter(Boolean)
       .join(' · ');
   const dh = $('#dailyHint');
-  if (dh) {
-    const d = m.daily?.date === todayKey() ? m.daily : null;
-    dh.textContent = d ? 'Meilleur score : ' + scoreFmt(d.best) : 'Un nouveau donjon aujourd’hui';
-  }
+  if (dh) dh.textContent = dailyHintText(m);
 }
 const VOLUME_OPTIONS = [
   ['masterVolume', 'Volume général'],

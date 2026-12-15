@@ -34,9 +34,12 @@ function recordRun(g, result, m = loadMeta()) {
   const before = profileOf(m);
   profileAdd(m, g, result);
   const discovered = codexNews(before, m.profile);
-  let dailyBest = false;
+  let dailyBest = false,
+    dailyStreak = 0;
   if (g.daily) {
-    const d = m.daily?.date === g.daily ? m.daily : { date: g.daily, best: 0, tries: 0 };
+    // Le carnet d'avant, avec le jour que l'ancien champ « daily » est peut-être seul à connaître.
+    const log = dailyLog(m),
+      d = m.daily?.date === g.daily ? m.daily : { date: g.daily, best: 0, tries: 0 };
     d.tries = (d.tries || 0) + 1;
     if (score > d.best) {
       d.best = score;
@@ -51,8 +54,11 @@ function recordRun(g, result, m = loadMeta()) {
       dailyBest = true;
     }
     m.daily = d;
+    // Première tentative du jour : la série s'allonge (annoncée à partir de deux jours).
+    const note = dailyNote(m, log, d);
+    if (note.first && note.streak >= 2) dailyStreak = note.streak;
   }
-  return { m, score, newBest, dailyBest, discovered };
+  return { m, score, newBest, dailyBest, dailyStreak, discovered };
 }
 function startGame(opts = {}) {
   if (!opts || opts.type) opts = {};
@@ -428,7 +434,7 @@ class Game {
     const echoes = [...new Set((this.player.echoes || []).filter(i => echoMeta(i).rank > 0))],
       daily = this.daily && this.daily === todayKey() ? this.daily : null;
     showModal(
-      `<div class="eyebrow">${this.daily ? 'Expédition du jour' : 'Fin de l’expédition'}</div><h2>L’abîme t’a englouti</h2><div class="run-score"><small>Score</small><b>${scoreFmt(rec.score)}</b>${rec.newBest ? '<span class="badge">Nouveau record</span>' : ''}${rec.dailyBest ? '<span class="badge">Meilleur score du jour</span>' : ''}</div><div class="stat-grid"><div><small>Étage atteint</small><b>${this.floor}</b></div><div><small>Ennemis vaincus</small><b>${this.stats.kills}</b></div><div><small>Gardiens</small><b>${this.stats.bosses}</b></div><div><small>Survie</small><b>${Math.floor(secs / 60)} min ${secs % 60} s</b></div><div><small>Dégâts infligés</small><b>${scoreFmt(this.stats.damage)}</b></div><div><small>Éclats gagnés</small><b>${shards}</b></div></div>${rec.discovered.length ? `<p class="codex-news">${codexNewsText(rec.discovered)}</p>` : ''}<div class="death-recap">${deathRecap(this)}${echoes.length ? `<h3>Échos de cette descente</h3><div class="echo-chips">${echoChips(echoes)}</div>` : ''}</div><div class="custom-actions"><button data-go="menu">Menu principal</button><button data-go="retry" class="btn-primary">${daily ? 'Retenter l’expédition du jour' : 'Redescendre'}</button></div>${shareButtonHtml(this.daily ? 'Partager le résultat et défier mes amis' : 'Partager le résultat')}`,
+      `<div class="eyebrow">${this.daily ? 'Expédition du jour' : 'Fin de l’expédition'}</div><h2>L’abîme t’a englouti</h2><div class="run-score"><small>Score</small><b>${scoreFmt(rec.score)}</b>${rec.newBest ? '<span class="badge">Nouveau record</span>' : ''}${rec.dailyBest ? '<span class="badge">Meilleur score du jour</span>' : ''}${rec.dailyStreak ? `<span class="badge">${rec.dailyStreak}ᵉ jour de suite</span>` : ''}</div><div class="stat-grid"><div><small>Étage atteint</small><b>${this.floor}</b></div><div><small>Ennemis vaincus</small><b>${this.stats.kills}</b></div><div><small>Gardiens</small><b>${this.stats.bosses}</b></div><div><small>Survie</small><b>${Math.floor(secs / 60)} min ${secs % 60} s</b></div><div><small>Dégâts infligés</small><b>${scoreFmt(this.stats.damage)}</b></div><div><small>Éclats gagnés</small><b>${shards}</b></div></div>${rec.discovered.length ? `<p class="codex-news">${codexNewsText(rec.discovered)}</p>` : ''}<div class="death-recap">${deathRecap(this)}${echoes.length ? `<h3>Échos de cette descente</h3><div class="echo-chips">${echoChips(echoes)}</div>` : ''}</div><div class="custom-actions"><button data-go="menu">Menu principal</button><button data-go="retry" class="btn-primary">${daily ? 'Retenter l’expédition du jour' : 'Redescendre'}</button></div>${shareButtonHtml(this.daily ? 'Partager le résultat et défier mes amis' : 'Partager le résultat')}`,
     );
     bindShare(shareText(shareOfRun(this, rec, 'death', secs)));
     $('#modalCard [data-go=retry]').onclick = () => startGame(daily ? { daily } : {});
@@ -640,6 +646,7 @@ Game.prototype.cashOut = function () {
     'Expédition terminée : or et éclats encaissés. Score : ' +
       scoreFmt(rec.score) +
       (rec.newBest ? ', nouveau record !' : '.') +
+      (rec.dailyStreak ? ` Expédition du jour : ${rec.dailyStreak}ᵉ jour de suite !` : '') +
       (rec.discovered.length ? ' ' + codexNewsText(rec.discovered) : ''),
     shareText(shareOfRun(this, rec, 'cash', secs)),
   );

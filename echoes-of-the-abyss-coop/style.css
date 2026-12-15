@@ -1552,6 +1552,83 @@ table.runs i {
   resize: vertical;
 }
 
+/* ---------- Carnet de l'expédition du jour ---------- */
+.daily-log {
+  margin: 4px 0 14px;
+  padding: 12px 14px 10px;
+  background: rgba(4, 11, 19, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  text-align: left;
+}
+.daily-streak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.daily-streak > b {
+  min-width: 1.4ch;
+  font: 400 40px/1 var(--display);
+  color: var(--amber);
+  text-align: center;
+  text-shadow: 0 0 18px rgba(240, 180, 85, 0.35);
+}
+.card .daily-streak p {
+  max-width: none;
+  margin: 0;
+  line-height: 1.35;
+}
+.daily-streak strong {
+  display: block;
+  color: var(--text);
+  font-size: 16px;
+}
+.daily-streak small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.daily-strip {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.daily-strip li {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.daily-strip i {
+  width: 100%;
+  max-width: 28px;
+  aspect-ratio: 1;
+  border: 1px solid rgba(143, 164, 177, 0.28);
+  background: rgba(255, 255, 255, 0.02);
+}
+/* Un jour joué brille d'ambre (la récompense) ; le meilleur des quatorze, davantage. */
+.daily-strip .played i {
+  border-color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 55%, transparent);
+}
+.daily-strip .top i {
+  background: var(--amber);
+  box-shadow: 0 0 10px rgba(240, 180, 85, 0.55);
+}
+.daily-strip .today i {
+  outline: 2px solid var(--foam);
+  outline-offset: 2px;
+}
+.daily-strip .today span {
+  color: var(--foam);
+  font-weight: 700;
+}
+
 /* ---------- Arène ---------- */
 .eyebrow .eyebrow-name {
   text-transform: none; /* un nom propre garde ses majuscules */

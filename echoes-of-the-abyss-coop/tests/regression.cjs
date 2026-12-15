@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,startArena,arenaTarget,arenaRecords,arenaHudText,pauseMenu,spellNotice,get Math(){return Math},shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,startArena,arenaTarget,arenaRecords,arenaHudText,pauseMenu,spellNotice,get Math(){return Math},get Date(){return Date},dayShift,validDay,dailyLog,dailyStreak,dailyBestStreak,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
 );
 
 let count = 0;
@@ -5606,6 +5606,265 @@ test('arena: pause offers to restart or leave the arena, never a new expedition'
   assert.equal(t.game, null);
   assert.match(el('#modalCard').innerHTML, /Les créatures de l’abîme/);
   assert.equal(storage.getItem(t.SAVE), save, 'l’expédition enregistrée attend toujours');
+});
+/** Fait comme si on était tel jour (à midi), le temps de fn. */
+function withToday(date, fn) {
+  const [y, m, d] = date.split('-').map(Number),
+    D = t.Date,
+    now = D.now;
+  D.now = () => new D(y, m - 1, d, 12).getTime();
+  try {
+    return fn();
+  } finally {
+    D.now = now;
+  }
+}
+/** Une expédition du jour, ce jour-là, qui finit à l'étage donné (tombé, ou encaissée). */
+function dailyRun(date, floor, end = 'death') {
+  return withToday(date, () => {
+    t.startGame({ daily: date });
+    t.game.floor = floor;
+    if (end === 'cash') {
+      bossRoom(t.game).die();
+      t.game.cashOut();
+    } else t.game.gameOver();
+    return el('#modalCard').innerHTML;
+  });
+}
+/** Une copie en données simples (les objets du jeu viennent d'un autre contexte). */
+const asData = x => JSON.parse(JSON.stringify(x));
+const streakBadge = html => html.match(/(\d+)ᵉ jour de suite/)?.[1] || null;
+test('daily log: calendar days cross months, years and leap days; bad dates are refused', () => {
+  assert.equal(t.dayShift('2026-12-31', 1), '2027-01-01');
+  assert.equal(t.dayShift('2027-01-01', -1), '2026-12-31');
+  assert.equal(t.dayShift('2028-03-01', -1), '2028-02-29');
+  assert.equal(t.dayShift('2026-03-01', -1), '2026-02-28');
+  // Les changements d'heure ne décalent pas les jours.
+  assert.equal(t.dayShift('2026-03-28', 1), '2026-03-29');
+  assert.equal(t.dayShift('2026-03-29', 1), '2026-03-30');
+  assert.equal(t.dayShift('2026-10-26', -1), '2026-10-25');
+  assert.equal(t.dayShift('2026-01-10', -400), '2024-12-06');
+  assert.equal(t.validDay('2028-02-29'), true);
+  for (const bad of [
+    '2026-02-29',
+    '2026-02-30',
+    '2026-13-01',
+    '2026-00-10',
+    '26-12-01',
+    '2026-1-01',
+    '',
+    null,
+    20261201,
+    '2026-12-01T00:00',
+    '__proto__',
+  ])
+    assert.equal(t.validDay(bad), false, String(bad));
+  assert.equal(
+    withToday('2026-12-31', () => t.todayKey()),
+    '2026-12-31',
+  );
+});
+test('daily log: each day keeps its best result, a streak grows one day at a time and is announced', () => {
+  fresh();
+  const before = t.loadMeta();
+  assert.equal(
+    before.dailyLog,
+    undefined,
+    'rien de nouveau tant qu’on ne joue pas l’expédition du jour',
+  );
+  assert.equal(streakBadge(dailyRun('2026-12-10', 2)), null, 'un seul jour : pas encore une série');
+  assert.equal(streakBadge(dailyRun('2026-12-11', 2)), '2');
+  const low = t.loadMeta().dailyLog['2026-12-11'].best;
+  assert.equal(
+    streakBadge(dailyRun('2026-12-11', 4)),
+    null,
+    'deuxième tentative du jour : rien de plus',
+  );
+  dailyRun('2026-12-11', 1);
+  let m = t.loadMeta();
+  const day = m.dailyLog['2026-12-11'];
+  assert.ok(day.best > low);
+  assert.deepEqual(asData(day), { best: day.best, tries: 3, floor: 4, result: 'death' });
+  assert.equal(streakBadge(dailyRun('2026-12-12', 3)), '3');
+  // Un jour manqué : la série repart de un.
+  assert.equal(streakBadge(dailyRun('2026-12-14', 2)), null);
+  const cash = dailyRun('2026-12-15', 3, 'cash');
+  assert.match(cash, /Score : .*Expédition du jour : 2ᵉ jour de suite !/);
+  m = t.loadMeta();
+  assert.deepEqual(Object.keys(m.dailyLog), [
+    '2026-12-10',
+    '2026-12-11',
+    '2026-12-12',
+    '2026-12-14',
+    '2026-12-15',
+  ]);
+  assert.equal(m.dailyLog['2026-12-15'].result, 'cash');
+  assert.equal(m.dailyStreakBest, 3);
+  // L'ancien champ « daily » reste écrit comme avant (le jour en cours).
+  assert.deepEqual(
+    [m.daily.date, m.daily.tries, m.daily.best],
+    ['2026-12-15', 1, m.dailyLog['2026-12-15'].best],
+  );
+  // La série tient jusqu'au lendemain, puis se perd.
+  const log = t.dailyLog(m);
+  assert.equal(t.dailyStreak(log, '2026-12-15'), 2);
+  assert.equal(t.dailyStreak(log, '2026-12-16'), 2);
+  assert.equal(t.dailyStreak(log, '2026-12-17'), 0);
+  assert.equal(t.dailyStreak(log, '2026-12-12'), 3);
+  // Une expédition ordinaire ne touche pas au carnet.
+  storage.setItem(t.META, JSON.stringify(m));
+  t.startGame();
+  t.game.gameOver();
+  assert.deepEqual(asData(t.loadMeta().dailyLog), asData(m.dailyLog));
+});
+test('daily log: old saves keep working, bad data is cleaned, old days fade but never the current streak', () => {
+  // Une sauvegarde d'avant le carnet : seul le jour en cours était gardé.
+  data.clear();
+  storage.setItem(
+    t.META,
+    JSON.stringify({ tutorialDone: true, daily: { date: '2026-12-14', best: 900, tries: 2 } }),
+  );
+  assert.deepEqual(asData(t.dailyLog(t.loadMeta())), { '2026-12-14': { best: 900, tries: 2 } });
+  withToday('2026-12-15', () => {
+    t.mainMenu();
+    assert.equal(el('#dailyHint').textContent, 'Un nouveau donjon aujourd’hui');
+  });
+  // Le lendemain, la veille (connue du seul ancien champ) reste au carnet : deux jours de suite.
+  assert.equal(streakBadge(dailyRun('2026-12-15', 2)), '2');
+  let m = t.loadMeta();
+  assert.deepEqual(Object.keys(m.dailyLog), ['2026-12-14', '2026-12-15']);
+  assert.deepEqual(asData(m.dailyLog['2026-12-14']), { best: 900, tries: 2 });
+  // Des données abîmées sont ignorées sans rien casser.
+  const messy = {
+    '2026-02-30': { best: 5, tries: 1 },
+    nope: { best: 5, tries: 1 },
+    '2026-12-01': { best: 5, tries: 0 },
+    '2026-12-02': { best: 5, tries: 'a' },
+    '2026-12-03': [1, 2],
+    '2026-12-04': { best: -5, tries: 2.7, floor: 'x', result: '<img src=x>' },
+    '2026-12-05': { best: 1e15, tries: 1, floor: 3, result: 'cash' },
+    '2026-12-06': null,
+  };
+  assert.deepEqual(asData(t.dailyLog({ dailyLog: messy })), {
+    '2026-12-04': { best: 0, tries: 2 },
+    '2026-12-05': { best: 0, tries: 1, floor: 3, result: 'cash' },
+  });
+  for (const bad of [[], 'x', 5, null]) assert.deepEqual(asData(t.dailyLog({ dailyLog: bad })), {});
+  assert.equal(t.dailyBestStreak({}, { dailyStreakBest: 'abc' }), 0);
+  assert.equal(t.dailyBestStreak({}, { dailyStreakBest: -3 }), 0);
+  assert.equal(t.dailyBestStreak({}, { dailyStreakBest: 7.9 }), 7);
+  // Une très longue série reste entière ; ailleurs, seuls les 366 derniers jours joués restent.
+  const days = (end, n) =>
+    Object.fromEntries(
+      Array.from({ length: n }, (_, i) => [t.dayShift(end, -i), { best: 10, tries: 1 }]),
+    );
+  storage.setItem(
+    t.META,
+    JSON.stringify({ tutorialDone: true, dailyLog: days('2026-12-14', 400) }),
+  );
+  dailyRun('2026-12-15', 2);
+  m = t.loadMeta();
+  assert.equal(Object.keys(m.dailyLog).length, 401);
+  assert.equal(t.dailyStreak(t.dailyLog(m), '2026-12-15'), 401);
+  storage.setItem(
+    t.META,
+    JSON.stringify({ tutorialDone: true, dailyLog: days('2026-12-04', 400) }),
+  );
+  dailyRun('2026-12-15', 2);
+  m = t.loadMeta();
+  assert.equal(Object.keys(m.dailyLog).length, 366);
+  assert.equal(Object.keys(m.dailyLog).at(-1), '2026-12-15');
+  assert.equal(m.dailyStreakBest, 400, 'la meilleure série est comptée avant l’effacement');
+  assert.equal(t.dailyBestStreak(t.dailyLog(m), m), 400);
+});
+test('daily log: the daily menu shows the streak and the last fourteen days; the menu line follows', () => {
+  data.clear();
+  storage.setItem(
+    t.META,
+    JSON.stringify({
+      tutorialDone: true,
+      dailyStreakBest: 5,
+      dailyLog: {
+        '2026-11-20': { best: 99999, tries: 1 },
+        '2026-12-03': { best: 15880, tries: 4, floor: 5, result: 'death' },
+        '2026-12-12': { best: 4210, tries: 1, floor: 2, result: 'death' },
+        '2026-12-13': { best: 6880, tries: 2, floor: 3, result: 'cash' },
+        '2026-12-14': { best: 7310, tries: 1, floor: 3, result: 'death' },
+      },
+    }),
+  );
+  const strip = () => {
+    const html = el('#modalCard').innerHTML;
+    return [...html.matchAll(/<li(?: class="([^"]*)")? title="([^"]*)" aria-label="\2">/g)].map(
+      x => [x[1] || '', x[2]],
+    );
+  };
+  withToday('2026-12-15', () => {
+    t.mainMenu();
+    assert.equal(el('#dailyHint').textContent, 'Ta série de 3 jours t’attend');
+    t.dailyMenu();
+    const html = el('#modalCard').innerHTML;
+    assert.match(
+      html,
+      /<div class="daily-streak"><b>3<\/b><p><strong>jours de suite<\/strong><small>Joue aujourd’hui pour la prolonger\. Meilleure série : 5 jours\.<\/small>/,
+    );
+    const cells = strip();
+    assert.equal(cells.length, 14, 'quatorze jours, jusqu’à aujourd’hui');
+    assert.deepEqual(cells[0], ['', 'mercredi 2 décembre : pas joué']);
+    assert.deepEqual(
+      cells[1][0],
+      'played top',
+      'le meilleur des quatorze jours (le 20 novembre est trop ancien)',
+    );
+    assert.match(cells[1][1], /^jeudi 3 décembre : 15\s880 points, étage 5 \(4 tentatives\)$/);
+    assert.deepEqual(cells[12], [
+      'played',
+      'lundi 14 décembre : 7 310 points, étage 3 (1 tentative)',
+    ]);
+    assert.deepEqual(cells[13], ['today', 'Aujourd’hui, mardi 15 décembre : pas joué']);
+    assert.match(html, /<span aria-hidden="true">15<\/span><\/li><\/ol>/);
+  });
+  dailyRun('2026-12-15', 2);
+  withToday('2026-12-15', () => {
+    t.mainMenu();
+    assert.match(el('#dailyHint').textContent, /^Meilleur score : [\d\s]+ · série de 4 jours$/);
+    t.dailyMenu();
+    assert.match(
+      el('#modalCard').innerHTML,
+      /<b>4<\/b><p><strong>jours de suite<\/strong><small>Reviens demain pour la prolonger\. Meilleure série : 5 jours\./,
+    );
+    assert.equal(strip()[13][0], 'played today');
+  });
+  // Deux jours plus tard, la série est perdue ; il reste la meilleure.
+  withToday('2026-12-17', () => {
+    t.mainMenu();
+    assert.equal(el('#dailyHint').textContent, 'Un nouveau donjon aujourd’hui');
+    t.dailyMenu();
+    assert.match(
+      el('#modalCard').innerHTML,
+      /<b>0<\/b><p><strong>aucune série en cours<\/strong><small>Joue aujourd’hui pour commencer une série\. Meilleure série : 5 jours\./,
+    );
+  });
+  // Un tout premier jour : une série d'un jour, sans meilleure série à rappeler.
+  data.clear();
+  storage.setItem(t.META, JSON.stringify({ tutorialDone: true }));
+  withToday('2026-12-15', () => {
+    t.dailyMenu();
+    assert.match(
+      el('#modalCard').innerHTML,
+      /<b>0<\/b><p><strong>aucune série en cours<\/strong><small>Joue aujourd’hui pour commencer une série\.<\/small>/,
+    );
+  });
+  dailyRun('2026-12-15', 2);
+  withToday('2026-12-15', () => {
+    t.dailyMenu();
+    assert.match(
+      el('#modalCard').innerHTML,
+      /<b>1<\/b><p><strong>jour de suite<\/strong><small>Reviens demain pour la prolonger\. Meilleure série : 1 jour\.<\/small>/,
+    );
+    t.mainMenu();
+    assert.match(el('#dailyHint').textContent, /^Meilleur score : [\d\s]+$/);
+  });
 });
 test('coop end: each player gets the solo summary, their own new cards and a share', () => {
   const g = coopFixture(),
