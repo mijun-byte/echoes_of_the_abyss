@@ -4,9 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Echoes of the Abyss — Reborn</title>
+  <meta name="theme-color" content="#050a12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Echoes">
+  <link rel="icon" type="image/png" href="assets/app/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/grenze-gotisch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link id="gameStyle" rel="stylesheet" href="style.css?v=20261214-vitrail">
+  <link id="gameStyle" rel="stylesheet" href="style.css?v=20261230-retour">
 </head>
 <body>
   <div id="bootStatus" role="status" style="position:fixed;inset:0;z-index:100;background:#050a12;color:#7df3e1;display:grid;place-content:center;text-align:center;font:italic 18px Georgia,serif">Ouverture du passage…</div>
@@ -26,6 +33,7 @@
       <div id="bossHud" class="boss hidden"><b id="bossName"></b><div class="bar"><i id="bossBar"></i></div></div>
       <div id="weaponSlots" aria-label="Armes équipées"></div>
       <div id="achievementToast" role="status"></div>
+      <aside id="tutorial" class="tutorial hidden" aria-live="polite"></aside>
       <div id="chargeHud" class="hidden"><span id="chargeText"></span><div class="bar"><i id="chargeFill"></i></div></div>
       <div id="actionBar"><div id="soulBar" aria-label="Pouvoirs des gardiens"></div><div id="spellBar" aria-label="Sorts achetés"></div><span id="dashText">Dash prêt</span></div>
       <div id="toast" role="status"></div><div id="tooltip" class="tooltip hidden"></div>
@@ -43,12 +51,11 @@
           <button data-action="coop">Coop en ligne à deux</button>
         </div>
         <nav class="menu-secondary" aria-label="Préparer la descente">
-          <button data-action="pacts">Pactes<small id="pactHint"></small></button>
-          <button data-action="shop">Boutique</button>
-          <button data-action="meta">Sanctuaire</button>
+          <button data-action="shop" class="menu-wide">Boutique et Sanctuaire<small id="shopHint"></small></button>
+          <button data-action="pacts">Pactes et donjon<small id="pactHint"></small></button>
           <button data-action="customize">Apparence</button>
           <button data-action="challenges">Défis</button>
-          <button data-action="records">Chroniques</button>
+          <button data-action="records">Chroniques et profil</button>
           <button data-action="roulette">Roulette</button>
           <button data-action="options">Options</button>
           <button data-action="help">Aide</button>
@@ -59,6 +66,6 @@
 
     <section id="modal" class="overlay hidden"><div id="modalCard" class="card"></div></section>
   </div>
-  <script src="boot.js?v=20261214-vitrail"></script>
+  <script src="boot.js?v=20261230-retour"></script>
 </body>
 </html>

@@ -1,0 +1,19 @@
+{
+  "name": "echoes-of-the-abyss",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Outils de développement du jeu (tests, formatage, captures). Rien à installer pour jouer.",
+  "scripts": {
+    "test": "node tests/run-all.cjs",
+    "test:logic": "node tests/regression.cjs",
+    "test:server": "npm --prefix server test",
+    "test:browser": "node tests/run-all.cjs --browser-only",
+    "screenshots": "node tests/screenshots.cjs",
+    "format": "prettier --write \"js/**/*.js\" boot.js game.js sw.js coop-config.js style.css \"tests/*.cjs\" \"server/*.cjs\"",
+    "format:check": "prettier --check \"js/**/*.js\" boot.js game.js sw.js coop-config.js style.css \"tests/*.cjs\" \"server/*.cjs\""
+  },
+  "devDependencies": {
+    "playwright": "1.66.0",
+    "prettier": "3.10.3"
+  }
+}
