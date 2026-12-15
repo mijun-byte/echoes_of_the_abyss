@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS}`,
 );
 
 let count = 0;
@@ -4896,6 +4896,48 @@ test('shop: in coop each player keeps their own curse; a daily run swaps by its 
     return r.shop[0].item[0];
   };
   assert.equal(daily(), daily(), 'expédition du jour : même remplacement pour tout le monde');
+});
+
+test('damage numbers: quick hits on one creature add up in one number; effects stay bounded', () => {
+  const g = spellArena(),
+    a = dummy(g, 500, 300),
+    b = dummy(g, 700, 300);
+  g.texts = [];
+  a.hit(10, 0, 0);
+  a.hit(15, 0, 0);
+  b.hit(7, 0, 0);
+  const numbers = () => g.texts.filter(x => typeof x.t === 'number');
+  assert.deepEqual(
+    numbers().map(x => x.t),
+    [25, 7],
+    'un chiffre par créature, additionné',
+  );
+  assert.ok(
+    !JSON.stringify(a).includes('"t":25'),
+    'rien d’ajouté à la créature (sauvegarde, coop)',
+  );
+  // Un coup critique dore le chiffre en cours.
+  t.damageText(a, 5, true);
+  assert.equal(numbers()[0].t, 30);
+  assert.equal(numbers()[0].c, '#ffd85c');
+  // Après une courte pause, un nouveau chiffre part.
+  for (let i = 0; i < 24; i++) g.texts.forEach(x => x.update(1 / 60));
+  a.hit(4, 0, 0);
+  assert.deepEqual(
+    numbers().map(x => x.t),
+    [30, 7, 4],
+  );
+  // Les textes de salle ne s'additionnent jamais avec les dégâts.
+  g.texts.push(new t.FloatText(a.x, a.y, 'Bloqué'));
+  a.hit(3, 0, 0);
+  assert.equal(numbers().at(-1).t, 7, 'le chiffre récent de la créature grandit');
+  // Plafonds : une mêlée énorme ne fait pas exploser le nombre d'effets à dessiner.
+  for (let i = 0; i < 4000; i++) g.particles.push(new t.Particle(400, 300, '#fff', 5));
+  for (let i = 0; i < 500; i++) g.texts.push(new t.FloatText(400, 300, i));
+  g.update(1 / 60);
+  assert.ok(g.particles.length <= t.MAX_PARTICLES, 'particules plafonnées');
+  assert.ok(g.texts.length <= t.MAX_TEXTS, 'textes plafonnés');
+  assert.equal(g.texts.at(-1).t, 499, 'les plus récents restent');
 });
 
 console.log(`${count} regression checks passed.`);

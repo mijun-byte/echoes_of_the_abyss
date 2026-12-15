@@ -82,6 +82,9 @@ function loop(t) {
     game.draw();
   } else drawMenuScene(t);
 }
+/** Plafonds des effets éphémères (particules, textes flottants) dans une même salle. */
+const MAX_PARTICLES = 2400,
+  MAX_TEXTS = 160;
 class Game {
   constructor(floor = 1, opts = {}) {
     this.daily = opts.daily || null;
@@ -238,6 +241,11 @@ class Game {
     this.projectiles = this.projectiles.filter(p => p.life > 0);
     this.particles = this.particles.filter(p => p.life > 0);
     this.texts = this.texts.filter(t => t.life > 0);
+    // Plafonds de sûreté pour les grosses mêlées de fin de partie : les plus anciens, presque
+    // éteints, partent d'abord. Une partie normale reste loin en dessous.
+    if (this.particles.length > MAX_PARTICLES)
+      this.particles.splice(0, this.particles.length - MAX_PARTICLES);
+    if (this.texts.length > MAX_TEXTS) this.texts.splice(0, this.texts.length - MAX_TEXTS);
     this.trails = this.trails.filter(t => t.life > 0);
     this.slashes.forEach(s => (s.life -= dt));
     this.slashes = this.slashes.filter(s => s.life > 0);

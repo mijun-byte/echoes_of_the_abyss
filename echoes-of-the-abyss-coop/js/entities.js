@@ -201,6 +201,29 @@ class FloatText {
     drawFloatText(this);
   }
 }
+/**
+ * Chiffres de dégâts : les coups rapprochés sur une même créature s'additionnent dans un seul
+ * chiffre, qui palpite à chaque coup, au lieu de s'empiler. En fin de partie, des centaines de
+ * chiffres se superposaient : illisible, et lourd à dessiner sur un téléphone. La table est
+ * « faible » : rien n'est ajouté aux créatures (ni à la sauvegarde, ni à l'état de la coop).
+ */
+const DAMAGE_TEXTS = new WeakMap();
+function damageText(e, d, crit) {
+  const n = Math.round(d),
+    prev = DAMAGE_TEXTS.get(e);
+  if (prev && prev.life > 0.45 && typeof prev.t === 'number' && game.texts.includes(prev)) {
+    prev.t += n;
+    prev.life = 0.76;
+    prev.x = e.x;
+    prev.y = e.y - 20;
+    if (crit) prev.c = '#ffd85c';
+    return prev;
+  }
+  const text = new FloatText(e.x, e.y - 20, n, crit ? '#ffd85c' : '#fff');
+  game.texts.push(text);
+  DAMAGE_TEXTS.set(e, text);
+  return text;
+}
 /** Tir ennemi : retient qui l'a lancé, pour le résumé de fin. */
 function enemyShot(shooter, projectile) {
   projectile.from = damageSource(shooter);
@@ -882,7 +905,7 @@ class Enemy {
     this.x += Math.cos(a) * k * 0.035;
     this.y += Math.sin(a) * k * 0.035;
     if (!this.training) game.stats.damage += d;
-    game.texts.push(new FloatText(this.x, this.y - 20, Math.round(d), crit ? '#ffd85c' : '#fff'));
+    damageText(this, d, crit);
     burst(this.x, this.y, this.elite ? '#c85cff' : '#c45b55', 5);
     audio('hit', {
       x: this.x,
