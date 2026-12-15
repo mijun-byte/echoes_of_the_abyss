@@ -38,7 +38,14 @@ const server = createGameServer(
     const shot = async name => {
       await page.waitForTimeout(120);
       // Les fondus CSS (apparition des fenêtres) sont terminés : chaque capture est identique.
-      await page.evaluate(() => document.getAnimations().forEach(a => a.finish()));
+      // (Une animation infinie, comme la lueur des échos légendaires, ne peut pas être terminée.)
+      await page.evaluate(() =>
+        document.getAnimations().forEach(a => {
+          try {
+            a.finish();
+          } catch {}
+        }),
+      );
       const file = path.join(outDir, name + '.png');
       await page.screenshot({ path: file });
       shots.push(path.relative(ROOT, file));
@@ -384,6 +391,150 @@ const server = createGameServer(
     });
     await frames(40);
     await shot('23-mere-des-spores');
+
+    // ---------- Étape 4 : contenu et rejouabilité ----------
+    const freshRoom = type =>
+      page.evaluate(type => {
+        startGame();
+        const g = game,
+          r = [...g.rooms.values()].find(r => r.type === 'enemy');
+        r.type = type;
+        r.spawned = false;
+        g.enterRoom(r);
+        g.toastUntil = 0;
+        return true;
+      }, type);
+    await page.evaluate(() => {
+      startGame();
+      const g = game;
+      for (const id of ['orbs', 'arc']) applyUpgrade(g.player, echoIndex(id));
+      for (let i = 0; i < 25; i++) g.draw();
+      updateHud();
+      const roll = window.rollUpgrades;
+      window.rollUpgrades = () => [echoIndex('stormorbs'), echoIndex('twin'), echoIndex('frost')];
+      g.levelUp();
+      window.rollUpgrades = roll;
+    });
+    await shot('24-echos-lies-legendaires');
+    await page.evaluate(() => hideModal());
+    await freshRoom('enemy');
+    await page.evaluate(() => {
+      const g = game;
+      for (const e of g.enemies) e.dead = true;
+      g.enemies = [];
+      g.room.locked = false;
+      g.room.cleared = true;
+      placeMerchant(g, g.room);
+      g.player.gold = 5000;
+      g.player.x = 520;
+      g.player.y = 300;
+      g.particles = [];
+    });
+    await frames(40);
+    await shot('25-colporteur');
+    await freshRoom('challenge');
+    await page.evaluate(() => {
+      const g = game;
+      g.player.x = 560;
+      g.player.y = 470;
+      startTrial(g, g.room);
+      for (const e of g.enemies) e.spawn = 0;
+      g.room.trial.t = 27.4;
+      g.particles = [];
+    });
+    await frames(40);
+    await shot('26-epreuve-cloche');
+    await freshRoom('vault');
+    await page.evaluate(() => {
+      const g = game;
+      for (const h of g.hazards) trapCycle(h, 0.9);
+      g.player.x = 640;
+      g.player.y = 600;
+    });
+    await frames(40);
+    await shot('27-reliquaire-piege');
+    await page.evaluate(() => {
+      mainMenu();
+      customization();
+      document.querySelector('[data-shape=diver]').click();
+      document.querySelector('[data-outfit=scales]').click();
+      document.querySelector('[data-part=head][data-color=gold]').click();
+      document.querySelector('[data-turn="1"]').click();
+    });
+    await shot('28-silhouettes-tenues');
+    await page.evaluate(() => {
+      hideModal();
+      const m = loadMeta();
+      m.dungeonSize = 'large';
+      m.pacts = ['hordes'];
+      localStorage.setItem(META, JSON.stringify(m));
+      mainMenu();
+      pactsMenu();
+    });
+    await shot('29-taille-du-donjon');
+    await page.evaluate(() => {
+      hideModal();
+      coop = {
+        role: 'host',
+        local: 0,
+        code: 'A1B2C3D4E5',
+        ready: true,
+        active: false,
+        socket: { readyState: 0, send() {}, close() {} },
+        localProfile: coopProfile({
+          name: 'Aube',
+          look: { head: 'gold', body: 'slate', shape: 'knight', outfit: 'trim' },
+          settings: { size: 'small', pacts: ['elites', 'frail'], map: 'daily' },
+        }),
+      };
+      coop.lobbyPlayers = [
+        { role: 'host', profile: coop.localProfile, ready: true },
+        {
+          role: 'guest',
+          profile: coopProfile({
+            name: 'Mina',
+            look: { head: 'purple', body: 'red', shape: 'mantle', outfit: 'runes' },
+          }),
+          ready: false,
+        },
+      ];
+      coopLobby();
+      document.querySelector('#coopRun').open = true;
+    });
+    await shot('30-salon-reglages-hote');
+    await page.evaluate(() => {
+      coop = null;
+      hideModal();
+      const m = loadMeta();
+      m.records = { bestScore: 48250, bestFloor: 9, runs: [] };
+      m.profile = {
+        runs: 23,
+        soloRuns: 17,
+        coopRuns: 4,
+        dailyRuns: 2,
+        cashed: 9,
+        deaths: 14,
+        time: 21240,
+        longest: 2710,
+        kills: 3184,
+        elites: 211,
+        bosses: 19,
+        gold: 184300,
+        rooms: 402,
+        floors: 61,
+        trials: 7,
+        vaults: 4,
+        wares: 11,
+        legendaries: 3,
+        guardians: { 0: 7, 1: 5, 2: 4, 3: 2, 4: 1 },
+        weapons: { sword: 1250, bow: 840, axe: 620 },
+        echoes: { blade: 14, frost: 11, orbs: 9, ember: 7, arc: 6, stormorbs: 3, twin: 2 },
+      };
+      localStorage.setItem(META, JSON.stringify(m));
+      mainMenu();
+      profileMenu();
+    });
+    await shot('31-profil');
 
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(

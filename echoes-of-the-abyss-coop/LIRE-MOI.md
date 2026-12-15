@@ -2,7 +2,42 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : le combat
+## Dernière mise à jour : contenu et rejouabilité
+
+Chaque descente ressemble moins à la précédente : de nouveaux échos qui se combinent, des salles qui racontent quelque chose, un personnage à ton image et des expéditions à ta mesure.
+
+**Dix nouveaux échos.** Les **échos liés** n’apparaissent que si tu possèdes déjà les deux échos qu’ils réunissent (la carte affiche « Lie A + B »). Les **échos légendaires**, à la lueur ambrée, sont rares : environ une chance sur cent par carte en montant de niveau, un peu plus aux autels, aux fioles et en récompense d’épreuve. Un seul exemplaire de chacun par expédition.
+
+| Écho | Type | Il faut | Effet |
+| --- | --- | --- | --- |
+| Givre tranchant | Lié | Lame d’écho + Écho du givre | Les ondes tranchantes ralentissent toujours et font +50 % aux ennemis ralentis. |
+| Braises gelées | Lié | Sillage de braises + Écho du givre | Le sillage ralentit aussi (2 s) ; le givre prend deux fois plus sur un ennemi en feu. |
+| Orbes d’orage | Lié | Orbes gardiens + Arc statique | Chaque contact d’un orbe lance un arc statique sur 2 ennemis proches. |
+| Ricochet perçant | Lié | Ricochet + Percée | À chaque rebond, un projectile gagne une percée et +25 % de dégâts. |
+| Moisson funèbre | Lié | Faucheur + Nova funèbre | Nova 30 % plus large ; chaque ennemi touché rend 1 % des PV max. |
+| Rempart vengeur | Lié | Rempart + Élan | Quand la bulle bloque un coup, elle éclate (45 dégâts autour) et déclenche Élan. |
+| Cœur insoumis | Légendaire | — | Une fois par étage, un coup mortel te laisse à 1 PV, 2 s d’invulnérabilité et une onde de 80 dégâts. |
+| Écho jumeau | Légendaire | — | Une attaque sur quatre se répète aussitôt, gratuitement (sauf le laser). |
+| Couronne d’épines | Légendaire | — | Chaque coup reçu renvoie 200 % de ses dégâts autour de toi. |
+| Temps suspendu | Légendaire | — | Ton dash ralentit les ennemis proches 2 s et leurs tirs perdent 70 % de leur vitesse. |
+
+**Trois événements de salle.**
+
+- **Le colporteur ambulant** : parfois, une salle de combat nettoyée voit surgir un marchand encapuchonné (une fois par étage au plus). Trois marchandises tirées parmi cinq : *Écho en fiole* (trois échos au choix), *Élixir noir* (+20 PV max et soins complets), *Pierre de relance* (+2 relances d’écho), *Œil du puits* (toutes les salles de l’étage apparaissent sur la carte) et *Paquet scellé* (un objet rare). Approche-toi et appuie sur la touche d’interaction pour acheter. Il repart quand tu quittes sa salle.
+- **L’épreuve de la cloche** : sonne la cloche et survis à deux vagues avant la fin du sablier (45 s), la dernière menée par une élite. Réussie : un écho de qualité pour chacun et de l’or. Ratée : la salle se rouvre, sans récompense.
+- **Le reliquaire piégé** : un coffre rare au centre de deux anneaux de pointes qui sortent tour à tour. Les dalles rougissent avant de piquer : trouve le passage, ouvre le coffre, et les pièges s’éteignent.
+
+**Apparence : quatre silhouettes, cinq tenues.** Capuchon, Scaphandrier, Chevalier noyé et Grand manteau ; tenue unie, écharpe, liseré doré, écailles ou runes d’écume. Fais pivoter l’aperçu (boutons ⟲ ⟳ ou glisser à la souris) pour voir ton personnage de face, de profil et de dos. Le bouton **Au hasard** tire une apparence (accessoires débloqués seulement). En jeu, ton personnage se tourne vers l’endroit où il vise.
+
+**Taille du donjon.** Dans **Pactes et donjon** : *Petit* (un tiers de salles en moins, des combats plus courts, plus d’expérience et d’or par créature), *Normal* (comme avant) ou *Grand* (moitié plus de salles et d’événements, des combats plus fournis). L’expédition du jour garde toujours la taille normale.
+
+**Salon coop : l’hôte règle l’expédition.** Taille du donjon, pactes et carte (*nouvelle* ou *carte du jour*, la même toute la journée pour rejouer à deux). L’invité voit ces réglages ; s’ils changent, il doit les confirmer en cliquant à nouveau sur Prêt. Les pactes rapportent aussi +12 % d’or par point de menace en coop.
+
+**Profil.** Dans **Chroniques et profil**, l’onglet Profil cumule toutes tes expéditions terminées : nombre (solo, coop, du jour), temps passé, créatures et élites, gardiens vaincus un par un, or, salles, événements, échos favoris, légendaires trouvés et arme favorite.
+
+**Tes données sont conservées.** Les nouvelles informations ont toutes une valeur par défaut : silhouette « Capuchon » et tenue « Unie » pour une apparence existante, donjon « Normal », profil vide qui se remplit à la prochaine expédition. Une expédition sauvegardée avant cette mise à jour se reprend normalement. **Le serveur coop n’a pas besoin d’être redéployé** : les réglages du salon voyagent avec le profil déjà échangé, et les événements passent par l’état de jeu habituel.
+
+## Mise à jour : le combat
 
 Les combats se lisent mieux, le bestiaire s’agrandit et les profondeurs ont leurs propres gardiens.
 
@@ -164,10 +199,11 @@ Les objectifs se réalisent dans une seule expédition ; les accessoires débloq
 
 Depuis le menu principal ou le menu Pause, clique sur **Personnaliser le personnage**.
 
+- Choisis une **silhouette** (Capuchon, Scaphandrier, Chevalier noyé, Grand manteau) et une **tenue** (unie, écharpe, liseré doré, écailles, runes d’écume).
 - Choisis indépendamment une couleur de **tête** et une couleur de **corps** parmi 10 : Menthe, Rouge, Bleu, Vert, Or, Violet, Rose, Blanc, Orange, Ardoise.
-- L’aperçu utilise le même dessin que le personnage en jeu : sa silhouette reste identique, avec **100 combinaisons** possibles.
+- L’aperçu utilise le même dessin que le personnage en jeu. Fais-le pivoter avec ⟲ ⟳ ou en le faisant glisser. **Au hasard** propose une apparence complète.
 - Clique sur **Enregistrer l’apparence** pour appliquer le choix. Depuis Pause, reprends ensuite ta partie pour voir le résultat.
-- **Annuler** conserve l’apparence précédente. **Apparence d’origine** prépare le retour au duo Menthe / Menthe sans accessoires ; enregistre pour le confirmer.
+- **Annuler** conserve l’apparence précédente. **Apparence d’origine** prépare le retour au capuchon Menthe / Menthe, tenue unie, sans accessoires ; enregistre pour le confirmer.
 
 La personnalisation est gratuite et cosmétique. Elle s’applique aux nouvelles parties, aux parties reprises et aux traînées du dash. Les couleurs sont conservées localement dans le même navigateur, indépendamment de l’expédition : elles ne disparaissent pas à la mort. Les sauvegardes antérieures fonctionnent sans modification.
 
@@ -297,11 +333,13 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**154 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **9 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+**193 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **9 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
 Pour le combat : chaque créature au corps à corps prend son élan avant de frapper, et on l’esquive en sortant de la zone, en passant derrière elle, par un dash ou en l’étourdissant ; le givre ralentit l’élan. Chaque nouvelle créature et chaque nouveau gardien a ses contrôles : zone annoncée qui ne blesse pas avant la fin du compte à rebours, géométrie des zones (anneau, bandes, rayon, couronne et sa brèche), phase II, rechargement d’une partie au milieu d’une attaque, état envoyé à l’invité en coop, et dessin de chaque posture. L’équilibrage de la boutique est vérifié par le calcul (moins de 2,75 étages d’avance avec tout, moins d’un étage par relique suprême) et chaque description affichée est comparée à l’effet réellement appliqué.
+
+Pour le contenu : les dix nouveaux échos ont chacun leur contrôle (condition des échos liés, rareté des légendaires mesurée sur des milliers de tirages, effet en jeu, ordre de sauvegarde inchangé, état coop) ; les trois événements aussi (apparition, achats, victoire et échec de l’épreuve, pièges du reliquaire, sauvegarde au milieu, coop) ; les silhouettes et tenues sont dessinées sous les huit angles sans erreur ; la taille du donjon change bien le nombre de salles et de créatures, reste sous la limite de 30 salles de la coop et se reprend depuis une sauvegarde ; les réglages du salon sont testés avec deux vrais navigateurs (l’invité les voit et doit se redéclarer prêt) ; le profil s’additionne d’une expédition à l’autre et une partie coop n’y compte qu’une fois.
 
 Pour le son : chaque effet est vérifié audible, sans saturation et bien terminé à la fin prévue ; tous les sons demandés par le jeu existent ; les volumes sont sauvegardés sans effacer les autres réglages ; l’ambiance change avec le biome, le combat et les gardiens ; le son s’arrête quand l’onglet est masqué ; en coop, l’invité entend bien les sons de l’hôte. Le son n’utilise jamais le hasard du jeu : l’expédition du jour reste la même pour tout le monde. Ces contrôles ne remplacent pas une longue session de jeu pour affiner l’équilibrage.
 
@@ -322,11 +360,15 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/entities.js` | Joueur, armes, projectiles, ennemis, gardiens, statuts, butin, élans au corps à corps |
 | `js/bestiary.js` | Comportements des six créatures de l’étape 3 (réglages dans `BESTIARY`) |
 | `js/guardians.js` | Attaques des trois gardiens du deuxième cycle (réglages dans `GUARDIAN_TUNING`) |
+| `js/events.js` | Événements de salle : colporteur, épreuve de la cloche, reliquaire piégé (réglages dans `ROOM_EVENTS`) |
 | `js/run.js` | Classe `Game`, boucle principale, sauvegarde, score, encaissement |
+| `js/profile.js` | Statistiques de profil cumulées et leur écran |
 | `js/render-world.js` | Décor, vitraux, éclairage, atmosphère, mini-carte |
-| `js/render-creatures.js` | `CREATURE_ART`, joueur, accessoires, armes tenues |
+| `js/render-creatures.js` | `CREATURE_ART`, accessoires, armes tenues |
+| `js/render-looks.js` | Le personnage : silhouettes, tenues, vue qui pivote |
 | `js/render-bestiary.js` | Dessins et poses des créatures de l’étape 3 |
 | `js/render-guardians.js` | Dessins des nouveaux gardiens, avertissements et éclats de leurs attaques |
+| `js/render-events.js` | Dessins des événements : colporteur, cloche et son sablier, rainures du reliquaire |
 | `js/render-fx.js` | Projectiles, sorts, dangers, butin, autels, scène du menu |
 | `js/hud.js` | Interface en jeu, fenêtres, comparaison de DPS, résumé de fin |
 | `js/menus.js` | Menus, boutique, sanctuaire, roulette, pause, inventaire, options |
@@ -350,8 +392,8 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 154 contrôles de logique, sans dépendance.
-- `npm run screenshots` : 23 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes et les trois nouveaux gardiens).
+- `npm run test:logic` : seulement les 193 contrôles de logique, sans dépendance.
+- `npm run screenshots` : 31 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon et profil).
 - `npm run format` : remet en forme le code avec Prettier.
 
 **Ajouter une action au clavier.** Dans `js/controls.js`, ajoute une ligne à `CONTROL_ACTIONS` : identifiant, nom affiché, touche « canonique » et touches par défaut. Le jeu lit toujours `keys[touche canonique]` : les touches choisies par le joueur (et la manette) sont traduites vers elle, ce qui ne change rien pour la coop. `keyName('identifiant')` donne le nom de la touche à afficher.

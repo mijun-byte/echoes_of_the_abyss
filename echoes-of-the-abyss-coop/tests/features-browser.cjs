@@ -47,11 +47,14 @@ const server = createGameServer(
     await page.locator('#accessory-hat').selectOption('cap');
     await page.locator('#accessory-face').selectOption('round');
     await page.locator('#lookSave').click();
+    // Étape 4 : silhouette et tenue par défaut sont enregistrées avec le reste.
     assert.deepEqual(await page.evaluate(() => __test.look), {
       head: 'mint',
       body: 'mint',
       hat: 'cap',
       face: 'round',
+      shape: 'hood',
+      outfit: 'plain',
     });
     await page.locator('[data-action=new]').click();
     assert.equal(await page.evaluate(() => __test.game.player.weapon.type), 'sword');

@@ -23,6 +23,14 @@ Validation : 82 contrôles de régression solo/coop, puis deux processus Chrome 
 
 Les étapes 2 à 6 restent à réaliser. Les couleurs et accessoires sont déjà modifiables depuis le salon ; les nouveaux skins, tenues et la rotation ne sont pas encore implémentés. Le chat, l’expulsion, les paramètres de carte/difficulté/taille, les nouveaux décors/boss et le profil statistique restent également à faire. La priorité demandée ensuite a été de pousser rapidement cette étape stable.
 
+## État de livraison — 16 décembre 2026 (étape 4 du chantier)
+
+- Étape 2 (personnages) : **faite**. Quatre silhouettes, cinq tenues, aperçu qui pivote sur huit angles (boutons ou glisser), bouton « Au hasard », sauvegarde avec valeurs par défaut et synchronisation dans le salon. En jeu, le personnage se tourne vers sa visée.
+- Étape 3 (salons) : **en partie**. L’hôte choisit la taille, les pactes (la difficulté) et la carte (nouvelle ou du jour) ; l’invité les voit et doit se redéclarer prêt après un changement. Le chat et l’expulsion arrivent avec l’étape 5 du chantier (coop).
+- Étape 4 (donjons) : **trois tailles faites** (salles, combats, expérience et or). Les décors variés existaient déjà par biome ; le rendu mis en cache reste à faire.
+- Étape 5 (boss et effets) : faite à l’étape 3 du chantier (élans annoncés, trois nouveaux gardiens, phases II).
+- Étape 6 (profil) : **statistiques locales faites** (onglet Profil des Chroniques).
+
 ## Reprendre sans clé USB
 
 Le dépôt contient le code, les images et les tests. Cloner sur le disque interne, puis ouvrir son sous-dossier `echoes-of-the-abyss-coop` dans l’éditeur :

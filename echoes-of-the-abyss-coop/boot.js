@@ -35,7 +35,7 @@
   ];
   let status = document.getElementById('bootStatus');
   try {
-    let version = '20261215-etape3';
+    let version = '20261216-etape4';
     if (location.protocol !== 'file:') {
       const response = await fetch('build.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('manifest');
