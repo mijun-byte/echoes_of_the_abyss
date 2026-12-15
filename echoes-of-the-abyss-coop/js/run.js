@@ -148,6 +148,7 @@ class Game {
         populateRoom(this, r),
       );
     }
+    refreshShopCurses(this, r);
     if (r.portal) this.drops.push({ type: 'exit', x: r.portal.x, y: r.portal.y, r: 18 });
     if (r.type === 'trap')
       for (const q of r.traps ||

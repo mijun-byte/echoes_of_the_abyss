@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse}`,
 );
 
 let count = 0;
@@ -4807,6 +4807,95 @@ test('comfort: hit vibrations follow the option, room text grows on small displa
   t.game = prevGame;
   storage.removeItem(t.SETTINGS);
   t.resetSettingsCache();
+});
+
+test('shop: a curse already bound to the buyer is swapped, never left unbuyable', () => {
+  const g = fresh(),
+    p = g.player,
+    home = g.room,
+    shop = { gx: 40, gy: 40, type: 'shop' };
+  g.rooms.set('40,40', shop);
+  g.enterRoom(shop);
+  const slot = shop.shop[2],
+    first = slot.item[0],
+    price = slot.price;
+  assert.ok(t.isCurse(first), 'la boutique propose une relique maudite');
+  // Le joueur trouve la même malédiction ailleurs, puis revient.
+  g.enterRoom(home);
+  t.pickup({ type: 'passive', item: t.CURSES.find(c => c[0] === first), x: 0, y: 0, r: 13 });
+  assert.ok(p.passives.includes(first));
+  g.enterRoom(shop);
+  assert.notEqual(slot.item[0], first, 'le marchand a changé de malédiction');
+  assert.ok(
+    t.isCurse(slot.item[0]) && !p.passives.includes(slot.item[0]),
+    'une autre, pas encore liée',
+  );
+  assert.equal(slot.price, price, 'au même prix');
+  // Elle s'achète vraiment.
+  p.gold = price;
+  p.x = slot.x;
+  p.y = slot.y;
+  t.keys.ePress = true;
+  g.handleInteraction();
+  assert.ok(slot.bought && p.passives.includes(slot.item[0]) && p.gold === 0, 'achetée');
+  // Une malédiction prise dans la salle même rend aussitôt son double invendable : il change.
+  const twin = {
+    type: 'passive',
+    item: t.CURSES.find(c => !p.passives.includes(c[0])),
+    x: 200,
+    y: 200,
+    r: 13,
+    price: 50,
+  };
+  shop.shop.push(twin);
+  const taken = twin.item[0];
+  t.pickup({ type: 'passive', item: twin.item, x: 0, y: 0, r: 13 });
+  assert.ok(twin.item[0] !== taken && !p.passives.includes(twin.item[0]), 'le double est remplacé');
+  // Quand toutes les malédictions sont liées, c'est une arme rare au prix d'une arme.
+  p.passives.push(...t.CURSES.map(c => c[0]).filter(n => !p.passives.includes(n)));
+  t.refreshShopCurses(g, shop);
+  assert.equal(twin.type, 'weapon');
+  assert.ok(twin.weapon.rarity >= 1 && !twin.item, 'arme rare, plus de relique');
+  assert.equal(twin.price, t.shopPrice(g.floor, twin));
+  // La sauvegarde garde la boutique telle quelle.
+  t.saveRun();
+  t.continueRun();
+  const again = t.game.room.shop;
+  assert.equal(again[3].type, 'weapon');
+  assert.ok(again[2].bought, 'l’achat est gardé');
+  assert.equal(typeof again[2].item[2], 'function');
+});
+test('shop: in coop each player keeps their own curse; a daily run swaps by its seed', () => {
+  const prevCoop = t.coop,
+    [a, b] = t.CURSES,
+    A = { passives: [a[0]] },
+    B = { passives: [] },
+    room = () => ({
+      gx: 3,
+      gy: 4,
+      shop: [
+        { type: 'passive', item: a, price: 90, coopOwner: 0 },
+        { type: 'passive', item: a, price: 90, coopOwner: 1 },
+        { type: 'passive', item: b, price: 90, coopOwner: 0 },
+      ],
+    });
+  try {
+    t.coop = { active: true };
+    const r = room();
+    t.refreshShopCurses({ player: B, coopPlayers: [A, B], floor: 2 }, r);
+    assert.notEqual(r.shop[0].item[0], a[0], 'la copie du joueur qui l’a déjà change');
+    assert.notEqual(r.shop[0].item[0], b[0], 'sans doubler une autre offre de la boutique');
+    assert.equal(r.shop[1].item[0], a[0], 'celle de l’autre joueur reste');
+    assert.equal(r.shop[2].item[0], b[0]);
+  } finally {
+    t.coop = prevCoop;
+  }
+  const daily = () => {
+    const r = room();
+    t.refreshShopCurses({ player: A, floor: 2, seed: 'daily:2026-12-15' }, r);
+    return r.shop[0].item[0];
+  };
+  assert.equal(daily(), daily(), 'expédition du jour : même remplacement pour tout le monde');
 });
 
 console.log(`${count} regression checks passed.`);

@@ -106,6 +106,39 @@ function spawnFoes(g, r, n, eliteFirst = false) {
     g.enemies.push(e);
   }
 }
+/** Prix d'un objet de la boutique à cet étage (une arme coûte selon sa rareté). */
+function shopPrice(f, d) {
+  return Math.round((22 + f * 4) * 30 * difficulty(f).gold * RARITIES[d.weapon?.rarity || 0].m);
+}
+/**
+ * Une malédiction déjà liée à son acheteur ne peut pas être prise une seconde fois. Si la
+ * boutique en propose une (trouvée ailleurs depuis, ou en double), le marchand la remplace par
+ * une autre malédiction au même prix, ou par une arme rare s'il n'en reste aucune. En coop,
+ * chaque joueur a ses propres exemplaires : on regarde les reliques de leur propriétaire.
+ * Dans une expédition du jour, le remplacement suit aussi la graine.
+ */
+function refreshShopCurses(g, r) {
+  for (const d of r?.shop || []) {
+    if (d.bought || d.taken || !d.item || !isCurse(d.item[0])) continue;
+    const owner = (coop?.active && g.coopPlayers?.[d.coopOwner ?? 0]) || g.player;
+    if (!owner?.passives?.includes(d.item[0])) continue;
+    const offered = r.shop
+        .filter(o => o !== d && !o.bought && o.item && o.coopOwner === d.coopOwner)
+        .map(o => o.item[0]),
+      others = CURSES.filter(c => !owner.passives.includes(c[0]) && !offered.includes(c[0])),
+      key = g.seed && `${g.seed}:shop:${g.floor}:${r.gx},${r.gy}:${owner.passives.length}`;
+    withSeed(key, () => {
+      if (others.length) {
+        d.item = pick(others);
+        return;
+      }
+      const { x, y, coopOwner } = d;
+      for (const k of Object.keys(d)) delete d[k];
+      Object.assign(d, makeDrop(x, y, 'rare'), coopOwner === undefined ? {} : { coopOwner });
+      d.price = shopPrice(g.floor, d);
+    });
+  }
+}
 function populateRoom(g, r) {
   const f = g.floor;
   if (r.type === 'start') {
@@ -146,10 +179,7 @@ function populateRoom(g, r) {
       makeDrop(W / 2, H / 2 - 30),
       makeCurseDrop(W / 2 + 150, H / 2 - 30),
     ];
-    for (const d of r.shop)
-      d.price = Math.round(
-        (22 + f * 4) * 30 * difficulty(f).gold * RARITIES[d.weapon?.rarity || 0].m,
-      );
+    for (const d of r.shop) d.price = shopPrice(f, d);
     return;
   }
   if (r.type === 'shrine') {

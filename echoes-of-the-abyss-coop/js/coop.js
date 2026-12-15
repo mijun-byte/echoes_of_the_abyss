@@ -1580,6 +1580,7 @@ Game.prototype.enterRoom = function (r, first = false) {
     p.laserCharge = 0;
   }
   coopPersonalLoot();
+  refreshShopCurses(this, r);
 };
 const coopSoloEquip = equipDrop;
 equipDrop = function (d) {

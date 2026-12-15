@@ -1481,6 +1481,8 @@ function pickup(d) {
     d.item[2](game.player);
     game.player.passives.push(d.item[0]);
     game.texts.push(new FloatText(game.player.x, game.player.y - 30, d.item[0], '#d9c06c'));
+    // La même malédiction encore en vente devient invendable : le marchand en change.
+    if (isCurse(d.item[0])) refreshShopCurses(game, game.room);
   } else if (d.type === 'boon') {
     const p = game.player;
     if (d.blood) {
