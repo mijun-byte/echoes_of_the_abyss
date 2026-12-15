@@ -15,3 +15,4 @@ Elle n'est jamais fusionnée dans `main` et peut être supprimée sans risque.
 - `amelioration-8/` : fin d'expédition coop (résumé de l'hôte, invité après le partage dans la vraie partie à deux navigateurs, téléphone).
 - `amelioration-9/` : arène d'entraînement (boutons du bestiaire, vagues de gargouilles, pause, fin avec record, duel contre un gardien, victoire, téléphone).
 - `amelioration-10/` : carnet de l'expédition du jour (carnet de référence, série qui attend au menu, fin qui annonce le 4ᵉ jour, menu et carnet après la partie, téléphone).
+- `amelioration-11/` : chasse aux bugs (arme échangée contre un mur, avant/après, à la 1ʳᵉ et à la 2ᵉ pression ; butin tombé dans un bassin, avant/après ; pactes du jour de la capture de référence 37, avant/après).
