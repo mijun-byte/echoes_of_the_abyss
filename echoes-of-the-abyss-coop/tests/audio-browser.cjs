@@ -22,6 +22,7 @@ const VARIANTS = {
   quill: [{ kind: 'write' }, { kind: 'blink' }],
   toll: [{ kind: 'toll' }, { kind: 'dirge' }, { kind: 'bell' }],
   tome: [{ kind: 'lanes' }, { kind: 'beam' }],
+  trial: [{ kind: 'wave' }, { kind: 'win' }, { kind: 'fail' }],
   burrow: [{ kind: 'down' }, { kind: 'up' }],
   explosion: [{}, { big: true }],
 };

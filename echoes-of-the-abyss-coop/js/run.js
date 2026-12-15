@@ -119,6 +119,8 @@ class Game {
   }
   enterRoom(r, first = false) {
     if (!first && this.room) this.room.loot = this.drops.filter(d => !d.taken && d.type !== 'exit');
+    // Le colporteur ambulant ne t'attend pas : il repart quand tu quittes sa salle.
+    if (!first && this.room?.merchant && this.room !== r) this.room.merchant.gone = true;
     this.player.laserCharge = 0;
     this.spellEffects = [];
     this.room = r;
@@ -142,6 +144,7 @@ class Game {
       for (const q of r.traps ||
         Array.from({ length: 5 }, () => ({ x: rnd(150, W - 150), y: rnd(130, H - 130) })))
         this.hazards.push({ x: q.x, y: q.y, r: 32, t: 999, armed: 0, spike: true });
+    this.hazards.push(...vaultHazards(r));
     this.fade = 0.32;
     audio('room');
     if (this.boss && !this.boss.dead) audio('boss-intro');
@@ -149,11 +152,16 @@ class Game {
     saveRun();
   }
   checkClear() {
+    // Pendant l'épreuve de la cloche, c'est roomEventsTick qui ouvre les portes.
+    if (this.room.trial?.state === 'running') return;
     if (this.enemies.every(e => e.dead)) {
       const wasLocked = this.room.locked;
       this.room.cleared = true;
       this.room.locked = false;
-      if (wasLocked) audio('doors-open');
+      if (wasLocked) {
+        audio('doors-open');
+        maybeMerchant(this, this.room);
+      }
     }
   }
   levelUp() {
@@ -226,7 +234,8 @@ class Game {
     for (const h of this.hazards) {
       h.t -= dt;
       if (h.armed > 0) h.armed -= dt;
-      if (h.t > 0 && h.armed <= 0 && dist(h, this.player) < h.r + this.player.r) {
+      const up = trapCycle(h, dt);
+      if (h.t > 0 && h.armed <= 0 && up && dist(h, this.player) < h.r + this.player.r) {
         this.player.hit(
           h.damage || (h.spike ? 10 : 16) * difficulty(this.floor).damage,
           h.from || (h.spike ? 'trap' : null),
@@ -235,6 +244,7 @@ class Game {
       }
     }
     if (this.paused) return;
+    roomEventsTick(this, dt);
     this.handleDoors();
     this.handleInteraction();
     if (this.tutorial) tutorialFrame(this);
@@ -275,6 +285,7 @@ class Game {
       this.drops.push(
         makeDrop(this.room.chest.x, this.room.chest.y + 35, this.room.chest.rare ? 'rare' : null),
       );
+      if (this.room.chest.vault) openVault(this);
       audio('chest', { x: this.room.chest.x });
       saveRun();
       return;
@@ -292,6 +303,7 @@ class Game {
         return;
       }
     }
+    if (roomEventInteract(this, this.player)) return;
     const d = [...this.drops, ...(this.room.shop || []), ...(this.room.boons || [])]
       .filter(
         d =>
@@ -385,6 +397,7 @@ class Game {
     X.clearRect(0, 0, W, H);
     X.translate(rnd(-shake, shake), rnd(-shake, shake));
     drawRoom(this.room);
+    drawRoomEventFloor(this.room);
     for (const h of this.hazards) if (h.spike) drawSpikeTrap(h);
     if (this.room.chest) drawChest(this.room.chest);
     for (const list of [this.room.shop, this.room.boons])
@@ -399,6 +412,7 @@ class Game {
     const actors = [
       ...this.enemies.filter(e => !e.dead),
       ...(coop?.active && this.coopPlayers ? this.coopPlayers : [this.player]),
+      ...roomEventProps(this.room),
     ].sort((a, b) => a.y - b.y);
     for (const a of actors) {
       a.draw();
@@ -419,6 +433,7 @@ class Game {
     for (const t of this.texts) t.draw();
     X.restore();
     drawVignette();
+    drawTrialBanner(this.room);
     drawMinimap();
   }
 }

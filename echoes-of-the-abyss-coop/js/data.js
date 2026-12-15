@@ -632,13 +632,21 @@ function upgradeAvailable(p, i) {
   if (m.max && echoCount(p, i) >= m.max) return false;
   return !m.req || m.req.every(id => echoCount(p, echoIndex(id)) > 0);
 }
-/** Poids d'un écho au tirage : commun, rare, épique, légendaire ; un écho lié débloqué sort souvent. */
-const ECHO_WEIGHTS = { level: [58, 32, 10, 1.5], altar: [0, 72, 28, 4] };
-const LINKED_WEIGHT = { level: 60, altar: 90 };
+/**
+ * Poids d'un écho au tirage selon sa rareté (commun, rare, épique, légendaire) et l'endroit :
+ * niveau, autel, fiole du colporteur ou récompense d'épreuve. Un écho lié débloqué sort souvent.
+ */
+const ECHO_WEIGHTS = {
+  level: [58, 32, 10, 1.5],
+  altar: [0, 72, 28, 4],
+  flask: [0, 60, 30, 8],
+  trial: [0, 50, 36, 12],
+};
+const LINKED_WEIGHT = { level: 60, other: 90 };
 function echoWeight(i, mode = 'level') {
   const m = echoMeta(i);
-  if (m.req) return LINKED_WEIGHT[mode === 'altar' ? 'altar' : 'level'];
-  return (mode === 'altar' ? ECHO_WEIGHTS.altar : ECHO_WEIGHTS.level)[m.rank] || 0;
+  if (m.req) return mode === 'level' ? LINKED_WEIGHT.level : LINKED_WEIGHT.other;
+  return (ECHO_WEIGHTS[mode] || ECHO_WEIGHTS.level)[m.rank] || 0;
 }
 function rollUpgrades(p, count = 3, mode = 'level') {
   const pool = UPGRADES.map((_, i) => i).filter(

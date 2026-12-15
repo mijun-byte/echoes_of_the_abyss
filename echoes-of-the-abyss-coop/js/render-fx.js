@@ -262,15 +262,23 @@ function drawSpellEffects() {
   X.restore();
 }
 function drawSpikeTrap(h) {
-  const up = h.armed <= 0;
+  // Dalle tournante du reliquaire : levée selon son cycle, liseré rubis juste avant de remonter.
+  const up = h.cycle ? h.up : h.armed <= 0;
   X.save();
   X.translate(h.x, h.y);
   X.fillStyle = '#0a0f15';
-  X.strokeStyle = '#3a4a57';
-  X.lineWidth = 2;
+  X.strokeStyle = h.warn ? '#e0466e' : '#3a4a57';
+  X.lineWidth = h.warn ? 3 : 2;
   roundRectPath(X, -27, -27, 54, 54, 6);
   X.fill();
   X.stroke();
+  if (h.warn) {
+    X.globalAlpha = 0.25 + 0.2 * Math.sin(performance.now() / 60);
+    X.fillStyle = '#e0466e';
+    roundRectPath(X, -24, -24, 48, 48, 5);
+    X.fill();
+    X.globalAlpha = 1;
+  }
   for (let i = -1; i <= 1; i++)
     for (let j = -1; j <= 1; j++) {
       const x = i * 15,

@@ -760,6 +760,49 @@ const SFX = {
       return sTone(ac, o, t, { f: low / 2, to: low / 2.2, dur: 1.1, gain: 0.16 });
     },
   },
+  // Étape 4 : grelots du colporteur et cloche de l'épreuve.
+  merchant: {
+    play(ac, o, t) {
+      let end = t;
+      for (let i = 0; i < 4; i++)
+        end = sBell(ac, o, t, {
+          f: NOTE(88 - i * 3),
+          ratio: 3.5,
+          index: 0.5,
+          dur: 0.4,
+          gain: 0.05,
+          delay: i * 0.07,
+        });
+      sNoise(ac, o, t, { filter: 'bandpass', f: 5200, dur: 0.35, gain: 0.02, delay: 0.04 });
+      return end;
+    },
+  },
+  trial: {
+    gap: 0.1,
+    play(ac, o, t, p) {
+      if (p.kind === 'win') {
+        sChord(ac, o, t, [60, 64, 67], { type: 'triangle', dur: 1.4, attack: 0.05, gain: 0.03 });
+        let end = t;
+        [0, 4, 7, 12].forEach((n, i) => {
+          end = sBell(ac, o, t, {
+            f: NOTE(72 + n),
+            ratio: 2,
+            dur: 0.9,
+            gain: 0.06,
+            delay: i * 0.09,
+          });
+        });
+        return end;
+      }
+      if (p.kind === 'fail') {
+        sNoise(ac, o, t, { filter: 'lowpass', f: 900, to: 120, dur: 0.6, gain: 0.16 });
+        sBell(ac, o, t, { f: 87, ratio: 3.13, index: 4, dur: 1.6, gain: 0.16 });
+        return sTone(ac, o, t, { f: 70, to: 52, dur: 1.2, gain: 0.12, delay: 0.05 });
+      }
+      sBell(ac, o, t, { f: 147, ratio: 2.76, index: 2, dur: 0.9, gain: 0.13 });
+      return sBell(ac, o, t, { f: 147, ratio: 2.76, index: 2, dur: 1.1, gain: 0.1, delay: 0.22 });
+    },
+  },
   tome: {
     gap: 0.1,
     play(ac, o, t, p) {

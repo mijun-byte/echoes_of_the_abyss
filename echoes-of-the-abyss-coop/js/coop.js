@@ -619,7 +619,8 @@ function coopHostTick(dt, input) {
   for (const h of game.hazards) {
     h.t -= dt;
     if (h.armed > 0) h.armed -= dt;
-    if (h.t > 0 && h.armed <= 0) {
+    const up = trapCycle(h, dt);
+    if (h.t > 0 && h.armed <= 0 && up) {
       let hit = false;
       for (const p of game.coopPlayers)
         if (!p.downed && dist(h, p) < h.r + p.r) {
@@ -633,6 +634,7 @@ function coopHostTick(dt, input) {
     }
   }
   game.hazards = game.hazards.filter(h => h.t > 0);
+  roomEventsTick(game, dt);
   for (const p of game.coopPlayers) {
     if (!p.downed) continue;
     const other = game.coopPlayers[1 - p.coopId],
@@ -678,6 +680,7 @@ function coopSerialize() {
         visited: r.visited,
         cleared: r.cleared,
         locked: r.locked,
+        seen: r.seen || undefined,
       },
     ]),
     room: { ...game.room, loot: undefined, shop: game.room.shop?.map(drop) },
@@ -1025,8 +1028,8 @@ Game.prototype.enterRoom = function (r, first = false) {
   if (!coop?.active || !this.coopPlayers) return;
   for (const e of this.enemies)
     if (!e.coopScaled) {
-      e.maxHp *= 1.65;
-      e.hp *= 1.65;
+      e.maxHp *= COOP_FOE_HP;
+      e.hp *= COOP_FOE_HP;
       e.coopScaled = true;
     }
   for (const p of this.coopPlayers) {

@@ -201,7 +201,10 @@ function updateHud() {
       trap: 'Pièges',
       shrine: 'Autel de sang',
       fountain: 'Fontaine',
-    }[game.room.type] || 'Crypte');
+      challenge: 'Épreuve',
+      vault: 'Reliquaire piégé',
+    }[game.room.type] || 'Crypte') +
+    (game.room.merchant && !game.room.merchant.gone ? ' · Colporteur' : '');
   let n = game.enemies.filter(e => !e.dead && !e.training).length;
   $('#enemyText').textContent = game.room.locked
     ? `${n} ennemi${n > 1 ? 's' : ''} restant${n > 1 ? 's' : ''}`
@@ -239,7 +242,15 @@ function updateHud() {
   drawWeaponSlots();
   // tooltip
   let near = nearestDrop(90);
-  if (near) {
+  const eventTip = !near && roomEventPrompt(p);
+  if (eventTip) {
+    const tooltip = $('#tooltip');
+    tooltip.classList.remove('hidden');
+    if (tooltip.dataset.k !== eventTip) {
+      tooltip.dataset.k = eventTip;
+      tooltip.innerHTML = eventTip;
+    }
+  } else if (near) {
     const tooltip = $('#tooltip'),
       name = dropName(near);
     let html;

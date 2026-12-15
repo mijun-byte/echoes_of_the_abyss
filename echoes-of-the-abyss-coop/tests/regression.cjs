@@ -84,7 +84,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap}`,
 );
 
 let count = 0;
@@ -1548,6 +1548,7 @@ const SOUND_VARIANTS = {
   quill: [{ kind: 'write' }, { kind: 'blink' }],
   toll: [{ kind: 'toll' }, { kind: 'dirge' }, { kind: 'bell' }],
   tome: [{ kind: 'lanes' }, { kind: 'beam' }],
+  trial: [{ kind: 'wave' }, { kind: 'win' }, { kind: 'fail' }],
   burrow: [{ kind: 'down' }, { kind: 'up' }],
   explosion: [{}, { big: true }],
 };
@@ -3490,5 +3491,316 @@ test('echo shockwaves and repeated slashes draw without errors', () => {
   }));
   t.drawSpellEffects();
   t.drawSlash({ x: 300, y: 300, a: 0, range: 70, arc: 1.7, life: 0.1, max: 0.18, twin: true });
+});
+// ---------- Étape 4 : événements de salle ----------
+/** Une salle de combat transformée en salle d'événement, puis visitée. */
+function eventRoom(g, type) {
+  const r = spareRooms(g)[0];
+  Object.assign(r, { type, spawned: false });
+  g.enterRoom(r);
+  return r;
+}
+/** Salles ordinaires pas encore visitées (ni sanctuaire, ni gardien, ni salle d'événement). */
+function spareRooms(g) {
+  return [...g.rooms.values()].filter(
+    r => !['start', 'boss'].includes(r.type) && r !== g.room && !r.visited && !r.trial && !r.vault,
+  );
+}
+/** n salles de combat, quitte à en transformer. */
+function combatRooms(g, n = 1) {
+  const rooms = spareRooms(g).slice(0, n);
+  for (const r of rooms) Object.assign(r, { type: 'enemy', spawned: false });
+  return rooms;
+}
+function clearFoes(g) {
+  for (const e of g.enemies) if (!e.dead) e.hit(1e12, 0, 0, {});
+}
+test('the dungeon now holds bell trials and trapped reliquaries, and still every older room', () => {
+  const seen = {};
+  for (let i = 0; i < 60; i++)
+    for (const r of t.DungeonGenerator.make(1 + (i % 6)).values())
+      seen[r.type] = (seen[r.type] || 0) + 1;
+  for (const type of ['start', 'boss', 'enemy', 'elite', 'trap', 'chest', 'shop', 'shrine'])
+    assert.ok(seen[type] > 0, type);
+  assert.ok(seen.challenge > 10 && seen.vault > 5, JSON.stringify(seen));
+  assert.ok(seen.enemy > seen.challenge * 4, 'les salles de combat restent la règle');
+});
+test('wandering merchant: may appear when a combat room empties, never twice on a floor', () => {
+  const g = fresh(),
+    random = Math.random;
+  try {
+    Math.random = () => 0.99;
+    const a = combatRooms(g, 2);
+    assert.equal(t.maybeMerchant(g, a[0]), false, 'pas de chance, pas de colporteur');
+    Math.random = () => 0;
+    assert.equal(t.maybeMerchant(g, g.rooms.get('0,0')), false, 'jamais dans le sanctuaire');
+    assert.equal(t.maybeMerchant(g, a[0]), true);
+    if (a[1]) assert.equal(t.maybeMerchant(g, a[1]), false, 'un seul par étage');
+  } finally {
+    Math.random = random;
+  }
+  const m = [...g.rooms.values()].find(r => r.merchant).merchant;
+  assert.equal(m.wares.length, 3);
+  assert.equal(new Set(m.wares.map(w => w.id)).size, 3, 'trois marchandises différentes');
+  for (const w of m.wares) {
+    const info = t.MERCHANT_WARES.find(x => x.id === w.id);
+    assert.equal(w.price, t.floorPrice(1, info.price));
+  }
+  // Une salle de combat vidée appelle bien le colporteur.
+  const g2 = fresh(),
+    [r] = combatRooms(g2);
+  g2.enterRoom(r);
+  Math.random = () => 0;
+  try {
+    clearFoes(g2);
+  } finally {
+    Math.random = random;
+  }
+  assert.ok(r.merchant && !r.merchant.gone, 'il surgit à la fin du combat');
+});
+test('wandering merchant: each ware is bought once, with gold, and does what it says', () => {
+  const g = fresh(),
+    p = g.player,
+    [r] = combatRooms(g);
+  g.enterRoom(r);
+  for (const e of g.enemies) e.dead = true;
+  const m = t.placeMerchant(g, r),
+    ware = id => Object.assign(m.wares[0], { id, bought: [] });
+  p.gold = 0;
+  ware('elixir');
+  assert.equal(t.buyWare(g, p, m.wares[0]), false, 'sans or, rien');
+  assert.deepEqual([...m.wares[0].bought], []);
+  p.gold = 1e6;
+  p.hp = 10;
+  const max = p.maxHp;
+  assert.equal(t.buyWare(g, p, m.wares[0]), true);
+  assert.equal(p.maxHp, max + 20);
+  assert.equal(p.hp, p.maxHp, 'élixir : tous les PV');
+  assert.equal(p.gold, 1e6 - m.wares[0].price);
+  // Une fois achetée, la marchandise n'est plus proposée à ce joueur.
+  Object.assign(p, { x: m.wares[0].x, y: m.wares[0].y + 20 });
+  assert.notEqual(t.nearestWare(p), m.wares[0]);
+  ware('stone');
+  const rerolls = p.rerolls || 0;
+  t.buyWare(g, p, m.wares[0]);
+  assert.equal(p.rerolls, rerolls + 2);
+  ware('eye');
+  t.buyWare(g, p, m.wares[0]);
+  assert.ok(
+    [...g.rooms.values()].every(r => r.seen),
+    'œil : tout l’étage dévoilé',
+  );
+  ware('parcel');
+  const drops = g.drops.length;
+  t.buyWare(g, p, m.wares[0]);
+  assert.equal(g.drops.length, drops + 1);
+  assert.ok(g.drops.at(-1).weapon.rarity >= 1, 'arme rare ou mieux');
+  ware('flask');
+  t.buyWare(g, p, m.wares[0]);
+  const flask = (g.room.boons || []).filter(b => b.group.startsWith('flask'));
+  assert.equal(flask.length, 3, 'trois échos au choix');
+  assert.ok(
+    flask.every(b => t.echoMeta(b.boon).rank >= 1),
+    'jamais un écho commun',
+  );
+  assert.equal(g.stats.wares, 5);
+});
+test('wandering merchant: the tooltip shows the price, and he leaves with you', () => {
+  const g = fresh(),
+    p = g.player,
+    [r, other] = combatRooms(g, 2);
+  g.enterRoom(r);
+  for (const e of g.enemies) e.dead = true;
+  r.locked = false;
+  const m = t.placeMerchant(g, r),
+    w = m.wares[1];
+  Object.assign(p, { x: w.x, y: w.y + 20, gold: 0 });
+  const tip = t.roomEventPrompt(p);
+  assert.ok(tip.includes(t.MERCHANT_WARES.find(x => x.id === w.id).name));
+  assert.ok(tip.includes('or insuffisant'));
+  t.keys.ePress = true;
+  g.handleInteraction();
+  assert.deepEqual([...w.bought], [], 'pas assez d’or : aucun achat');
+  g.enterRoom(other || g.rooms.get('0,0'));
+  assert.equal(m.gone, true, 'parti dès que tu quittes la salle');
+  g.enterRoom(r);
+  Object.assign(p, { x: w.x, y: w.y + 20, gold: 1e6 });
+  assert.equal(t.nearestWare(p), null);
+  assert.equal(t.roomEventPrompt(p), null);
+});
+test('bell trial: ringing it locks the doors and calls two waves, won before the last grain', () => {
+  const g = fresh(),
+    p = g.player,
+    r = eventRoom(g, 'challenge'),
+    tr = r.trial;
+  assert.equal(tr.state, 'idle');
+  assert.equal(r.locked, false, 'tu peux passer ton chemin');
+  assert.equal(g.enemies.length, 0);
+  Object.assign(p, { x: tr.x, y: tr.y + 50 });
+  assert.ok(t.roomEventPrompt(p).includes('Sonner la cloche'));
+  t.keys.ePress = true;
+  g.handleInteraction();
+  assert.equal(tr.state, 'running');
+  assert.equal(r.locked, true);
+  assert.ok(g.enemies.length >= 4, 'première vague');
+  clearFoes(g);
+  assert.equal(r.locked, true, 'les portes restent fermées entre deux vagues');
+  t.roomEventsTick(g, 1 / 60);
+  assert.ok(tr.breath > 0, 'un court répit');
+  const left = tr.t;
+  for (let i = 0; i < 80 && tr.wave < 2; i++) t.roomEventsTick(g, 1 / 60);
+  assert.equal(tr.wave, 2, 'deuxième vague');
+  assert.equal(tr.t, left, 'le sablier s’arrête pendant le répit');
+  assert.ok(
+    g.enemies.some(e => !e.dead && e.elite),
+    'la dernière vague est menée par une élite',
+  );
+  const gold = p.gold;
+  clearFoes(g);
+  t.roomEventsTick(g, 1 / 60);
+  assert.equal(tr.state, 'won');
+  assert.equal(r.locked, false);
+  assert.ok(p.gold > gold, 'de l’or');
+  const reward = r.boons.filter(b => b.group.startsWith('trial'));
+  assert.equal(reward.length, 3, 'trois échos au choix');
+  assert.equal(g.stats.trials, 1);
+});
+test('bell trial: when time runs out the bell cracks, no reward, the fight goes on', () => {
+  const g = fresh(),
+    p = g.player,
+    r = eventRoom(g, 'challenge'),
+    tr = r.trial;
+  t.startTrial(g, r);
+  for (let i = 0; i < 60 * 46 && tr.state === 'running'; i++) t.roomEventsTick(g, 1 / 60);
+  assert.equal(tr.state, 'lost');
+  assert.equal(r.locked, true, 'il faut finir le combat');
+  clearFoes(g);
+  assert.equal(r.locked, false, 'puis les portes s’ouvrent comme d’habitude');
+  assert.ok(!(r.boons || []).some(b => b.group.startsWith('trial')), 'pas de récompense');
+  Object.assign(p, { x: tr.x, y: tr.y + 50 });
+  assert.equal(t.roomEventPrompt(p), null, 'on ne sonne qu’une fois');
+});
+test('trapped reliquary: two rings of spiked tiles turn around the chest until it opens', () => {
+  const g = fresh(),
+    p = g.player,
+    r = eventRoom(g, 'vault'),
+    tiles = g.hazards.filter(h => h.cycle);
+  assert.equal(tiles.length, 22);
+  assert.ok(r.chest.rare && r.chest.vault);
+  // À tout instant, environ un tiers des dalles est baissé : un passage qui tourne.
+  for (let k = 0; k < 20; k++) {
+    for (const h of tiles) t.trapCycle(h, 0.13);
+    const down = tiles.filter(h => !h.up).length;
+    assert.ok(down >= 5 && down <= 10, 'dalles baissées : ' + down);
+  }
+  // Debout sur une dalle baissée, rien ; quand elle remonte, elle pique.
+  const tile = tiles[0];
+  g.hazards = [tile];
+  tile.clock = 0;
+  tile.cycle.offset = 0;
+  Object.assign(p, { x: tile.x, y: tile.y, inv: 0, dashing: 0, shield: false, dodge: 0 });
+  const hp = p.hp;
+  g.update(0.1);
+  assert.equal(p.hp, hp, 'baissée');
+  for (let i = 0; i < 12; i++) {
+    p.inv = 0;
+    g.update(0.1);
+  }
+  assert.ok(p.hp < hp, 'levée : elle pique');
+  // Le coffre ouvert, les dalles se taisent pour de bon.
+  g.hazards = t.vaultHazards(r);
+  Object.assign(p, { x: r.chest.x, y: r.chest.y + 40 });
+  const gold = p.gold;
+  t.keys.ePress = true;
+  g.handleInteraction();
+  assert.ok(r.chest.open);
+  assert.equal(g.hazards.filter(h => h.cycle).length, 0);
+  assert.ok(p.gold > gold);
+  assert.ok(
+    g.drops.some(d => d.weapon?.rarity >= 1),
+    'une arme rare ou mieux',
+  );
+  assert.equal(t.vaultHazards(r).length, 0, 'plus de dalles en revenant');
+});
+test('room events survive a save and a reload', () => {
+  const g = fresh(),
+    r = eventRoom(g, 'challenge');
+  t.startTrial(g, r);
+  r.trial.t = 20;
+  t.saveRun();
+  t.continueRun();
+  const back = t.game.room;
+  assert.equal(back.trial.state, 'running');
+  assert.equal(back.trial.t, 20);
+  assert.ok(t.game.enemies.some(e => !e.dead));
+  const g2 = fresh(),
+    v = eventRoom(g2, 'vault');
+  for (const h of g2.hazards) t.trapCycle(h, 0.5);
+  t.saveRun();
+  t.continueRun();
+  assert.equal(t.game.room.vault.traps.length, 22);
+  assert.equal(t.game.hazards.filter(h => h.cycle).length, 22);
+  assert.ok(v.chest.vault);
+});
+test('coop: trial waves are scaled once for two, rewards and purchases are personal', () => {
+  const g = coopFixture(),
+    [p0, p1] = g.coopPlayers;
+  try {
+    const r = eventRoom(g, 'challenge');
+    t.startTrial(g, r);
+    const e = g.enemies[0];
+    assert.ok(e.coopScaled);
+    const scaled = e.maxHp;
+    g.enterRoom(r);
+    assert.equal(g.enemies.length, 0, 'l’état de la salle reste chez l’hôte');
+    assert.equal(e.maxHp, scaled, 'pas de double bonus');
+    g.enemies = [];
+    r.trial.wave = r.trial.waves;
+    t.roomEventsTick(g, 1 / 60);
+    assert.equal(r.trial.state, 'won');
+    const mine = owner => r.boons.filter(b => b.group.startsWith('trial') && b.coopOwner === owner);
+    assert.equal(mine(0).length, 3);
+    assert.equal(mine(1).length, 3);
+    const m = t.placeMerchant(g, r);
+    p0.gold = p1.gold = 1e6;
+    const w = m.wares[0];
+    t.buyWare(g, p0, w);
+    assert.deepEqual([...w.bought], [0]);
+    Object.assign(p1, { x: w.x, y: w.y + 20 });
+    assert.equal(t.nearestWare(p1), w, 'ton partenaire peut encore l’acheter');
+    t.buyWare(g, p1, w);
+    assert.deepEqual([...w.bought], [0, 1]);
+    for (const room of g.rooms.values()) room.seen = true;
+    const data = JSON.parse(JSON.stringify(t.coopStateData()));
+    assert.ok(
+      data.rooms.every(([, room]) => room.seen),
+      'la carte dévoilée suit chez l’invité',
+    );
+    assert.equal(data.room.merchant.wares.length, 3);
+    assert.equal(data.room.trial.state, 'won');
+  } finally {
+    t.coop = null;
+  }
+});
+test('room events draw: merchant, wares, bell, banner, reliquary rings, turning tiles, map glyphs', () => {
+  const g = fresh(),
+    r = eventRoom(g, 'challenge');
+  t.startTrial(g, r);
+  t.placeMerchant(g, r);
+  t.drawRoomEventFloor(r);
+  for (const prop of t.roomEventProps(r)) prop.draw();
+  t.drawTrialBanner(r);
+  assert.ok(t.roomEventLights(r).length >= 2);
+  const v = eventRoom(g, 'vault');
+  t.drawRoomEventFloor(v);
+  for (const h of g.hazards) {
+    t.trapCycle(h, 2.2);
+    t.drawSpikeTrap(h);
+  }
+  const c = el('#minimap').getContext('2d');
+  for (const type of ['challenge', 'vault']) t.drawRoomGlyph(c, type, 10, 10, 4.6, '#fff');
+  for (const room of g.rooms.values()) room.seen = true;
+  t.drawMinimap();
+  g.draw();
 });
 console.log(`${count} regression checks passed.`);

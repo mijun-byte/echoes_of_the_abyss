@@ -71,6 +71,40 @@ function makeAltars(p, kind) {
     taken: false,
   }));
 }
+/** PV des créatures en coop, par rapport au solo. */
+const COOP_FOE_HP = 1.65;
+/** Fait apparaître n créatures de l'étage dans la salle r (la première est une élite si eliteFirst). */
+function spawnFoes(g, r, n, eliteFirst = false) {
+  const f = g.floor;
+  if (g.pacts?.includes('hordes')) n = Math.round(n * 1.4);
+  const pool = enemyPool(f),
+    eliteChance = Math.min(
+      0.85,
+      Math.min(0.55, 0.025 + (f - 1) * 0.045) +
+        (g.player.eliteBonus || 0) +
+        (g.pacts?.includes('elites') ? 0.2 : 0),
+    );
+  for (let i = 0; i < n; i++) {
+    const pos = freeSpot(r),
+      e = new Enemy(
+        pick(pool),
+        pos.x,
+        pos.y,
+        (eliteFirst && i === 0) || Math.random() < eliteChance,
+      );
+    if (e.elite && (g.pacts?.includes('elites') || Math.random() < 0.5)) {
+      e.affix = pick(AFFIXES).id;
+      if (e.affix === 'swift') e.speed *= 1.4;
+    }
+    // En coop, les créatures ont plus de PV (celles des vagues d'épreuve aussi).
+    if (coop?.active && g.coopPlayers) {
+      e.maxHp *= COOP_FOE_HP;
+      e.hp *= COOP_FOE_HP;
+      e.coopScaled = true;
+    }
+    g.enemies.push(e);
+  }
+}
 function populateRoom(g, r) {
   const f = g.floor;
   if (r.type === 'start') {
@@ -86,31 +120,19 @@ function populateRoom(g, r) {
   }
   if (['enemy', 'elite', 'trap'].includes(r.type)) {
     r.obstacles = makeObstacles();
-    let n = irnd(4, 6) + Math.min(8, Math.floor(f / 2));
-    if (g.pacts?.includes('hordes')) n = Math.round(n * 1.4);
-    const pool = enemyPool(f),
-      eliteChance = Math.min(
-        0.85,
-        Math.min(0.55, 0.025 + (f - 1) * 0.045) +
-          (g.player.eliteBonus || 0) +
-          (g.pacts?.includes('elites') ? 0.2 : 0),
-      );
-    for (let i = 0; i < n; i++) {
-      const pos = freeSpot(r),
-        e = new Enemy(
-          pick(pool),
-          pos.x,
-          pos.y,
-          (r.type === 'elite' && i === 0) || Math.random() < eliteChance,
-        );
-      if (e.elite && (g.pacts?.includes('elites') || Math.random() < 0.5)) {
-        e.affix = pick(AFFIXES).id;
-        if (e.affix === 'swift') e.speed *= 1.4;
-      }
-      g.enemies.push(e);
-    }
+    spawnFoes(g, r, irnd(4, 6) + Math.min(8, Math.floor(f / 2)), r.type === 'elite');
     if (r.type === 'trap') r.traps = Array.from({ length: 5 }, () => freeSpot(r, 40));
     r.locked = true;
+    return;
+  }
+  // Étape 4 : événements de salle (js/events.js).
+  if (r.type === 'challenge') {
+    r.obstacles = makeObstacles();
+    makeTrial(r);
+    return;
+  }
+  if (r.type === 'vault') {
+    makeVault(g, r);
     return;
   }
   if (r.type === 'chest') {
@@ -221,20 +243,25 @@ class DungeonGenerator {
     for (const r of arr.slice(1)) {
       if (r === start) continue;
       let q = Math.random();
+      // Étape 4 : épreuve de la cloche (6 %) et reliquaire piégé (4 %).
       r.type =
         q < 0.09
           ? 'shop'
-          : q < 0.19
+          : q < 0.18
             ? 'chest'
-            : q < 0.27
+            : q < 0.26
               ? 'trap'
-              : q < 0.35
+              : q < 0.34
                 ? 'elite'
-                : q < 0.41
+                : q < 0.4
                   ? 'shrine'
-                  : q < 0.47
+                  : q < 0.46
                     ? 'fountain'
-                    : 'enemy';
+                    : q < 0.52
+                      ? 'challenge'
+                      : q < 0.56
+                        ? 'vault'
+                        : 'enemy';
     }
     return rooms;
   }

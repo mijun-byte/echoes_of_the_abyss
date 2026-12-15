@@ -64,6 +64,8 @@ const ROOM_HINT = {
   elite: '#c48bff',
   trap: '#ff9b6a',
   start: '#7df3e1',
+  challenge: '#e8845a',
+  vault: '#f0b455',
 };
 const GLOW_TYPES = {
   mage: '#c39bff',
@@ -824,6 +826,24 @@ function drawRoomGlyph(c, type, x, y, s, col) {
     c.lineTo(-s * 0.85, s * 0.7);
     c.closePath();
     c.fill();
+  } else if (type === 'challenge') {
+    // Cloche : dôme, lèvre évasée et battant.
+    c.moveTo(-s * 0.8, s * 0.55);
+    c.quadraticCurveTo(-s * 0.55, s * 0.35, -s * 0.5, -s * 0.2);
+    c.quadraticCurveTo(-s * 0.45, -s * 0.85, 0, -s * 0.85);
+    c.quadraticCurveTo(s * 0.45, -s * 0.85, s * 0.5, -s * 0.2);
+    c.quadraticCurveTo(s * 0.55, s * 0.35, s * 0.8, s * 0.55);
+    c.closePath();
+    c.fill();
+    c.beginPath();
+    c.arc(0, s * 0.72, s * 0.22, 0, 7);
+    c.fill();
+  } else if (type === 'vault') {
+    // Coffre ceint d'un anneau de pointes.
+    c.arc(0, 0, s * 0.95, 0, 7);
+    c.stroke();
+    c.beginPath();
+    c.fillRect(-s * 0.45, -s * 0.3, s * 0.9, s * 0.62);
   } else {
     c.moveTo(0, -s * 0.8);
     c.lineTo(s * 0.8, 0);
@@ -953,7 +973,9 @@ function collectLights() {
   for (const h of game.hazards)
     if (!h.spike && !(h.armed > 50)) add(h.x, h.y, h.r * 1.8, '#e0466e', 0.45);
   const ch = game.room.chest;
-  if (ch && !ch.open) add(ch.x, ch.y, 130, ch.rare ? '#62b8ff' : '#f0b455', 0.6);
+  if (ch && !ch.open)
+    add(ch.x, ch.y, ch.vault ? 170 : 130, ch.rare && !ch.vault ? '#62b8ff' : '#f0b455', 0.6);
+  for (const l of roomEventLights(game.room)) add(l.x, l.y, l.r, l.color, l.i);
   for (const r of game.ripples || []) add(r.x, r.y, r.r * 1.2, r.color, Math.max(0, r.life / 0.65));
   return L;
 }
@@ -1128,6 +1150,7 @@ function drawMinimap() {
     isCur = r => r.gx === cur.gx && r.gy === cur.gy,
     known = r =>
       r.visited ||
+      r.seen ||
       isCur(r) ||
       rooms.some(
         o => (o.visited || isCur(o)) && Math.abs(o.gx - r.gx) + Math.abs(o.gy - r.gy) === 1,
@@ -1138,7 +1161,7 @@ function drawMinimap() {
   c.lineWidth = 2;
   c.strokeStyle = 'rgba(125,243,225,.22)';
   for (const r of rooms) {
-    if (!(r.visited || isCur(r))) continue;
+    if (!(r.visited || r.seen || isCur(r))) continue;
     for (const [dx, dy] of [
       [1, 0],
       [-1, 0],
