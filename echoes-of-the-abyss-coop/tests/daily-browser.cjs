@@ -73,6 +73,24 @@ const carnet = page =>
     assert.deepEqual(c.cells.slice(-4), ['played', 'played', 'played top', 'today']);
     assert.match(c.today, /^Aujourd’hui, .+ : pas joué$/);
 
+    // Les pactes du jour : le même tirage que dans Node (tests/regression.cjs), pour tout le monde.
+    const drawn = {
+      '2025-12-14': ['fangs', 'frail'],
+      '2026-01-01': ['frail', 'guardians'],
+      '2026-02-28': ['stone', 'guardians'],
+      '2026-06-21': ['dark', 'elites'],
+      '2026-12-14': ['fangs', 'dark'],
+      '2026-12-15': ['stone', 'guardians'],
+      '2026-12-24': ['stone', 'fangs'],
+      '2026-12-31': ['fangs', 'dark'],
+      '2027-03-08': ['dark', 'guardians'],
+      '2028-02-29': ['hordes', 'fangs'],
+    };
+    assert.deepEqual(
+      await page.evaluate(dates => dates.map(d => dailyPacts(d)), Object.keys(drawn)),
+      Object.values(drawn),
+    );
+
     // 2. L'expédition du jour : à la fin, la série est annoncée.
     await page.locator('#dailyGo').click();
     await until(page, () => !!__test.game?.player);

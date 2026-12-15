@@ -800,12 +800,17 @@ function normalizeRunSettings(v) {
 function pactGold() {
   return 1 + 0.12 * threatOf(game?.pacts);
 }
+/** Les deux pactes de l'expédition du jour : le même tirage pour tout le monde, quel que soit le
+ * navigateur (un tri au comparateur hasardeux, lui, dépend du moteur JavaScript), rangés dans
+ * l'ordre de la liste des pactes, celui que retrouve la reprise d'une partie enregistrée. */
 function dailyPacts(date) {
-  return withSeed('pacts:' + date, () =>
-    PACTS.map(p => p.id)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 2),
-  );
+  return withSeed('pacts:' + date, () => {
+    const ids = PACTS.map(p => p.id),
+      drawn = [];
+    for (let k = 0; k < 2; k++)
+      drawn.push(...ids.splice(Math.floor(Math.random() * ids.length), 1));
+    return validPacts(drawn);
+  });
 }
 function dailyLabel(date) {
   const [y, m, d] = date.split('-').map(Number);
