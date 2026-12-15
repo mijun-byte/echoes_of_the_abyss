@@ -10,11 +10,16 @@ const TUTORIAL_STEPS = [
   {
     id: 'move',
     text: () =>
-      `Déplace-toi : <kbd>${['up', 'left', 'down', 'right'].map(keyHtml).join('</kbd> <kbd>')}</kbd>`,
+      TOUCH.on
+        ? 'Déplace-toi : pose le pouce à gauche de l’écran et fais-le glisser'
+        : `Déplace-toi : <kbd>${['up', 'left', 'down', 'right'].map(keyHtml).join('</kbd> <kbd>')}</kbd>`,
   },
   {
     id: 'attack',
-    text: () => 'Vise avec la souris et frappe le mannequin : <kbd>clic gauche</kbd>',
+    text: () =>
+      TOUCH.on
+        ? 'Frappe le mannequin : pose le doigt à droite de l’écran (la visée est automatique, glisse pour viser toi-même)'
+        : 'Vise avec la souris et frappe le mannequin : <kbd>clic gauche</kbd>',
   },
   { id: 'dash', text: () => `Esquive d’un dash : <kbd>${keyHtml('dash')}</kbd>` },
   {

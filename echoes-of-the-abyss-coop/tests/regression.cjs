@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame}`,
 );
 
 let count = 0;
@@ -4657,4 +4657,73 @@ test('coop chat: messages are escaped, kept short and capped; sending needs a li
   delete sandbox.document.getElementById;
   t.coop = null;
 });
+test('touch: stick directions, nearest target, settings defaults and button names', () => {
+  // Huit secteurs comme au clavier (z haut, q gauche, s bas, d droite), rien dans la zone morte.
+  const dirs = (dx, dy) => t.touchStickKeys(dx, dy).join('');
+  assert.equal(dirs(1, 0), 'd');
+  assert.equal(dirs(0, -1), 'z');
+  assert.equal(dirs(-1, 0), 'q');
+  assert.equal(dirs(0, 1), 's');
+  assert.equal(dirs(0.7, -0.7), 'dz');
+  assert.equal(dirs(-0.7, 0.7), 'qs');
+  assert.equal(dirs(1, 0.35), 'd', 'un peu de travers reste droit');
+  assert.equal(dirs(1, 0.5), 'ds', 'au-delà de 22,5° : diagonale');
+  assert.equal(dirs(0.1, 0.1), '', 'zone morte');
+  assert.equal(dirs(NaN, 0), '', 'valeur absurde : rien');
+  for (let a = -Math.PI; a < Math.PI; a += 0.05) {
+    const k = t.touchStickKeys(Math.cos(a), Math.sin(a));
+    assert.ok(k.length === 1 || k.length === 2);
+    assert.ok(!(k.includes('z') && k.includes('s')) && !(k.includes('q') && k.includes('d')));
+  }
+  // Visée automatique : la plus proche à portée, vivante et déjà apparue.
+  const p = { x: 100, y: 100 },
+    g = {
+      enemies: [
+        { x: 130, y: 100, hp: 0 },
+        { x: 120, y: 100, hp: 5, spawn: 0.4 },
+        { x: 160, y: 100, hp: 5, dead: true },
+        { x: 400, y: 100, hp: 5 },
+        { x: 100, y: 300, hp: 5 },
+        { x: 2000, y: 100, hp: 5 },
+      ],
+    };
+  assert.deepEqual(JSON.parse(JSON.stringify(t.touchTarget(g, p))), { x: 100, y: 300, hp: 5 });
+  assert.equal(t.touchTarget(g, p, 150), null, 'personne à portée');
+  assert.equal(t.touchTarget({}, p), null);
+  // Réglages : valeurs par défaut pour d'anciens réglages, valeur inconnue ramenée à « auto ».
+  assert.equal(t.SETTINGS_DEFAULTS.touch, 'auto');
+  assert.equal(t.SETTINGS_DEFAULTS.touchSize, 'normal');
+  storage.setItem(t.SETTINGS, JSON.stringify({ shake: false, masterVolume: 40 }));
+  t.resetSettingsCache();
+  assert.equal(t.settings().touch, 'auto');
+  assert.equal(t.settings().masterVolume, 40, 'ancien réglage gardé');
+  assert.equal(t.touchMode(), 'auto');
+  t.saveSettings({ touch: 'n’importe quoi' });
+  assert.equal(t.touchMode(), 'auto');
+  t.TOUCH.seen = false;
+  assert.equal(t.touchWanted(), false, 'auto sans toucher : rien');
+  t.saveSettings({ touch: 'on' });
+  assert.equal(t.touchWanted(), true);
+  t.saveSettings({ touch: 'off' });
+  t.TOUCH.seen = true;
+  assert.equal(t.touchWanted(), false, '« jamais » l’emporte');
+  t.TOUCH.seen = false;
+  t.saveSettings({ touch: 'auto' });
+  // Noms des actions : ceux des boutons seulement quand les commandes sont affichées.
+  assert.equal(t.keyName('interact'), 'E');
+  t.TOUCH.on = true;
+  assert.equal(t.keyName('interact'), 'Agir');
+  assert.equal(t.keyName('dash'), 'Dash');
+  assert.equal(t.keyName('fireball'), 'F', 'les sorts gardent leur touche');
+  t.TOUCH.on = false;
+  assert.equal(t.keyName('dash'), 'Espace');
+  // Sans écran tactile, l'image de jeu ne touche à rien.
+  const before = JSON.stringify(t.keys);
+  t.touchFrame();
+  assert.equal(JSON.stringify(t.keys), before);
+  assert.equal(t.TOUCH.on, false);
+  storage.removeItem(t.SETTINGS);
+  t.resetSettingsCache();
+});
+
 console.log(`${count} regression checks passed.`);

@@ -65,6 +65,7 @@ function loop(t) {
   requestAnimationFrame(loop);
   soundFrame();
   controlFrame();
+  touchFrame();
   if (coop?.active) {
     coopFrame(t);
     return;

@@ -122,6 +122,8 @@ const SETTINGS_DEFAULTS = {
   sfxVolume: 85,
   musicVolume: 55,
   bindings: null, // null : touches par défaut (voir CONTROL_ACTIONS dans controls.js)
+  touch: 'auto', // commandes tactiles : 'auto' (dès qu'on touche l'écran), 'on' ou 'off'
+  touchSize: 'normal', // taille des commandes tactiles : 'small', 'normal' ou 'large'
 };
 function settings() {
   if (!settingsCache) {

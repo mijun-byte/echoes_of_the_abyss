@@ -314,7 +314,7 @@ function options() {
     slider = ([id, label]) =>
       `<label class="volume-row" for="${id}"><span>${label}</span><input id="${id}" type="range" min="0" max="100" step="5" value="${volumeSetting(id)}"><output id="${id}Out" for="${id}">${volumeSetting(id)} %</output></label>`;
   showModal(
-    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select></div><div class="custom-actions"><button id="controlsOpt">Commandes : clavier et manette</button><button id="transferOpt">Sauvegarde : exporter ou importer</button></div><button id="saveOpt" class="btn-primary">Enregistrer</button>`,
+    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select>${touchOptionsHtml()}</div><div class="custom-actions"><button id="controlsOpt">Commandes : clavier et manette</button><button id="transferOpt">Sauvegarde : exporter ou importer</button></div><button id="saveOpt" class="btn-primary">Enregistrer</button>`,
   );
   // Les volumes s'appliquent pendant le glissement et sont enregistrés au relâchement.
   for (const [id] of VOLUME_OPTIONS) {
@@ -337,6 +337,9 @@ function options() {
       shake: $('#shakeOpt').checked,
       flashes: $('#flashOpt').checked,
       quality: $('#qualityOpt').value,
+      ...($('#touchOpt')
+        ? { touch: $('#touchOpt').value, touchSize: $('#touchSizeOpt').value }
+        : {}),
     });
   $('#saveOpt').onclick = () => {
     keep();
@@ -356,6 +359,7 @@ function options() {
 function help() {
   showModal(`<div class="eyebrow">Comment jouer</div><h2>Descendre, survivre, remonter</h2>
  <p><span class="kbd">${['up', 'left', 'down', 'right'].map(keyHtml).join('')}</span> se déplacer · <span class="kbd">Souris</span> viser · <span class="kbd">Clic gauche</span> attaquer · <span class="kbd">${keyHtml('dash')}</span> dash · <span class="kbd">${keyHtml('swap')}</span> changer d’arme · <span class="kbd">${keyHtml('interact')}</span> interagir · <span class="kbd">${keyHtml('inventory')}</span> inventaire · <span class="kbd">${keyHtml('map')}</span> carte · <span class="kbd">${keyHtml('pause')}</span> pause</p><p>Une manette se branche à tout moment. Les touches se changent dans Options, Commandes.</p>
+ ${touchWanted() ? '<h3>Sur écran tactile</h3><p>Pose le pouce sur la <b>moitié gauche</b> pour te déplacer. Pose un doigt sur la <b>moitié droite</b> pour attaquer : la créature la plus proche est visée toute seule ; fais glisser le doigt pour viser toi-même. Boutons à droite : <b>Dash</b>, <b>Agir</b> (il s’allume quand il y a quelque chose à prendre ou à ouvrir), <b>Pouvoir</b> et <b>Arme</b>. En haut : <b>Sac</b> et <b>Pause</b>. Touche un sort ou un pouvoir dans la barre du bas pour le lancer ou le choisir. La taille des commandes se règle dans les Options.</p>' : ''}
  <h3>Les échos</h3><p>À chaque niveau, choisis un écho parmi trois. Les échos rares et épiques changent ta façon de jouer : orbes gardiens, ricochets, arc statique, nova funèbre… Tu peux relancer le tirage (une relance au départ, une de plus à chaque étage et à chaque gardien). Au début de l’expédition, trois autels t’offrent un premier écho : un seul peut être pris.</p>
  <h3>Les salles</h3><p>Les portes s’illuminent de la couleur de la salle voisine : rubis pour un gardien ou un autel de sang, ambre pour un marchand ou un trésor, écume pour une fontaine. Les piliers bloquent les tirs ; les bassins ralentissent les marcheurs mais pas les créatures volantes. Les élites peuvent porter un affixe : Véloce, Blindé, Explosif ou Scissipare.</p>
  <h3>Pactes et expédition du jour</h3><p>Les pactes rendent l’abîme plus cruel et augmentent l’or, les éclats et le score. L’expédition du jour propose le même donjon à tout le monde, sans achats permanents : compare ton score avec tes amis.</p>

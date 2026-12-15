@@ -27,6 +27,7 @@
     'js/hud.js',
     'js/menus.js',
     'js/controls.js',
+    'js/touch.js',
     'js/tutorial.js',
     'js/input.js',
     'js/coop-net.js',
@@ -36,7 +37,7 @@
   ];
   let status = document.getElementById('bootStatus');
   try {
-    let version = '20261217-etape5';
+    let version = '20261218-tactile';
     if (location.protocol !== 'file:') {
       const response = await fetch('build.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('manifest');
@@ -45,6 +46,14 @@
       version = build.version;
     }
     window.ABYSS_BUILD = version;
+    // Installation sur l'écran d'accueil (téléphone, tablette) : seulement en ligne, car un
+    // manifeste ne se lit pas depuis un fichier local.
+    if (location.protocol !== 'file:') {
+      const manifest = document.createElement('link');
+      manifest.rel = 'manifest';
+      manifest.href = 'manifest.webmanifest';
+      document.head.appendChild(manifest);
+    }
     document.getElementById('gameStyle').href = 'style.css?v=' + encodeURIComponent(version);
     const loads = GAME_SCRIPTS.map(
       file =>

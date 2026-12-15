@@ -163,6 +163,9 @@ function soundVisibility(hidden) {
 }
 document.addEventListener('pointerdown', unlockSound, true);
 document.addEventListener('keydown', unlockSound, true);
+// Sur un écran tactile, le navigateur n'autorise le son qu'au doigt levé (pas au simple appui).
+document.addEventListener('pointerup', unlockSound, true);
+document.addEventListener('touchend', unlockSound, true);
 document.addEventListener(
   'click',
   e => {

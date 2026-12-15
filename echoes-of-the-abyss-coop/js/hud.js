@@ -223,7 +223,9 @@ function updateHud() {
         ? 'Refroidissement · ' + p.cool.toFixed(1) + ' s'
         : p.laserCharge > 0
           ? 'Charge · ' + Math.round((100 * p.laserCharge) / laserChargeTime(p)) + '%'
-          : 'Maintiens le clic gauche · Laser';
+          : TOUCH.on
+            ? 'Garde le doigt posé à droite · Laser'
+            : 'Maintiens le clic gauche · Laser';
   }
   $('#dashText').textContent =
     p.dashCd > 0

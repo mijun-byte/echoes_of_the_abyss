@@ -89,6 +89,8 @@ const keyLabel = k =>
   KEY_LABELS[k] || (k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1));
 /** Nom de la première touche d'une action, pour l'afficher (« E », « Espace »…). */
 function keyName(action) {
+  const t = touchLabel(action); // commandes tactiles affichées : le nom du bouton
+  if (t) return t;
   const k = controlBindings()[action]?.[0];
   return k ? keyLabel(k) : '—';
 }
