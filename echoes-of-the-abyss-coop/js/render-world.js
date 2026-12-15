@@ -944,6 +944,8 @@ function drawFountain(f, b, t) {
 const LIGHT_SCALE = 4;
 let lightCv = null,
   lightCx = null,
+  glowCv = null,
+  glowCx = null,
   vignetteCv = null,
   hurtCv = null;
 function dropColor(d) {
@@ -1037,17 +1039,35 @@ function drawLighting() {
   c.globalAlpha = 1;
   c.globalCompositeOperation = 'source-over';
   X.drawImage(lightCv, -4, -4, W + 8, H + 8);
-  if (hq()) {
-    X.save();
-    X.globalCompositeOperation = 'lighter';
-    for (const l of lights) {
-      if (!l.color) continue;
-      X.globalAlpha = clamp(l.i * 0.2, 0, 0.45);
-      const s = l.r * 0.85;
-      X.drawImage(glowSprite(l.color), l.x - s, l.y - s, s * 2, s * 2);
-    }
-    X.restore();
+  if (hq()) drawGlows(lights);
+}
+// Les halos colorés (qualité haute) sont peints sur un calque au quart de la résolution, puis
+// étirés en une seule fois. Sans carte graphique, les peindre un par un en grand coûtait plus
+// que tout le reste de l'éclairage dans une mêlée ; à l'œil, rien ne change (écart moyen
+// inférieur à 0,3 sur 255) : un halo est déjà flou.
+function drawGlows(lights) {
+  const q = LIGHT_SCALE;
+  if (!glowCv) {
+    glowCv = makeCanvas(W / q, H / q);
+    glowCx = glowCv.getContext('2d');
   }
+  const c = glowCx;
+  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
+  c.clearRect(0, 0, W / q, H / q);
+  c.globalCompositeOperation = 'lighter';
+  for (const l of lights) {
+    if (!l.color) continue;
+    c.globalAlpha = clamp(l.i * 0.2, 0, 0.45);
+    const s = (l.r * 0.85) / q;
+    c.drawImage(glowSprite(l.color), l.x / q - s, l.y / q - s, s * 2, s * 2);
+  }
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'source-over';
+  X.save();
+  X.globalCompositeOperation = 'lighter';
+  X.drawImage(glowCv, 0, 0, W, H);
+  X.restore();
 }
 function drawGodRays(t, b) {
   X.save();

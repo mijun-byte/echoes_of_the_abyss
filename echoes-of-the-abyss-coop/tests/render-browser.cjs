@@ -2,9 +2,10 @@
 // Les reflets d'eau du sol sont maintenant posés au pixel près, à partir de motifs agrandis une
 // seule fois : ils doivent rester comme avant à l'œil. On les compare, image par image, à
 // l'ancienne façon de les dessiner (motif agrandi à chaque image), dans plusieurs biomes et à
-// plusieurs instants. Une vraie image de jeu qui tremble reste décalée d'un nombre entier de
-// pixels. Les temps mesurés (dessin compris) sont affichés, sans servir de critère : ils
-// dépendent de la machine.
+// plusieurs instants. De même pour les halos colorés, peints au quart de la résolution puis
+// étirés, comparés aux halos peints un par un en grand, dans une grande mêlée. Une vraie image
+// de jeu qui tremble reste décalée d'un nombre entier de pixels. Les temps mesurés (dessin
+// compris) sont affichés, sans servir de critère : ils dépendent de la machine.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { createGameServer, chromiumOptions } = require('./harness.cjs');
@@ -102,6 +103,79 @@ const server = createGameServer(`{get game(){return game}}`);
       time(before);
       time(drawCaustics);
       const ms = { before: time(before), now: time(drawCaustics) };
+      // Les halos colorés d'une grande mêlée (étage 6, une vingtaine de créatures), peints à
+      // l'ancienne (un par un, en grand) ou sur le petit calque étiré.
+      startGame();
+      const m = game;
+      m.floor = 5;
+      m.nextFloor();
+      m.enterRoom([...m.rooms.values()].find(r => r.type === 'enemy'));
+      const kinds = [...new Set(m.enemies.map(e => e.type))];
+      for (let i = 0; i < 14; i++) {
+        const e = new Enemy(
+          kinds[i % kinds.length],
+          200 + (i % 7) * 140,
+          180 + (i > 6) * 330,
+          !(i % 4),
+        );
+        e.spawn = 0;
+        m.enemies.push(e);
+      }
+      m.draw();
+      const lights = collectLights(),
+        glowsBefore = () => {
+          X.save();
+          X.globalCompositeOperation = 'lighter';
+          for (const l of lights) {
+            if (!l.color) continue;
+            X.globalAlpha = clamp(l.i * 0.2, 0, 0.45);
+            const s = l.r * 0.85;
+            X.drawImage(glowSprite(l.color), l.x - s, l.y - s, s * 2, s * 2);
+          }
+          X.restore();
+        },
+        glowsNow = () => drawGlows(lights),
+        grey = draw => {
+          X.save();
+          X.setTransform(1, 0, 0, 1, 0, 0);
+          X.globalAlpha = 1;
+          X.globalCompositeOperation = 'source-over';
+          X.fillStyle = '#20242c';
+          X.fillRect(0, 0, W, H);
+          X.restore();
+          X.setTransform(1, 0, 0, 1, 0, 0);
+          draw();
+          return X.getImageData(0, 0, W, H).data;
+        };
+      const bg = grey(() => {}),
+        g0 = grey(glowsBefore),
+        g1 = grey(glowsNow);
+      const glow = { colored: lights.filter(l => l.color).length, max: 0, mean: 0, off: 0, lit: 0 };
+      let n = 0;
+      for (let i = 0; i < g0.length; i += 4)
+        for (let c = 0; c < 3; c++) {
+          const d = Math.abs(g1[i + c] - g0[i + c]);
+          glow.max = Math.max(glow.max, d);
+          glow.mean += d;
+          if (d > 3) glow.off++;
+          glow.lit += g1[i + c] - bg[i + c];
+          n++;
+        }
+      glow.mean /= n;
+      glow.off /= n;
+      glow.lit /= n;
+      const timeGlows = draw => {
+        X.getImageData(0, 0, 1, 1);
+        const t0 = performance.now();
+        for (let i = 0; i < 30; i++) {
+          draw();
+          X.getImageData(0, 0, 1, 1);
+        }
+        return (performance.now() - t0) / 30;
+      };
+      timeGlows(glowsBefore);
+      timeGlows(glowsNow);
+      glow.ms = { before: timeGlows(glowsBefore), now: timeGlows(glowsNow) };
       // Une vraie image de jeu qui tremble : le décor est posé à un nombre entier de pixels.
       startGame();
       const g = game,
@@ -121,7 +195,7 @@ const server = createGameServer(`{get game(){return game}}`);
       } finally {
         drawRoom = keep;
       }
-      return { cases, ms, seen };
+      return { cases, ms, seen, glow };
     });
 
     for (const c of res.cases) {
@@ -131,6 +205,12 @@ const server = createGameServer(`{get game(){return game}}`);
       assert.ok(c.max <= 16, `${at} : écart maximal ${c.max} sur 255`);
       assert.ok(c.off < 0.02, `${at} : ${(100 * c.off).toFixed(2)} % des valeurs à plus de 3`);
     }
+    const { glow } = res;
+    assert.ok(glow.colored >= 20, `${glow.colored} lumières colorées dans la mêlée`);
+    assert.ok(glow.lit > 2, `les halos éclairent (${glow.lit.toFixed(2)})`);
+    assert.ok(glow.mean < 0.6, `halos : écart moyen ${glow.mean.toFixed(3)} sur 255`);
+    assert.ok(glow.max <= 8, `halos : écart maximal ${glow.max} sur 255`);
+    assert.ok(glow.off < 0.01, `halos : ${(100 * glow.off).toFixed(2)} % des valeurs à plus de 3`);
     assert.equal(res.seen.length, 20);
     for (const [x, y] of res.seen)
       assert.ok(Number.isInteger(x) && Number.isInteger(y), `tremblement : ${x}, ${y}`);
@@ -141,7 +221,7 @@ const server = createGameServer(`{get game(){return game}}`);
     assert.deepEqual(errors, []);
     const worst = res.cases.reduce((a, c) => (c.mean > a.mean ? c : a));
     console.log(
-      `Render browser checks passed: caustics look as before in 3 biomes at 4 moments (worst mean gap ${worst.mean.toFixed(2)}/255, max ${Math.max(...res.cases.map(c => c.max))}/255), whole-pixel screen shake; caustics ${res.ms.before.toFixed(1)} → ${res.ms.now.toFixed(1)} ms on this machine.`,
+      `Render browser checks passed: caustics look as before in 3 biomes at 4 moments (worst mean gap ${worst.mean.toFixed(2)}/255, max ${Math.max(...res.cases.map(c => c.max))}/255), coloured glows look as before in a ${glow.colored}-light melee (mean gap ${glow.mean.toFixed(2)}/255, max ${glow.max}/255), whole-pixel screen shake; on this machine, caustics ${res.ms.before.toFixed(1)} → ${res.ms.now.toFixed(1)} ms, glows ${glow.ms.before.toFixed(1)} → ${glow.ms.now.toFixed(1)} ms.`,
     );
   } finally {
     if (browser) await browser.close();
