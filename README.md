@@ -6,3 +6,4 @@ Elle n'est jamais fusionnée dans `main` et peut être supprimée sans risque.
 - `etape-4/` : contenu et rejouabilité (échos liés et légendaires, événements de salle, silhouettes, taille du donjon, réglages du salon, profil).
 - `etape-5/` : coop (discussion du salon et en jeu, retrait de l'invité, écrans de coupure et de reconnexion, partie coop après deux coupures).
 - `amelioration-1/` : jouer sur téléphone et tablette (commandes tactiles, menu et fenêtres compacts, message en hauteur, icône d'écran d'accueil ; écrans d'ordinateur inchangés).
+- `amelioration-2/` : fluidité et confort (textes de salle agrandis sur téléphone, bandeau de l'épreuve sous les boutons, Options sans défilement sur téléphone, éclairage allégé identique à l'œil ; écrans d'ordinateur inchangés).
