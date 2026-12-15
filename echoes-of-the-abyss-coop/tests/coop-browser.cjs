@@ -472,13 +472,52 @@ const server = createGameServer(
       await guest.evaluate(() => localStorage.getItem(__test.SAVE)),
       'solo-guest-must-survive',
     );
+    // La fin d'expédition : le même résumé qu'en solo chez chacun, avec sa part et ses fiches.
+    for (const [page, part] of [
+      [host, balances[0]],
+      [guest, balances[1]],
+    ]) {
+      const end = await page.evaluate(gold => {
+        const cells = [...document.querySelectorAll('#modalCard .stat-grid > div')];
+        return {
+          eyebrow: document.querySelector('#modalCard .eyebrow')?.textContent,
+          cells: cells.length,
+          part: cells.at(-1)?.textContent,
+          expected: 'Ta part du butin' + money(gold),
+          news: document.querySelector('#modalCard .codex-news')?.textContent || '',
+        };
+      }, part);
+      assert.equal(end.eyebrow, 'Expédition coop');
+      assert.equal(end.cells, 6);
+      assert.equal(end.part, end.expected);
+      assert.match(end.news, /^Bestiaire : /, 'le gardien vaincu fait une nouvelle fiche');
+    }
+    // L'invité partage le résultat : le texte d'une expédition à deux, avec le lien du jeu.
+    await guest.evaluate(() => {
+      window.copied = [];
+      Object.defineProperty(navigator.clipboard, 'writeText', {
+        configurable: true,
+        value: async text => void window.copied.push(text),
+      });
+    });
+    await guest.locator('#modalCard [data-share]').click();
+    await guest.waitForFunction(() => window.copied.length === 1);
+    const shared = (await guest.evaluate(() => window.copied[0])).split('\n');
+    assert.equal(shared[0], 'Echoes of the Abyss — expédition en coop, à deux');
+    assert.match(shared[1], /^étage \d+ · \d+ gardiens? · \d+ créatures? · \d+( min \d\d)? s$/);
+    assert.equal(shared[2], 'Expédition encaissée : remontée avec le butin.');
+    assert.equal(shared.at(-1), origin + '/');
+    assert.match(await guest.locator('#modalCard .share-status').textContent(), /^Résultat copié/);
+    await host.screenshot({ path: path.join(screenshotDir, 'coop-fin-hote.png') });
+    await guest.screenshot({ path: path.join(screenshotDir, 'coop-fin-invite.png') });
+    console.log('coop end summary and share');
     await heard('cashout');
     await host.locator('#coopEndBack').click();
     await guest.waitForTimeout(200);
     assert.equal(await guest.evaluate(() => __test.loadMeta().bank), 500 + balances[1]);
     assert.deepEqual(errors, []);
     console.log(
-      'Coop integration passed: two independent profiles, lobby chat and kick, delta state, guest prediction under latency, in-game chat, short disconnects with rejoin, input, combat, personal loot, pause, revival, upgrades, boss phases, individual cashout, disconnect, solo-save preservation and host sounds replayed on the guest.',
+      'Coop integration passed: two independent profiles, lobby chat and kick, delta state, guest prediction under latency, in-game chat, short disconnects with rejoin, input, combat, personal loot, pause, revival, upgrades, boss phases, individual cashout, end summary with the new cards of each player and share, disconnect, solo-save preservation and host sounds replayed on the guest.',
     );
   } finally {
     if (browser) await browser.close();

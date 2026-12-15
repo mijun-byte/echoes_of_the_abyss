@@ -610,6 +610,31 @@ const server = createGameServer(
     });
     await shot('34-filet-de-securite');
 
+    // Fin d'une expédition coop, vue par l'hôte : le même résumé qu'en solo, sa part du butin,
+    // ses nouvelles fiches et ses échos (page rechargée : le filet de sécurité a arrêté la partie).
+    await page.reload();
+    await page.waitForFunction(() => typeof coopEndHtml === 'function' && !!$('#modalCard'));
+    await page.evaluate(() => {
+      startGame();
+      const mina = new Player(),
+        ranked = [];
+      for (let i = 0; i < 400 && ranked.length < 3; i++) if (echoMeta(i).rank > 0) ranked.push(i);
+      Object.assign(mina, { name: 'Mina', coopId: 1, gold: 1420 });
+      Object.assign(game.player, { name: 'Aube', coopId: 0, gold: 1640, echoes: ranked });
+      Object.assign(game.stats, { kills: 87, bosses: 1, time: 754, damage: 48210 });
+      Object.assign(game, {
+        coopPlayers: [game.player, mina],
+        floor: 4,
+        pacts: ['hordes'],
+        paused: true,
+        coopEnd: { cash: true, id: 'capture-coop', gold: [1640, 1420], floor: 4 },
+        coopNews: { id: 'capture-coop', names: ['Gargouille', 'Chevalier Corrompu'] },
+      });
+      coop = { local: 0, active: false };
+      showModal(coopEndHtml(game.coopEnd, true));
+    });
+    await shot('35-fin-coop');
+
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
       `${shots.length} captures enregistrées dans ${path.relative(ROOT, outDir) || '.'}/`,
