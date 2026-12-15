@@ -66,6 +66,7 @@ function loop(t) {
   soundFrame();
   controlFrame();
   touchFrame();
+  rumbleFrame();
   if (coop?.active) {
     coopFrame(t);
     return;

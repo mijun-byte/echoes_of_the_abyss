@@ -314,7 +314,7 @@ function options() {
     slider = ([id, label]) =>
       `<label class="volume-row" for="${id}"><span>${label}</span><input id="${id}" type="range" min="0" max="100" step="5" value="${volumeSetting(id)}"><output id="${id}Out" for="${id}">${volumeSetting(id)} %</output></label>`;
   showModal(
-    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select>${touchOptionsHtml()}</div><div class="custom-actions"><button id="controlsOpt">Commandes : clavier et manette</button><button id="transferOpt">Sauvegarde : exporter ou importer</button></div><button id="saveOpt" class="btn-primary">Enregistrer</button>`,
+    `<div class="eyebrow">Réglages</div><h2>Options</h2><div class="options-list"><fieldset class="sound-options"><legend>Son</legend>${VOLUME_OPTIONS.map(slider).join('')}<p class="option-note">Sons et ambiances sont créés en direct par le jeu. Ils se coupent quand l’onglet n’est pas affiché.</p></fieldset><label><input id="shakeOpt" type="checkbox" ${st.shake ? 'checked' : ''}> Tremblements et arrêts sur image à l’impact</label><label><input id="flashOpt" type="checkbox" ${st.flashes ? 'checked' : ''}> Flashs lumineux pendant les transformations</label><label for="qualityOpt">Qualité des effets</label><select id="qualityOpt"><option value="high" ${st.quality !== 'low' ? 'selected' : ''}>Haute : reflets d’eau, rayons de lumière, halos</option><option value="low" ${st.quality === 'low' ? 'selected' : ''}>Légère : pour les ordinateurs modestes</option></select>${rumbleOptionHtml()}${touchOptionsHtml()}</div><div class="custom-actions"><button id="controlsOpt">Commandes : clavier et manette</button><button id="transferOpt">Sauvegarde : exporter ou importer</button></div><button id="saveOpt" class="btn-primary">Enregistrer</button>`,
   );
   // Les volumes s'appliquent pendant le glissement et sont enregistrés au relâchement.
   for (const [id] of VOLUME_OPTIONS) {
@@ -340,6 +340,7 @@ function options() {
       ...($('#touchOpt')
         ? { touch: $('#touchOpt').value, touchSize: $('#touchSizeOpt').value }
         : {}),
+      ...($('#rumbleOpt') ? { vibration: $('#rumbleOpt').checked } : {}),
     });
   $('#saveOpt').onclick = () => {
     keep();

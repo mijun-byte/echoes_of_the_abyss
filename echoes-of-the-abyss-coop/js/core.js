@@ -124,6 +124,7 @@ const SETTINGS_DEFAULTS = {
   bindings: null, // null : touches par défaut (voir CONTROL_ACTIONS dans controls.js)
   touch: 'auto', // commandes tactiles : 'auto' (dès qu'on touche l'écran), 'on' ou 'off'
   touchSize: 'normal', // taille des commandes tactiles : 'small', 'normal' ou 'large'
+  vibration: true, // la manette (ou le téléphone) vibre quand le héros est touché
 };
 function settings() {
   if (!settingsCache) {

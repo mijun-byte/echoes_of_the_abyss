@@ -75,10 +75,17 @@ $('#mainMenu').addEventListener('click', e => {
   if (a === 'pacts') pactsMenu();
   if (a === 'records') recordsMenu();
 });
-window.addEventListener('blur', () => {
+function releaseAndPause() {
   for (const k of Object.keys(keys)) delete keys[k];
   mouse.down = mouse.right = false;
+  touchRelease();
   if (game && !game.paused) pauseMenu();
+}
+window.addEventListener('blur', releaseAndPause);
+// Sur téléphone, passer à une autre application ne retire pas toujours le focus de la page :
+// la partie se met aussi en pause (et s'enregistre) quand la page passe à l'arrière-plan.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') releaseAndPause();
 });
 window.addEventListener('pagehide', () => {
   if (game && !game.paused) saveRun();

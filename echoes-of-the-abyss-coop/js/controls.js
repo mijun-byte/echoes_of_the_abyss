@@ -259,6 +259,63 @@ function padRelease() {
   if (PAD.mouseDown) mouse.down = PAD.mouseDown = false;
   if (PAD.mouseRight) mouse.right = PAD.mouseRight = false;
 }
+/* ---------- Vibrations ---------- */
+// Une secousse brève quand le héros perd des points de vie : sur la manette si elle sait vibrer,
+// sinon sur le téléphone quand on joue au toucher (Android ; un iPhone ne vibre pas depuis une
+// page web). Plus le coup est fort, plus elle dure. Se coupe dans les options.
+const RUMBLE = { game: null, hp: null, until: 0 };
+/** L'appareil peut-il vibrer (manette branchée qui vibre, ou écran tactile qui vibre) ? */
+function rumbleSupported() {
+  const nav = globalThis.navigator;
+  return (
+    !!padConnected()?.vibrationActuator ||
+    (typeof nav?.vibrate === 'function' && (nav.maxTouchPoints > 0 || TOUCH.seen))
+  );
+}
+function rumble(strength, ms) {
+  if (!settings().vibration) return false;
+  const now = performance.now();
+  if (now < RUMBLE.until) return false; // une secousse à la fois
+  RUMBLE.until = now + ms + 40;
+  try {
+    const fx = padConnected()?.vibrationActuator?.playEffect?.('dual-rumble', {
+      duration: ms,
+      strongMagnitude: strength,
+      weakMagnitude: Math.min(1, strength + 0.2),
+    });
+    if (fx) {
+      fx.catch?.(() => {});
+      return true;
+    }
+    if (TOUCH.on && typeof navigator.vibrate === 'function')
+      return navigator.vibrate(Math.round(ms * 0.6)) !== false;
+  } catch {
+    // Vibration refusée par le navigateur : le jeu continue sans.
+  }
+  return false;
+}
+/** Lu à chaque image : compare les PV du héros (y compris en coop, côté invité). */
+function rumbleFrame() {
+  const p = game?.player;
+  if (!p || game !== RUMBLE.game) {
+    RUMBLE.game = game;
+    RUMBLE.hp = p ? p.hp : null;
+    return;
+  }
+  const max = p.maxHp || 100,
+    loss = (RUMBLE.hp ?? p.hp) - p.hp;
+  RUMBLE.hp = p.hp;
+  if (!(loss >= max * 0.02)) return;
+  const k = clamp(loss / max, 0, 1);
+  rumble(
+    clamp(0.35 + k * 2.5, 0.35, 1),
+    p.hp <= 0 ? 400 : Math.round(clamp(90 + k * 500, 90, 260)),
+  );
+}
+function rumbleOptionHtml() {
+  if (!rumbleSupported()) return '';
+  return `<label><input id="rumbleOpt" type="checkbox" ${settings().vibration ? 'checked' : ''}> Vibrations quand le héros est touché</label>`;
+}
 /** Lu à chaque image par la boucle du jeu. */
 function controlFrame() {
   const pad = padConnected();
