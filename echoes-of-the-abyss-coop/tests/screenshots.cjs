@@ -657,6 +657,33 @@ const server = createGameServer(
     await frames();
     await shot('36-arene');
 
+    // Le carnet de l'expédition du jour (l'horloge figée donne le dimanche 14 décembre 2025).
+    await page.evaluate(() => {
+      mainMenu();
+      const m = loadMeta(),
+        day = (date, best, tries, floor, result = 'death') => [
+          date,
+          { best, tries, floor, result },
+        ];
+      m.dailyStreakBest = 6;
+      m.dailyLog = Object.fromEntries([
+        day('2025-12-02', 9450, 3, 4),
+        day('2025-12-03', 12340, 2, 5, 'cash'),
+        day('2025-12-04', 8020, 1, 3),
+        day('2025-12-07', 15880, 4, 5),
+        day('2025-12-08', 7310, 1, 3),
+        day('2025-12-10', 6880, 2, 3),
+        day('2025-12-11', 10120, 2, 4),
+        day('2025-12-12', 11260, 1, 4, 'cash'),
+        day('2025-12-13', 4210, 1, 2),
+        day('2025-12-14', 13550, 2, 5),
+      ]);
+      m.daily = { date: '2025-12-14', ...m.dailyLog['2025-12-14'] };
+      localStorage.setItem(META, JSON.stringify(m));
+      dailyMenu();
+    });
+    await shot('37-carnet-du-jour');
+
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
       `${shots.length} captures enregistrées dans ${path.relative(ROOT, outDir) || '.'}/`,
