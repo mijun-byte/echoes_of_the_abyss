@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help}`,
 );
 
 let count = 0;
@@ -5151,6 +5151,175 @@ test('bestiary: the tab shows each known creature with its card, the others as s
   assert.match(el('#modalCard').innerHTML, /data-chronicle="bestiary"/);
   t.recordsMenu();
   assert.match(el('#modalCard').innerHTML, /data-chronicle="bestiary"/);
+});
+// ---------- Filet de sécurité ----------
+function safetyReset() {
+  t.SAFETY.log.length = 0;
+  t.SAFETY.fails.length = 0;
+  t.SAFETY.stopped = false;
+}
+function safetyClick(action) {
+  el('#modalCard').onclick({ target: { closest: () => ({ dataset: { safety: action } }) } });
+}
+test('safety net: a lone error is only noted, a repeated one stops the run and keeps the last save', () => {
+  safetyReset();
+  const g = fresh();
+  g.enterRoom(combatRooms(g, 1)[0]);
+  g.player.gold = 120;
+  t.saveRun();
+  const saved = storage.getItem(t.SAVE),
+    update = g.update;
+  // Une erreur isolée : notée, et la partie continue.
+  let boom = 1;
+  g.update = function (dt) {
+    if (boom-- > 0) throw new Error('écho brisé');
+    return update.call(this, dt);
+  };
+  t.loop(2000);
+  const time = g.stats.time || 0; // l'image en erreur n'a pas avancé le temps
+  t.loop(2016);
+  assert.ok(g.stats.time > time, 'la partie continue');
+  assert.equal(t.SAFETY.stopped, false);
+  assert.deepEqual(
+    [...t.SAFETY.log].map(e => [e.where, e.message, e.count]),
+    [['partie', 'écho brisé', 1]],
+  );
+  // Des erreurs espacées (moins de 12 en 1,5 s) : comptées, la partie continue.
+  g.update = () => {
+    throw new Error('écho brisé');
+  };
+  for (let i = 0; i < 20; i++) t.loop(3000 + i * 200);
+  assert.equal(t.SAFETY.stopped, false);
+  assert.equal(t.SAFETY.log.length, 1);
+  assert.equal(t.SAFETY.log[0].count, 21);
+  // Image après image : la partie s'arrête proprement.
+  for (let i = 0; i < t.SAFETY_LIMIT; i++) t.loop(9000 + i * 16);
+  assert.equal(t.SAFETY.stopped, true);
+  assert.ok(g.paused && g.broken);
+  const html = el('#modalCard').innerHTML;
+  assert.match(html, /L’abîme a vacillé/);
+  assert.match(html, /Ta dernière sauvegarde est intacte/);
+  assert.match(html, /data-safety="resume" class="btn-primary">Reprendre la sauvegarde/);
+  assert.match(html, /data-safety="menu">Menu principal/);
+  assert.match(html, /safety-detail">écho brisé/);
+  // Plus rien n'est enregistré : la dernière sauvegarde reste intacte.
+  g.player.gold = 999;
+  t.saveRun();
+  assert.equal(storage.getItem(t.SAVE), saved);
+  // L'image ne tourne plus tant que le filet est affiché.
+  let calls = 0;
+  g.update = g.draw = () => calls++;
+  t.loop(12000);
+  assert.equal(calls, 0);
+  // Reprendre : la sauvegarde revient et la partie repart.
+  safetyClick('resume');
+  assert.equal(t.SAFETY.stopped, false);
+  assert.notEqual(t.game, g);
+  assert.equal(t.game.player.gold, 120);
+  const resumed = t.game.stats.time || 0;
+  t.loop(12016);
+  t.loop(12032);
+  assert.ok(t.game.stats.time > resumed);
+});
+test('safety net: an unreadable save is kept as it was, and the panel offers the menu', () => {
+  safetyReset();
+  fresh();
+  const raw = JSON.stringify({ version: 2, runId: 'ancienne', floor: 3, player: null, rooms: [] });
+  storage.setItem(t.SAVE, raw);
+  t.mainMenu();
+  t.safeContinue();
+  // Sans le filet, cette sauvegarde aurait été remplacée par une expédition neuve.
+  assert.equal(storage.getItem(t.SAVE), raw);
+  assert.equal(t.SAFETY.stopped, true);
+  const html = el('#modalCard').innerHTML;
+  assert.match(html, /Cette sauvegarde n’a pas pu être reprise/);
+  assert.doesNotMatch(html, /data-safety="resume"/);
+  assert.match(html, /data-safety="menu" class="btn-primary">Menu principal/);
+  assert.ok(
+    t.SAFETY.log.some(e => e.where === 'reprise'),
+    'erreur de reprise notée',
+  );
+  assert.match(html, /safety-detail">Cannot read properties of null/);
+  safetyClick('menu');
+  assert.equal(t.game, null);
+  assert.equal(t.SAFETY.stopped, false);
+  assert.equal(storage.getItem(t.SAVE), raw);
+});
+test('safety net: sound errors never stop the run, coop offers to leave, the report hides file addresses', () => {
+  safetyReset();
+  const g = fresh(),
+    sound = sandbox.soundFrame;
+  sandbox.soundFrame = () => {
+    throw new Error('son muet');
+  };
+  try {
+    for (let i = 0; i < 40; i++) t.loop(20000 + i * 16);
+  } finally {
+    sandbox.soundFrame = sound;
+  }
+  assert.equal(t.SAFETY.stopped, false);
+  assert.deepEqual(
+    [...t.SAFETY.log].map(e => [e.where, e.count]),
+    [['son', 40]],
+  );
+  assert.ok(g.stats.time > 0.5, 'la partie a continué');
+  // Coop : une erreur répétée propose de quitter la partie, sans reprise.
+  safetyReset();
+  fresh();
+  const frame = sandbox.coopFrame,
+    leave = sandbox.coopDisconnect;
+  let left = 0;
+  t.coop = { active: true, role: 'host' };
+  sandbox.coopFrame = () => {
+    throw new Error('salon brisé');
+  };
+  sandbox.coopDisconnect = () => {
+    left++;
+    t.coop = null;
+  };
+  try {
+    for (let i = 0; i < t.SAFETY_LIMIT; i++) t.loop(30000 + i * 16);
+    const html = el('#modalCard').innerHTML;
+    assert.match(html, /interrompu la partie coop/);
+    assert.doesNotMatch(html, /data-safety="resume"/);
+    assert.match(html, /data-safety="menu" class="btn-primary">Quitter la partie/);
+    safetyClick('menu');
+    assert.equal(left, 1);
+  } finally {
+    sandbox.coopFrame = frame;
+    sandbox.coopDisconnect = leave;
+    t.coop = null;
+  }
+  // Le rapport : version, partie, erreurs comptées, sans adresse de fichier de l'appareil.
+  safetyReset();
+  fresh();
+  sandbox.location = { href: 'file:///Users/quelqu-un/Jeux/abysse/index.html' };
+  sandbox.ABYSS_BUILD = 'version-test';
+  try {
+    const err = new Error('pierre fendue');
+    err.stack =
+      'Error: pierre fendue\n    at Enemy.update (file:///Users/quelqu-un/Jeux/abysse/js/entities.js?v=x:10:5)';
+    t.safetyNote(err, 'partie');
+    t.safetyNote(err, 'partie'); // la même erreur, déjà notée
+    t.safetyNote(new Error('pierre fendue'), 'partie');
+    const report = t.safetyReport();
+    assert.match(report, /^Echoes of the Abyss — rapport de problème\nVersion : version-test\n/);
+    assert.match(report, /\nPartie : solo · étage 1 · salle \w+ \(\d+,\d+\) · \d+ créature/);
+    assert.match(
+      report,
+      /Dans la mise à jour de la partie \(×2\) : pierre fendue\nError: pierre fendue\n {4}at Enemy\.update \(js\/entities\.js\?v=x:10:5\)/,
+    );
+    assert.doesNotMatch(report, /quelqu-un|file:/);
+  } finally {
+    delete sandbox.location;
+    delete sandbox.ABYSS_BUILD;
+  }
+  // L'aide propose le rapport seulement si le jeu a noté un problème.
+  t.help();
+  assert.match(el('#modalCard').innerHTML, /<h3>Un problème \?<\/h3>/);
+  safetyReset();
+  t.help();
+  assert.doesNotMatch(el('#modalCard').innerHTML, /Un problème \?/);
 });
 test('coop without network says so at once and opens no connection', () => {
   const opened = [],

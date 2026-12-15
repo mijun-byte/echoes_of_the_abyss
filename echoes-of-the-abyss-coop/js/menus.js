@@ -366,7 +366,9 @@ function help() {
  <h3>Pactes et expédition du jour</h3><p>Les pactes rendent l’abîme plus cruel et augmentent l’or, les éclats et le score. L’expédition du jour propose le même donjon à tout le monde, sans achats permanents : compare ton score avec tes amis.</p>
  <h3>Pouvoirs et sorts</h3><p>Chaque gardien vaincu t’offre son pouvoir : ${keyHtml('soul1')}, ${keyHtml('soul2')}, ${keyHtml('soul3')} pour choisir, clic droit pour lancer. Sorts achetés : ${keyHtml('fireball')} boule de feu, ${keyHtml('lightning')} foudre, ${keyHtml('earth')} terre. Feu puis foudre : surcharge. Terre puis laser : +25% de dégâts. Après un gardien, encaisse ton or ou poursuis la descente ; la mort fait perdre l’or non encaissé.</p>
 ${globalThis.navigator?.serviceWorker?.controller ? '<h3>Sans réseau</h3><p>Le jeu est gardé sur cet appareil : il s’ouvre et se joue même sans réseau (pratique une fois installé sur l’écran d’accueil). La coop, elle, a besoin d’Internet. En ligne, la dernière version arrive toute seule.</p>' : ''}
+${SAFETY.log.length ? '<h3>Un problème ?</h3><div class="safety"><p>Le jeu a noté un problème pendant cette session. Le rapport aide le créateur à le corriger : il contient la version, l’appareil et l’erreur, rien d’autre.</p><button id="safetyCopy" class="button-quiet">Copier le rapport pour le créateur</button><p class="safety-status" role="status"></p></div>' : ''}
  <p><a href="CREDITS-IMAGES.html" target="_blank" rel="noopener">Crédits des images et polices</a></p><div class="custom-actions"><button id="replayTutorial">Revoir l’entraînement</button><button id="closeHelp">Retour</button></div>`);
+  if (SAFETY.log.length) $('#safetyCopy').onclick = safetyCopy;
   $('#closeHelp').onclick = () => hideModal();
   $('#replayTutorial').onclick = () => startGame({ tutorial: true });
 }

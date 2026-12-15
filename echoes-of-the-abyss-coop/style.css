@@ -1506,6 +1506,52 @@ table.runs i {
   font-size: 14px;
   color: #b8c7ce;
 }
+/* ---------- Filet de sécurité (erreur inattendue) ---------- */
+.safety .safety-detail {
+  margin: 12px auto;
+  max-width: 560px;
+  max-height: 5.4em;
+  overflow: auto;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ruby);
+  background: rgba(224, 70, 110, 0.1);
+  color: #f2b8c6;
+  font:
+    12px/1.45 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.safety > [data-safety='copy'],
+.safety #safetyCopy {
+  display: block;
+  margin: 12px auto 0;
+}
+.safety .safety-status {
+  min-height: 1.4em;
+  margin: 8px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.safety .safety-report {
+  display: block;
+  width: 100%;
+  min-height: 130px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: rgba(5, 10, 18, 0.8);
+  color: var(--text);
+  font:
+    11px/1.4 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  resize: vertical;
+}
+
 /* ---------- Bestiaire (Chroniques et profil) ---------- */
 /* Une fiche par créature : portrait dessiné par le jeu, victoires en ambre, dégâts en rubis.
    Les fiches à découvrir restent des silhouettes. --biome est la couleur du biome. */

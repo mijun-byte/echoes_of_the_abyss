@@ -62,7 +62,7 @@ $('#mainMenu').addEventListener('click', e => {
   let a = e.target.closest?.('[data-action]')?.dataset.action;
   // Un nouveau joueur commence par l'entraînement guidé (passable).
   if (a === 'new') startGame(tutorialWanted() ? { tutorial: true } : {});
-  if (a === 'continue') continueRun();
+  if (a === 'continue') safeContinue(); // filet de sécurité : une sauvegarde illisible reste intacte
   if (a === 'options') options();
   if (a === 'help') help();
   if (a === 'meta') metaMenu();

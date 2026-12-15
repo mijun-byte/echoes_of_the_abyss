@@ -17,6 +17,7 @@ const VERSIONED = [
   'style.css',
   'coop-config.js',
   'js/core.js',
+  'js/safety.js',
   'js/data.js',
   'js/audio.js',
   'js/rooms.js',

@@ -65,24 +65,29 @@ function startGame(opts = {}) {
 }
 function loop(t) {
   requestAnimationFrame(loop);
-  soundFrame();
-  controlFrame();
-  touchFrame();
-  rumbleFrame();
+  // Filet de sécurité (safety.js) : une étape en erreur est notée sans couper l'image ;
+  // si la partie elle-même échoue image après image, elle s'arrête proprement.
+  safely('son', soundFrame);
+  safely('commandes', controlFrame);
+  safely('tactile', touchFrame);
+  safely('vibration', rumbleFrame);
+  if (SAFETY.stopped) return;
   if (coop?.active) {
-    coopFrame(t);
+    if (!safely('coop', coopFrame, t)) safetyFail(t);
     return;
   }
   let dt = Math.min(0.033, (t - last) / 1000);
   last = t;
   if (game) {
+    let ok = true;
     if (game.hitstop > 0 && !game.paused && settings().shake) game.hitstop -= dt;
     else {
       game.hitstop = 0;
-      game.update(dt);
+      ok = safely('partie', () => game.update(dt));
     }
-    game.draw();
-  } else drawMenuScene(t);
+    if (game) ok = safely('image', () => game.draw()) && ok;
+    if (!ok) safetyFail(t);
+  } else safely('menu', drawMenuScene, t);
 }
 /** Plafonds des effets éphémères (particules, textes flottants) dans une même salle. */
 const MAX_PARTICLES = 2400,
@@ -471,7 +476,8 @@ Game.prototype.grantSoul = function (k) {
   queueMicrotask(() => saveRun());
 };
 function saveRun() {
-  if (coop?.active || !game || game.player.hp <= 0) return;
+  // game.broken : partie arrêtée par le filet de sécurité, la dernière sauvegarde reste intacte.
+  if (coop?.active || !game || game.player.hp <= 0 || game.broken) return;
   const p = { ...game.player, weapon: { ...game.player.weapon } };
   const serialDrop = d => ({ ...d, item: d.item ? d.item[0] : undefined });
   const rooms = [...game.rooms.entries()].map(([key, r]) => [
