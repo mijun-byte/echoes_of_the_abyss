@@ -14,3 +14,4 @@ Elle n'est jamais fusionnée dans `main` et peut être supprimée sans risque.
 - `amelioration-7/` : partager son expédition (fin de l'expédition du jour, meilleur score du jour, encaissement, téléphone).
 - `amelioration-8/` : fin d'expédition coop (résumé de l'hôte, invité après le partage dans la vraie partie à deux navigateurs, téléphone).
 - `amelioration-9/` : arène d'entraînement (boutons du bestiaire, vagues de gargouilles, pause, fin avec record, duel contre un gardien, victoire, téléphone).
+- `amelioration-10/` : carnet de l'expédition du jour (carnet de référence, série qui attend au menu, fin qui annonce le 4ᵉ jour, menu et carnet après la partie, téléphone).
