@@ -62,8 +62,8 @@ function withSeed(key, fn) {
     Math.random = prev;
   }
 }
-function todayKey() {
-  const d = new Date();
+/** Une date du calendrier local, « AAAA-MM-JJ ». */
+function dayKey(d) {
   return (
     d.getFullYear() +
     '-' +
@@ -71,6 +71,10 @@ function todayKey() {
     '-' +
     String(d.getDate()).padStart(2, '0')
   );
+}
+/** Aujourd'hui. L'heure vient de Date.now, que les tests et les captures peuvent figer. */
+function todayKey() {
+  return dayKey(new Date(Date.now()));
 }
 const scoreFmt = n => Math.floor(n || 0).toLocaleString('fr-FR');
 /**
