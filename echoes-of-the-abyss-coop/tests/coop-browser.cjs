@@ -79,8 +79,8 @@ const server = createGameServer(
       localStorage.setItem(__test.SAVE, 'solo-guest-must-survive');
     });
     for (const [page, name] of [
-      [host, 'Joah'],
-      [guest, 'Pote'],
+      [host, 'Aube'],
+      [guest, 'Mina'],
     ]) {
       await page.locator('[data-action=coop]').click();
       await page.locator('#coopName').fill(name);
@@ -89,7 +89,7 @@ const server = createGameServer(
     await host.locator('#coopCreate').click();
     await host.waitForSelector('.coop-code');
     assert.equal(await host.locator('.coop-player-card').count(), 2);
-    assert.match(await host.locator('.coop-lobby').innerText(), /Joah[\s\S]*Emplacement libre/);
+    assert.match(await host.locator('.coop-lobby').innerText(), /Aube[\s\S]*Emplacement libre/);
     assert.match(await host.locator('.coop-lobby').innerText(), /Joueurs 1 \/ 2/);
     const code = await host.locator('.coop-code').innerText();
     await guest.locator('#coopCode').fill(code);
@@ -99,22 +99,22 @@ const server = createGameServer(
       () => document.querySelectorAll('.coop-player-card.connected').length === 2,
     );
     assert.equal(await host.locator('.coop-player-card.connected').count(), 2);
-    assert.match(await host.locator('.coop-lobby').innerText(), /Joah[\s\S]*Pote/);
+    assert.match(await host.locator('.coop-lobby').innerText(), /Aube[\s\S]*Mina/);
     assert.ok(await host.locator('#coopStart').isDisabled());
     // Étape 5 : discussion dans le salon, dans les deux sens.
     await host.waitForFunction(() =>
-      /Pote a rejoint le salon/.test(document.getElementById('coopChatLog').innerText),
+      /Mina a rejoint le salon/.test(document.getElementById('coopChatLog').innerText),
     );
-    await guest.locator('#coopChatInput').fill('Salut <b>Joah</b> !');
+    await guest.locator('#coopChatInput').fill('Salut <b>Aube</b> !');
     await guest.locator('#coopChatInput').press('Enter');
     await host.waitForFunction(() =>
-      /Pote Salut <b>Joah<\/b> !/.test(document.getElementById('coopChatLog').innerText),
+      /Mina Salut <b>Aube<\/b> !/.test(document.getElementById('coopChatLog').innerText),
     );
     assert.equal(await host.locator('#coopChatLog b').count(), 1, 'le texte n’est pas du HTML');
     await host.locator('#coopChatInput').fill('On descend ?');
     await host.locator('#coopChatForm button').click();
     await guest.waitForFunction(() =>
-      /Joah On descend \?/.test(document.getElementById('coopChatLog').innerText),
+      /Aube On descend \?/.test(document.getElementById('coopChatLog').innerText),
     );
     assert.equal(await guest.locator('#coopChatInput').inputValue(), '');
     // Un brouillon reste dans la case quand le salon se redessine.
@@ -136,14 +136,14 @@ const server = createGameServer(
     await host.waitForFunction(
       () => document.querySelectorAll('.coop-player-card.connected').length === 1,
     );
-    assert.match(await host.locator('#coopChatLog').innerText(), /Tu as retiré Pote du salon/);
+    assert.match(await host.locator('#coopChatLog').innerText(), /Tu as retiré Mina du salon/);
     assert.match(
       await host.locator('.coop-code').innerText(),
       new RegExp(code),
       'le salon reste ouvert',
     );
     await guest.waitForTimeout(450); // fin de l'interdiction de revenir (réduite pour le test)
-    await guest.locator('#coopName').fill('Pote');
+    await guest.locator('#coopName').fill('Mina');
     await guest.locator('#coopServer').fill(ws);
     await guest.locator('#coopCode').fill(code);
     await guest.locator('#coopJoin').click();
