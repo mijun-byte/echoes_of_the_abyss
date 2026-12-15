@@ -41,7 +41,7 @@
   ];
   let status = document.getElementById('bootStatus');
   try {
-    let version = '20261225-fin-coop';
+    let version = '20261226-arene';
     if (location.protocol !== 'file:') {
       const response = await fetch('build.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('manifest');

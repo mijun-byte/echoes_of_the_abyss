@@ -2,7 +2,17 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : une vraie fin d’expédition en coop
+## Dernière mise à jour : l’arène d’entraînement
+
+Dans le bestiaire (menu « Chroniques et profil », onglet Bestiaire), chaque fiche déjà découverte a maintenant un bouton **Affronter dans l’arène**. On y affronte une créature ou un gardien dans le décor de son biome, mais avec sa force du premier étage : de quoi apprendre ses attaques sans rien risquer.
+
+- **Une créature** : des vagues sans fin, de plus en plus fournies (une créature, puis deux, puis trois). Dès la 4e vague, l’une d’elles est une élite ; dès la 6e, cette élite a en plus un affixe. Ton record : le plus de vagues vaincues.
+- **Un gardien** : un duel chronométré. Ton record : ta victoire la plus rapide. Une victoire sans prendre un seul coup est saluée.
+- **La pause** (Échap) permet de reprendre, de recommencer l’arène ou de la quitter. À la fin, tu recommences ou tu reviens au bestiaire, où ton record s’affiche sous la fiche.
+
+L’arène ne compte pas : ni or, ni objet, ni expérience, ni défi, ni chronique, et ton bestiaire ne change pas. Ton expédition en cours reste intacte : « Continuer » la reprend comme avant. Seuls les records de l’arène sont gardés, dans un nouveau champ facultatif du profil (vide par défaut) : les anciennes sauvegardes marchent telles quelles. L’arène se joue seul (le bouton n’apparaît pas en coop). Rien à redéployer sur Render.
+
+## Mise à jour : une vraie fin d’expédition en coop
 
 En coop, la fin d’une expédition tenait en deux lignes. Chacun des deux joueurs a maintenant le même résumé qu’en solo :
 
@@ -463,7 +473,7 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**221 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **16 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, jusqu’à l’écran de fin de chacun, les parties du robot joueur, le jeu gardé sur l’appareil puis ouvert sans réseau, le bestiaire illustré, le filet de sécurité et le partage d’une expédition.
+**226 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **17 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, jusqu’à l’écran de fin de chacun, les parties du robot joueur, le jeu gardé sur l’appareil puis ouvert sans réseau, le bestiaire illustré, le filet de sécurité, le partage d’une expédition et l’arène d’entraînement.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
@@ -486,6 +496,8 @@ Pour le filet de sécurité (`tests/safety-browser.cjs`) : une erreur isolée la
 Pour le partage (`tests/share-browser.cjs`) : le texte résume l’expédition (score, étage, gardiens et créatures au singulier comme au pluriel, durée, pactes) ; celui de l’expédition du jour donne la date et un lien qui ouvre l’expédition du jour, sans les autres paramètres de l’adresse ; un jeu ouvert depuis le disque n’ajoute aucun lien. Dans un vrai navigateur, une chute, une expédition du jour et un encaissement sont copiés (texte lu dans le presse-papiers), ou affichés et sélectionnés si la copie est refusée ; le meilleur score du jour se partage plus tard ; un lien `?jour` ouvre l’expédition du jour ; sur téléphone, la feuille de partage du système s’ouvre, et rien de plus si le joueur la ferme.
 
 Pour la fin d’expédition coop : chaque joueur voit le résumé, sa part du butin et ses propres nouvelles fiches, une seule fois comptées même si la fin arrive plusieurs fois ; si vous tombez ensemble, l’or perdu ; si le stockage est indisponible, rien n’est annoncé ni partagé avant « Réessayer ». Dans la vraie partie à deux navigateurs, l’hôte et l’invité ont chacun leur résumé et leur fiche du gardien vaincu, et l’invité partage le texte d’une expédition à deux, avec le lien du jeu.
+
+Pour l’arène (`tests/arena-browser.cjs`) : seules les fiches déjà vaincues ont le bouton ; une arène inconnue, pas encore gagnée ou demandée en coop est refusée. La créature a la force du premier étage dans le décor de son biome, et chaque créature du jeu peut s’y entraîner, élite et affixe compris. Les vagues grossissent (1, 2, 3, puis 3), avec une élite dès la 4e et un affixe dès la 6e. Rien n’est gagné (or, objets, expérience, défis), la sauvegarde de l’expédition reste identique au caractère près et seul le record change dans le profil. Le duel garde le temps le plus court, montre les PV restants du gardien en cas de défaite et n’ouvre aucun portail. Dans un vrai navigateur : vagues, pause, fin, retour au bestiaire avec le record, duel gagné, puis « Continuer » reprend l’expédition d’avant ; sur téléphone, le bouton se touche et l’arène tient à l’écran.
 
 Pour la coop : la différence d’état est comparée à l’état complet sur des centaines de cas tirés au hasard et sur une vraie partie (l’invité reconstruit exactement l’état de l’hôte) ; une différence abîmée ou hostile est refusée sans rien casser ; le mouvement anticipé suit au millième près celui de l’hôte, dash, murs et rochers compris ; un ancien partenaire reçoit toujours l’état complet. Avec deux vrais navigateurs et un vrai serveur : discussion dans le salon et en jeu (le texte n’est jamais lu comme du HTML), retrait puis retour de l’invité, 250 ms de retard simulé, coupure de l’invité (première tentative ratée, la suivante réussit), coupure de l’hôte, puis toute la suite d’une partie coop (butin, combat, réanimation, gardien, encaissement). Le serveur a 9 tests : jeton secret, discussion, retrait, reprise à temps ou trop tard, ancienne connexion remplacée, anciens clients inchangés.
 
@@ -514,6 +526,7 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/profile.js` | Statistiques de profil cumulées (dont les victoires par créature) et leur écran |
 | `js/codex.js` | Bestiaire illustré : fiches, portraits, conseils (`CODEX_TIPS`, `GUARDIAN_TIPS`) |
 | `js/share.js` | Partager une expédition : texte, feuille de partage ou copie, lien `?jour` |
+| `js/arena.js` | L’arène d’entraînement : vagues, duel chronométré, records (`ARENA`) |
 | `js/render-world.js` | Décor, vitraux, éclairage (calculé au quart de la taille), atmosphère, mini-carte, taille des textes dessinés |
 | `js/render-creatures.js` | `CREATURE_ART`, accessoires, armes tenues |
 | `js/render-looks.js` | Le personnage : silhouettes, tenues, vue qui pivote |
@@ -547,9 +560,9 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 221 contrôles de logique, sans dépendance.
+- `npm run test:logic` : seulement les 226 contrôles de logique, sans dépendance.
 - `ABYSS_AUTOPLAY_FLOORS=20 node tests/autoplay-browser.cjs` : une longue partie du robot joueur (20 étages, puis 10 grands étages avec six pactes), environ dix minutes. `ABYSS_AUTOPLAY_SEED=3` (ou un autre nombre) change le tirage.
-- `npm run screenshots` : 35 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil, discussion du salon, fiches du bestiaire, filet de sécurité et fin d’expédition coop).
+- `npm run screenshots` : 36 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil, discussion du salon, fiches du bestiaire, filet de sécurité, fin d’expédition coop et arène).
 - `npm run format` : remet en forme le code avec Prettier.
 
 **Ajouter une action au clavier.** Dans `js/controls.js`, ajoute une ligne à `CONTROL_ACTIONS` : identifiant, nom affiché, touche « canonique » et touches par défaut. Le jeu lit toujours `keys[touche canonique]` : les touches choisies par le joueur (et la manette) sont traduites vers elle, ce qui ne change rien pour la coop. `keyName('identifiant')` donne le nom de la touche à afficher.
