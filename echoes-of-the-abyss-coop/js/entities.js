@@ -989,6 +989,11 @@ class Enemy {
     game.stats.kills++;
     // Les gardiens sont comptés à part (stats.bosses, stats.guardians).
     if (this.elite && !(this instanceof Boss)) game.stats.elites = (game.stats.elites || 0) + 1;
+    // Bestiaire : victoires par type de créature (les gardiens sont dans stats.guardians).
+    if (!(this instanceof Boss) && ENEMY[this.type]) {
+      const creatures = (game.stats.creatures = game.stats.creatures || {});
+      creatures[this.type] = (creatures[this.type] || 0) + 1;
+    }
     if (this.lastHitWeapon) {
       game.stats.weaponKills = game.stats.weaponKills || {};
       game.stats.weaponKills[this.lastHitWeapon] =

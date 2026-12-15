@@ -37,6 +37,7 @@ function profileOf(m = loadMeta()) {
   p.guardians = counts(raw.guardians); // numéro du gardien → victoires
   p.echoes = counts(raw.echoes); // identifiant d'écho → fois choisi
   p.weapons = counts(raw.weapons); // type d'arme → créatures vaincues
+  p.creatures = counts(raw.creatures); // type de créature → victoires (bestiaire)
   p.coopIds = Array.isArray(raw.coopIds)
     ? raw.coopIds.filter(id => typeof id === 'string').slice(-20)
     : [];
@@ -69,6 +70,7 @@ function profileAdd(m, g, result, opts = {}) {
   p.wares += Math.floor(s.wares || 0);
   for (const [k, n] of Object.entries(s.guardians || {})) add(p.guardians, k, n);
   for (const [k, n] of Object.entries(s.weaponKills || {})) add(p.weapons, k, n);
+  for (const [k, n] of Object.entries(s.creatures || {})) if (ENEMY[k]) add(p.creatures, k, n);
   for (const i of me?.echoes || []) {
     const e = echoMeta(i);
     if (!e.id) continue;
