@@ -39,6 +39,12 @@ Les étapes 2 à 6 restent à réaliser. Les couleurs et accessoires sont déjà
 - **Chat et expulsion dans le salon** : faits (chat aussi en jeu avec Entrée). L’étape 3 « salons » est donc complète.
 - Serveur : protocole 2 conservé, fonctions annoncées ; **à redéployer sur Render** pour activer chat, expulsion et reconnexion.
 
+## État de livraison — améliorations après l’étape 5 (sans 3D)
+
+- **Jeu au doigt** (téléphone et tablette) : fait. Deux sticks, visée automatique, boutons, réglages, interface compacte, installation sur l’écran d’accueil.
+- **Fluidité** : faite. Le fond des salles était déjà mis en cache ; la mesure a montré que l’éclairage faisait l’essentiel du travail de chaque image. Calculé au quart de la taille, il coûte 2,5 à 2,8 fois moins, sans différence visible. Le point « rendu mis en cache » de l’étape 4 est donc traité.
+- **Confort** : textes de salle agrandis sur petit écran, vibrations (manette, téléphone Android), pause et sauvegarde quand la page passe à l’arrière-plan.
+
 ## Reprendre sans clé USB
 
 Le dépôt contient le code, les images et les tests. Cloner sur le disque interne, puis ouvrir son sous-dossier `echoes-of-the-abyss-coop` dans l’éditeur :

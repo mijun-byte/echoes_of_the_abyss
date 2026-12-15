@@ -2,7 +2,19 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : jouer sur téléphone et tablette
+## Dernière mise à jour : plus fluide, plus lisible sur petit écran
+
+Le jeu demande beaucoup moins de calcul à chaque image et se lit mieux sur un téléphone.
+
+- **Une image 2,5 à 2,8 fois moins coûteuse.** L’éclairage (l’obscurité et les halos de lumière) faisait l’essentiel du travail de chaque image. Il est maintenant calculé sur une image quatre fois plus petite, puis étiré : à l’œil, rien ne change (écart moyen inférieur à 0,1 sur 255). Mesuré avec un processeur ralenti quatre fois, comme celui d’un téléphone : une salle de 9 créatures passe de 9,8 à 3,5 millisecondes par image, une salle de 40 créatures de 15,6 à 6,3. Les téléphones, tablettes et vieux ordinateurs gagnent en fluidité et en batterie.
+- **Textes de la salle lisibles sur téléphone.** Les noms des échos sur les autels, « Agir · Ouvrir » près d’un coffre, le nom d’un objet au sol, les dégâts, les prix et le bandeau de l’épreuve grossissent quand l’image du jeu est affichée en petit (jusqu’à 1,6 fois). Sur un écran d’ordinateur, rien ne change.
+- **Épreuve de la cloche sur téléphone** : le bandeau du sablier passe sous les boutons Plein écran, Sac et Pause au lieu d’être caché dessous.
+- **Vibrations** : la manette (si elle sait vibrer) ou le téléphone (Android) vibre brièvement quand ton personnage est touché, plus longtemps pour un gros coup ou une chute. Une égratignure ne vibre pas. La case « Vibrations quand le héros est touché », dans les Options, les coupe ; elle n’apparaît que si ton appareil sait vibrer. Un iPhone ne peut pas vibrer depuis une page web.
+- **Pause sûre quand tu quittes le jeu** : passer à une autre application, recevoir un appel ou éteindre l’écran met la partie en pause et l’enregistre, y compris sur iPhone, où ce n’était pas garanti. Les doigts posés sont relâchés : ton personnage ne repart pas tout seul à ton retour.
+
+Un réglage s’ajoute (vibrations, activées par défaut) ; tes sauvegardes et tes autres réglages restent intacts. Rien à redéployer sur Render.
+
+## Mise à jour : jouer sur téléphone et tablette
 
 Le jeu se joue maintenant au doigt. Ouvre le lien sur un téléphone ou une tablette, tourne l’appareil à l’horizontale : des commandes apparaissent dès que tu touches l’écran.
 
@@ -364,7 +376,7 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**201 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **10 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles sur un téléphone simulé, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+**202 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **11 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
@@ -373,6 +385,8 @@ Pour le combat : chaque créature au corps à corps prend son élan avant de fra
 Pour le contenu : les dix nouveaux échos ont chacun leur contrôle (condition des échos liés, rareté des légendaires mesurée sur des milliers de tirages, effet en jeu, ordre de sauvegarde inchangé, état coop) ; les trois événements aussi (apparition, achats, victoire et échec de l’épreuve, pièges du reliquaire, sauvegarde au milieu, coop) ; les silhouettes et tenues sont dessinées sous les huit angles sans erreur ; la taille du donjon change bien le nombre de salles et de créatures, reste sous la limite de 30 salles de la coop et se reprend depuis une sauvegarde ; les réglages du salon sont testés avec deux vrais navigateurs (l’invité les voit et doit se redéclarer prêt) ; le profil s’additionne d’une expédition à l’autre et une partie coop n’y compte qu’une fois.
 
 Pour l’écran tactile : un téléphone simulé (844 × 390) reçoit de vrais touchers, à un ou deux doigts. Le stick gauche donne les 8 directions et suit le pouce ; poser un doigt à droite vise et frappe la créature la plus proche, le faire glisser vise à la main ; un toucher très bref frappe quand même ; Dash montre sa recharge ; Agir s’allume près d’un objet et le ramasse ; Pouvoir et Arme n’apparaissent que s’ils servent ; Sac et Pause cachent les commandes et relâchent tout ; en hauteur, la partie se met en pause ; les réglages sont enregistrés avec les autres ; la souris ou le clavier reprennent la main. Le menu et la pause tiennent sans défiler, le manifeste d’installation et ses icônes sont valides. Sur ordinateur, les 32 captures restent identiques (seul le code de sauvegarde contient les deux nouveaux réglages).
+
+Pour la fluidité : l’éclairage allégé est comparé à l’ancien sur les 32 captures du jeu ; l’écart ne dépasse jamais 2 sur 255 pour un point de l’image, ce qui est invisible (seul le code de sauvegarde change, avec le nouveau réglage). Le temps de chaque image est mesuré avec un processeur ralenti quatre fois. Sur un téléphone simulé : les textes grossissent selon la taille de l’image, le bandeau de l’épreuve passe sous les boutons du haut, un vrai coup fait vibrer (une égratignure non), la case des Options coupe les vibrations et le choix est enregistré avec les autres réglages, et cacher la page met la partie en pause, l’enregistre et relâche le doigt posé sur le stick. Sur ordinateur aussi, cacher l’onglet met en pause et enregistre.
 
 Pour la coop : la différence d’état est comparée à l’état complet sur des centaines de cas tirés au hasard et sur une vraie partie (l’invité reconstruit exactement l’état de l’hôte) ; une différence abîmée ou hostile est refusée sans rien casser ; le mouvement anticipé suit au millième près celui de l’hôte, dash, murs et rochers compris ; un ancien partenaire reçoit toujours l’état complet. Avec deux vrais navigateurs et un vrai serveur : discussion dans le salon et en jeu (le texte n’est jamais lu comme du HTML), retrait puis retour de l’invité, 250 ms de retard simulé, coupure de l’invité (première tentative ratée, la suivante réussit), coupure de l’hôte, puis toute la suite d’une partie coop (butin, combat, réanimation, gardien, encaissement). Le serveur a 9 tests : jeton secret, discussion, retrait, reprise à temps ou trop tard, ancienne connexion remplacée, anciens clients inchangés.
 
@@ -398,7 +412,7 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/events.js` | Événements de salle : colporteur, épreuve de la cloche, reliquaire piégé (réglages dans `ROOM_EVENTS`) |
 | `js/run.js` | Classe `Game`, boucle principale, sauvegarde, score, encaissement |
 | `js/profile.js` | Statistiques de profil cumulées et leur écran |
-| `js/render-world.js` | Décor, vitraux, éclairage, atmosphère, mini-carte |
+| `js/render-world.js` | Décor, vitraux, éclairage (calculé au quart de la taille), atmosphère, mini-carte, taille des textes dessinés |
 | `js/render-creatures.js` | `CREATURE_ART`, accessoires, armes tenues |
 | `js/render-looks.js` | Le personnage : silhouettes, tenues, vue qui pivote |
 | `js/render-bestiary.js` | Dessins et poses des créatures de l’étape 3 |
@@ -407,7 +421,7 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/render-fx.js` | Projectiles, sorts, dangers, butin, autels, scène du menu |
 | `js/hud.js` | Interface en jeu, fenêtres, comparaison de DPS, résumé de fin |
 | `js/menus.js` | Menus, boutique, sanctuaire, roulette, pause, inventaire, options |
-| `js/controls.js` | Commandes : touches au choix, manette |
+| `js/controls.js` | Commandes : touches au choix, manette, vibrations |
 | `js/touch.js` | Commandes tactiles : sticks, boutons, visée automatique, message en hauteur |
 | `js/tutorial.js` | Entraînement de la première partie |
 | `js/input.js` | Clavier, souris, boutons du menu principal |
@@ -430,7 +444,7 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 201 contrôles de logique, sans dépendance.
+- `npm run test:logic` : seulement les 202 contrôles de logique, sans dépendance.
 - `npm run screenshots` : 32 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil et discussion du salon).
 - `npm run format` : remet en forme le code avec Prettier.
 
