@@ -447,7 +447,10 @@ class Game {
     X.globalAlpha = 1;
     X.globalCompositeOperation = 'source-over';
     X.clearRect(0, 0, W, H);
-    X.translate(rnd(-shake, shake), rnd(-shake, shake));
+    // Le tremblement décale l'image d'un nombre entier de pixels : un décalage fractionnaire
+    // obligerait le navigateur à refiltrer tout le décor à chaque image (bien plus lent sans
+    // carte graphique), pour une différence invisible.
+    X.translate(Math.round(rnd(-shake, shake)), Math.round(rnd(-shake, shake)));
     drawRoom(this.room);
     drawRoomEventFloor(this.room);
     for (const h of this.hazards) if (h.spike) drawSpikeTrap(h);
