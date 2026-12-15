@@ -175,30 +175,12 @@ function safetyReport() {
   ].join('\n');
 }
 /** Copie le rapport ; sinon (page non sécurisée, permission refusée) l'affiche, sélectionné. */
-async function safetyCopy() {
-  const report = safetyReport(),
-    status = document.querySelector('.safety-status');
-  try {
-    await navigator.clipboard.writeText(report);
-    if (status)
-      status.textContent =
-        'Rapport copié. Envoie-le au créateur du jeu, avec ce que tu faisais à ce moment-là.';
-  } catch {
-    if (!status) return;
-    status.textContent =
-      'Copie automatique impossible ici : le rapport est sélectionné ci-dessous, copie-le avec Ctrl+C (Cmd+C sur Mac).';
-    let area = document.querySelector('.safety-report');
-    if (!area) {
-      area = document.createElement('textarea');
-      area.className = 'safety-report';
-      area.readOnly = true;
-      area.setAttribute('aria-label', 'Rapport de problème');
-      status.after(area);
-    }
-    area.value = report;
-    area.focus();
-    area.select();
-  }
+function safetyCopy() {
+  return copyOrSelect(safetyReport(), document.querySelector('.safety-status'), {
+    done: 'Rapport copié. Envoie-le au créateur du jeu, avec ce que tu faisais à ce moment-là.',
+    areaClass: 'safety-report',
+    label: 'Rapport de problème',
+  });
 }
 // Les erreurs qui échappent à l'image (un bouton, une promesse) sont notées pour le rapport,
 // sans rien interrompre. Seulement celles du jeu, pas celles d'une extension du navigateur.

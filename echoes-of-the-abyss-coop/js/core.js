@@ -73,6 +73,33 @@ function todayKey() {
   );
 }
 const scoreFmt = n => Math.floor(n || 0).toLocaleString('fr-FR');
+/**
+ * Copie un texte. Si le navigateur refuse (page non sécurisée, permission), le texte s'affiche
+ * sous la ligne d'état, dans une zone sélectionnée, prête à copier. Renvoie true si copié.
+ */
+async function copyOrSelect(text, status, { done, areaClass, label }) {
+  try {
+    await navigator.clipboard.writeText(text);
+    if (status) status.textContent = done;
+    return true;
+  } catch {
+    if (!status) return false;
+    status.textContent =
+      'Copie automatique impossible ici : le texte est sélectionné ci-dessous, copie-le avec Ctrl+C (Cmd+C sur Mac).';
+    let area = status.nextElementSibling;
+    if (!area?.matches?.(`textarea.${areaClass}`)) {
+      area = document.createElement('textarea');
+      area.className = areaClass;
+      area.readOnly = true;
+      area.setAttribute('aria-label', label);
+      status.after(area);
+    }
+    area.value = text;
+    area.focus();
+    area.select();
+    return false;
+  }
+}
 function tone(hex, f) {
   const n = parseInt(String(hex).slice(1, 7), 16);
   if (Number.isNaN(n)) return hex;
