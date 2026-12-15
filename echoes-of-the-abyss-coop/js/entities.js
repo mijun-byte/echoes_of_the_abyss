@@ -746,6 +746,32 @@ function hydrateWeapon(w) {
   weapon.base = WEAPONS[w.type];
   return weapon;
 }
+/** Où tombe l'arme lâchée en échange : à portée de main (45 px), dans la salle, hors des
+ * obstacles et à l'écart des autres objets au sol. Posée sur un autre objet (contre un mur,
+ * par exemple), elle serait reprise à chaque pression à la place de l'objet visé. À droite
+ * d'abord, comme avant ; sans place assez dégagée, la plus dégagée. */
+const SWAP_DROP_DIRS = [
+  0, 180, 90, 270, 45, 135, 315, 225, 22.5, 157.5, 67.5, 112.5, 337.5, 202.5, 292.5, 247.5,
+].map(a => [
+  Math.round(45 * Math.cos((a * Math.PI) / 180)),
+  Math.round(45 * Math.sin((a * Math.PI) / 180)),
+]);
+function swapDropSpot(p) {
+  const others = [...game.drops, ...(game.room.shop || []), ...(game.room.boons || [])].filter(
+    d => !d.taken && !d.bought,
+  );
+  let best = null,
+    bestGap = -1;
+  for (const [dx, dy] of SWAP_DROP_DIRS) {
+    const x = p.x + dx,
+      y = p.y + dy;
+    if (x < 85 || x > W - 85 || y < 85 || y > H - 85 || blockedAt(game.room, x, y, 6)) continue;
+    const gap = Math.min(Infinity, ...others.map(d => Math.hypot(d.x - x, d.y - y)));
+    if (gap >= 40) return { x, y };
+    if (gap > bestGap) [best, bestGap] = [{ x, y }, gap];
+  }
+  return best || { x: clamp(p.x + 45, 85, W - 85), y: p.y };
+}
 function equipDrop(d) {
   const p = game.player,
     old = p.weapon;
@@ -758,8 +784,7 @@ function equipDrop(d) {
       type: 'weapon',
       weapon: old,
       cool: Math.max(0, p.cool),
-      x: clamp(p.x + 45, 85, W - 85),
-      y: p.y,
+      ...swapDropSpot(p),
       r: 13,
       taken: false,
     });

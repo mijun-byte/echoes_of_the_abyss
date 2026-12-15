@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,startArena,arenaTarget,arenaRecords,arenaHudText,pauseMenu,spellNotice,get Math(){return Math},validPacts,get Date(){return Date},dayShift,validDay,dailyLog,dailyStreak,dailyBestStreak,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,startArena,arenaTarget,arenaRecords,arenaHudText,pauseMenu,spellNotice,get Math(){return Math},equipDrop,blockedAt,validPacts,get Date(){return Date},dayShift,validDay,dailyLog,dailyStreak,dailyBestStreak,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
 );
 
 let count = 0;
@@ -728,6 +728,66 @@ test('interaction collects only the closest object per keypress', () => {
   assert.equal(g.player.weapon.type, 'axe');
   assert.equal(b.taken, undefined);
   assert.equal(a.taken, true);
+});
+test('a swapped weapon falls clear of other objects, within reach: the next press takes the other one', () => {
+  // Trouvé par le robot joueur : contre un mur, l'arme lâchée tombait sur l'autre arme au sol, et
+  // chaque pression reprenait l'arme qu'on venait de poser au lieu de l'espadon visé.
+  const g = fresh(),
+    p = g.player;
+  g.room.obstacles = [];
+  g.enemies = [];
+  p.weapon = new t.Weapon('axe');
+  p.reserveWeapon = new t.Weapon('bow');
+  const great = { type: 'weapon', weapon: new t.Weapon('great'), x: 1195, y: 127, r: 13 },
+    daggers = { type: 'weapon', weapon: new t.Weapon('daggers'), x: 1195, y: 132, r: 13 };
+  g.drops = [great, daggers];
+  Object.assign(p, { x: 1184, y: 132 });
+  t.keys.ePress = true;
+  g.handleInteraction();
+  assert.equal(p.weapon.type, 'daggers');
+  const axe = g.drops.find(d => d.weapon.type === 'axe');
+  assert.ok(Math.hypot(axe.x - great.x, axe.y - great.y) >= 40, 'à l’écart de l’espadon');
+  assert.ok(Math.hypot(axe.x - p.x, axe.y - p.y) < 55, 'à portée de main');
+  t.keys.ePress = true;
+  g.handleInteraction();
+  assert.equal(p.weapon.type, 'great');
+  // Au centre, contre chaque mur, dans chaque coin, avec un objet là où l'arme tombait avant :
+  // toujours à portée, dans la salle, à l'écart de l'objet.
+  const swapAt = (x, y, ground, obstacles = []) => {
+    Object.assign(p, { x, y, weapon: new t.Weapon('axe'), reserveWeapon: new t.Weapon('bow') });
+    g.room.obstacles = obstacles;
+    g.drops = [...ground];
+    t.equipDrop({ type: 'weapon', weapon: new t.Weapon('great') });
+    const d = g.drops.at(-1),
+      at = `${x},${y} → ${d.x},${d.y}`;
+    assert.equal(d.weapon.type, 'axe');
+    assert.ok(Math.hypot(d.x - x, d.y - y) < 55, 'à portée : ' + at);
+    assert.ok(d.x >= 85 && d.x <= 1195 && d.y >= 85 && d.y <= 635, 'dans la salle : ' + at);
+    assert.ok(!t.blockedAt(g.room, d.x, d.y, 6), 'hors des obstacles : ' + at);
+    return [Math.min(...ground.map(o => Math.hypot(d.x - o.x, d.y - o.y))), at];
+  };
+  const ring = (x, y) => ({ type: 'passive', item: ['Anneau fendu', '+6% critique'], x, y, r: 13 });
+  for (const [x, y] of [
+    [640, 360],
+    [1195, 360],
+    [85, 360],
+    [640, 85],
+    [640, 635],
+    [1195, 85],
+    [85, 85],
+    [1195, 635],
+    [85, 635],
+  ]) {
+    const [gap, at] = swapAt(x, y, [ring(Math.min(x + 45, 1195), y)]);
+    assert.ok(gap >= 40, 'à l’écart : ' + at);
+  }
+  // Un pilier à droite, un objet à gauche : l'arme tombe en dessous.
+  let [gap, at] = swapAt(640, 360, [ring(595, 360)], [{ kind: 'pillar', x: 685, y: 360, r: 20 }]);
+  assert.ok(gap >= 40, 'à l’écart : ' + at);
+  // Dans un coin, un objet d'un côté et un pilier de l'autre : aucune place n'est tout à fait
+  // dégagée, l'arme tombe à la plus dégagée (et jamais sur l'objet).
+  [gap, at] = swapAt(85, 85, [ring(130, 85)], [{ kind: 'pillar', x: 85, y: 130, r: 20 }]);
+  assert.ok(gap >= 30, 'la plus dégagée : ' + at);
 });
 test('merchant transaction saves its purchased state without double charging', () => {
   const g = spellArena();
