@@ -4940,4 +4940,50 @@ test('damage numbers: quick hits on one creature add up in one number; effects s
   assert.equal(g.texts.at(-1).t, 499, 'les plus récents restent');
 });
 
+test('a guardian felled against a wall leaves its loot and portal inside the room', () => {
+  for (const [x, y] of [
+    [1240, 40],
+    [40, 700],
+    [640, 360],
+  ]) {
+    const g = fresh(),
+      b = bossRoom(g);
+    b.x = x;
+    b.y = y;
+    b.die();
+    const exit = g.drops.find(d => d.type === 'exit'),
+      loot = g.drops.find(d => d.type !== 'exit' && d.x === exit.x - 55 && d.y === exit.y);
+    assert.ok(loot, 'le butin du gardien est à côté du portail, sans le recouvrir');
+    for (const d of [exit, loot]) {
+      assert.ok(d.x >= 110 && d.x <= 1280 - 110, `dans la salle en largeur (${d.x})`);
+      assert.ok(d.y >= 110 && d.y <= 720 - 120, `dans la salle en hauteur (${d.y})`);
+    }
+    // Un objet lâché en mourant tombe aussi à portée de main.
+    for (const d of g.drops) assert.ok(d.x >= 90 && d.x <= 1190 && d.y >= 90 && d.y <= 630);
+    assert.deepEqual({ ...g.room.portal }, { x: exit.x, y: exit.y });
+    if (x === 640) assert.deepEqual([exit.x, exit.y], [670, 360], 'au milieu, rien ne bouge');
+  }
+});
+
+test('knockback never pushes a creature into a wall, even a rooted one', () => {
+  const g = spellArena();
+  g.room.obstacles = [];
+  const spore = new t.Enemy('sporecap', 120, 360),
+    walker = new t.Enemy('slime', 1150, 650);
+  spore.hp = walker.hp = spore.maxHp = walker.maxHp = 1e9;
+  g.enemies = [spore, walker];
+  for (let i = 0; i < 300; i++) {
+    spore.hit(1, Math.PI, 130);
+    walker.hit(1, Math.PI / 4, 130);
+  }
+  assert.equal(spore.x, 65 + spore.r, 'la vesse-de-loup s’arrête au mur de gauche');
+  assert.equal(walker.x, 1280 - 65 - walker.r);
+  assert.equal(walker.y, 720 - 65 - walker.r, 'le coin aussi');
+  // Un coup au milieu de la salle recule comme avant.
+  const mid = new t.Enemy('tank', 640, 360);
+  g.enemies.push(mid);
+  mid.hit(1, 0, 80);
+  assert.ok(Math.abs(mid.x - (640 + 80 * 0.035)) < 1e-9);
+});
+
 console.log(`${count} regression checks passed.`);

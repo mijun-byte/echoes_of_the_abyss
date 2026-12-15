@@ -902,8 +902,9 @@ class Enemy {
     this.hp -= d;
     this.flash = 0.1;
     this.hitKick = 0.12;
-    this.x += Math.cos(a) * k * 0.035;
-    this.y += Math.sin(a) * k * 0.035;
+    // Le recul suit les mêmes règles que la marche (murs, rochers). Sans cela, une créature
+    // enracinée, qui ne marche jamais, glissait coup après coup jusque dans le mur.
+    moveEntity(this, Math.cos(a) * k * 0.035, Math.sin(a) * k * 0.035);
     if (!this.training) game.stats.damage += d;
     damageText(this, d, crit);
     burst(this.x, this.y, this.elite ? '#c85cff' : '#c45b55', 5);
@@ -1004,8 +1005,9 @@ class Enemy {
       let n = irnd(2, 8) * (this.elite ? 3 : 1);
       awardGold(n * 30 * difficulty(game.floor).gold);
     }
+    // Un objet tombe toujours à portée de main, même d'une créature repoussée contre un mur.
     if (!this.minion && Math.random() < (this.elite ? 0.18 : 0.055))
-      game.drops.push(makeDrop(this.x, this.y));
+      game.drops.push(makeDrop(clamp(this.x, 90, W - 90), clamp(this.y, 90, H - 90)));
     if (game.player.kills % game.player.explodeEvery === 0) {
       for (const e of game.enemies)
         if (!e.dead && dist(this, e) < 130) e.hit(25 * (1 + game.player.aoe), 0, 130);
@@ -1442,9 +1444,13 @@ class Boss extends Enemy {
     game.boss = null;
     game.room.cleared = true;
     game.room.locked = false;
-    game.drops.push(makeDrop(this.x - 25, this.y, 'boss'));
-    game.room.portal = { x: this.x + 30, y: this.y };
-    game.drops.push({ type: 'exit', x: this.x + 30, y: this.y, r: 18 });
+    // Butin et portail naissent là où le gardien tombe, mais toujours bien dans la salle : un
+    // gardien abattu contre un mur ne laisse pas son portail à moitié dans la pierre.
+    const bx = clamp(this.x, 140, W - 140),
+      by = clamp(this.y, 110, H - 120);
+    game.drops.push(makeDrop(bx - 25, by, 'boss'));
+    game.room.portal = { x: bx + 30, y: by };
+    game.drops.push({ type: 'exit', x: bx + 30, y: by, r: 18 });
     awardGold(1500 * difficulty(game.floor).gold);
     game.bossChoice = true;
     game.projectiles = [];
