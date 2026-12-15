@@ -4844,6 +4844,11 @@ test('shop: a curse already bound to the buyer is swapped, never left unbuyable'
   g.handleInteraction();
   assert.ok(slot.bought && p.passives.includes(slot.item[0]) && p.gold === 0, 'achetée');
   // Une malédiction prise dans la salle même rend aussitôt son double invendable : il change.
+  // Les autres reliques maudites tirées au hasard pour cette boutique deviennent des reliques
+  // ordinaires (à la même place) : sinon, de temps en temps, il ne resterait aucune malédiction
+  // libre pour le double (il deviendrait une arme, ce que la suite du test vérifie à part).
+  const plain = t.ALL_PASSIVES.find(x => !t.isCurse(x[0]));
+  for (const d of shop.shop) if (!d.bought && d.item && t.isCurse(d.item[0])) d.item = plain;
   const twin = {
     type: 'passive',
     item: t.CURSES.find(c => !p.passives.includes(c[0])),
