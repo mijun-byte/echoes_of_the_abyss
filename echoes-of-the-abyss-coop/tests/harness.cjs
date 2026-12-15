@@ -45,13 +45,22 @@ const TYPES = {
 /**
  * Serveur HTTP qui sert le dossier du jeu. `exportsSource` est ajouté à la fin du dernier
  * script sous la forme `window.__test = <exportsSource>;` pour que Playwright accède à l'état.
+ * `overrides` (Map) remplace le contenu d'une adresse, par exemple pour simuler une nouvelle
+ * version publiée. Servi sur 127.0.0.1, le jeu n'installe pas sa copie hors ligne (sw.js) :
+ * seul tests/installed-browser.cjs l'ouvre sur « localhost » pour la tester.
  */
-function createGameServer(exportsSource) {
+function createGameServer(exportsSource, { overrides = null } = {}) {
   const scripts = gameScripts();
   const last = path.join(ROOT, scripts[scripts.length - 1]);
   return http.createServer((req, res) => {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const file = path.join(ROOT, pathname === '/' ? 'index.html' : pathname);
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname),
+      name = pathname === '/' ? 'index.html' : pathname;
+    if (overrides?.has(pathname)) {
+      res.setHeader('Content-Type', TYPES[path.extname(name)] || 'text/plain');
+      res.end(overrides.get(pathname));
+      return;
+    }
+    const file = path.join(ROOT, name);
     if (!file.startsWith(ROOT + path.sep)) {
       res.writeHead(403).end();
       return;

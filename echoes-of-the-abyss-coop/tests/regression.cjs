@@ -94,6 +94,11 @@ function test(name, fn) {
   count++;
   console.log('OK ' + name);
 }
+// Contrôles asynchrones (service worker) : lancés à la fin, dans l'ordre, avant le bilan.
+const asyncTests = [];
+function testAsync(name, fn) {
+  asyncTests.push([name, fn]);
+}
 function fresh(meta = {}) {
   data.clear();
   storage.setItem(t.META, JSON.stringify(meta));
@@ -5027,4 +5032,180 @@ test('coop without network says so at once and opens no connection', () => {
   }
 });
 
-console.log(`${count} regression checks passed.`);
+// ---------- Jeu hors ligne (sw.js), dans un faux navigateur ----------
+function loadServiceWorker() {
+  const root = path.join(__dirname, '..'),
+    base = 'https://jeu.test/abysse/',
+    version = JSON.parse(fs.readFileSync(path.join(root, 'build.json'), 'utf8')).version,
+    listeners = {},
+    stores = new Map(),
+    net = { online: true, requests: [] },
+    key = r => new URL(typeof r === 'string' ? r : r.url, base).href,
+    store = () => {
+      const m = new Map();
+      return {
+        m,
+        put: async (r, res) => void m.set(key(r), res),
+        match: async (r, options = {}) => {
+          if (!options.ignoreSearch) return m.get(key(r));
+          const bare = u => u.split('?')[0];
+          for (const [url, res] of m) if (bare(url) === bare(key(r))) return res;
+        },
+        keys: async () => [...m.keys()].map(url => ({ url })),
+      };
+    },
+    ctx = {
+      URL,
+      console,
+      caches: {
+        open: async n => (stores.has(n) || stores.set(n, store()), stores.get(n)),
+        keys: async () => [...stores.keys()],
+        delete: async n => stores.delete(n),
+      },
+      fetch: async r => {
+        net.requests.push({ url: key(r), cache: r.cache });
+        if (!net.online) throw new TypeError('Failed to fetch');
+        const url = key(r);
+        return {
+          ok: true,
+          status: 200,
+          type: 'basic',
+          redirected: false,
+          url,
+          body: 'réseau:' + url,
+          clone() {
+            return { ...this, body: 'copie:' + url };
+          },
+        };
+      },
+      Request: class {
+        constructor(url, options = {}) {
+          Object.assign(this, options, { url: key(url) });
+        }
+      },
+      Response: class {},
+    };
+  Object.assign(ctx, {
+    self: ctx,
+    addEventListener: (type, fn) => (listeners[type] = fn),
+    // boot.js l'enregistre avec la version de build.json dans l'adresse.
+    location: new URL('sw.js?v=' + encodeURIComponent(version), base),
+    skipWaiting: async () => {},
+    clients: { claim: async () => {} },
+  });
+  vm.runInNewContext(
+    fs.readFileSync(path.join(root, 'sw.js'), 'utf8') +
+      '\nglobalThis.__sw = { VERSION, CACHE, FILES, VERSIONED, ASSETS, PLAIN };',
+    ctx,
+  );
+  const fire = (type, data = {}) => {
+    const waits = [];
+    let response = null;
+    listeners[type]({
+      ...data,
+      waitUntil: p => waits.push(p),
+      respondWith: p => (response = p),
+    });
+    return { response, done: () => Promise.all(waits) };
+  };
+  return { sw: ctx.__sw, stores, net, fire, base, root, version };
+}
+test('offline copy: sw.js keeps every file the game needs, and only files that exist', () => {
+  const { sw, root, version } = loadServiceWorker(),
+    files = dir =>
+      fs
+        .readdirSync(path.join(root, dir), { withFileTypes: true })
+        .flatMap(e =>
+          e.isDirectory()
+            ? files(dir + '/' + e.name)
+            : e.name === '.DS_Store'
+              ? []
+              : [dir + '/' + e.name],
+        );
+  // Une copie neuve à chaque livraison : boot.js donne la version de build.json à sw.js.
+  assert.equal(sw.VERSION, version);
+  assert.match(
+    fs.readFileSync(path.join(root, 'boot.js'), 'utf8'),
+    /serviceWorker\.register\('sw\.js\?v=' \+ encodeURIComponent\(version\)\)/,
+  );
+  const scripts = require('./harness.cjs').bootScripts();
+  assert.deepEqual(
+    [...sw.VERSIONED].sort(),
+    ['boot.js', 'style.css', ...scripts].sort(),
+    'tous les scripts de boot.js, le chargeur et le style',
+  );
+  assert.deepEqual([...sw.ASSETS].sort(), files('assets').sort(), 'toutes les images et polices');
+  for (const f of [...sw.PLAIN, ...sw.ASSETS, ...sw.VERSIONED])
+    if (f !== './') assert.ok(fs.existsSync(path.join(root, f)), f + ' existe');
+  for (const f of ['./', 'index.html', 'build.json', 'manifest.webmanifest'])
+    assert.ok(sw.PLAIN.includes(f), f);
+  assert.equal(new Set(sw.FILES).size, sw.FILES.length, 'aucun doublon');
+  for (const f of sw.VERSIONED) assert.ok(sw.FILES.includes(`${f}?v=${sw.VERSION}`), f);
+  // Tout ce que la page et le manifeste demandent est gardé.
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'),
+    manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8')),
+    css = fs.readFileSync(path.join(root, 'style.css'), 'utf8'),
+    wanted = [
+      ...[...html.matchAll(/(?:src|href)="(assets\/[^"?]+)"/g)].map(m => m[1]),
+      ...manifest.icons.map(i => i.src),
+      ...[...css.matchAll(/url\(['"]?(assets\/[^'")?]+)/g)].map(m => m[1]),
+    ];
+  assert.ok(wanted.length >= 8, 'références trouvées');
+  for (const f of wanted) assert.ok(sw.ASSETS.includes(f), f + ' gardé');
+});
+testAsync('offline copy: network first, the kept copy only without network', async () => {
+  const { sw, stores, net, fire, base } = loadServiceWorker();
+  // Installation : tout est gardé, chaque fichier revérifié auprès du serveur.
+  stores.set('echoes-ancien', null);
+  stores.set('autre-site', null);
+  await fire('install').done();
+  const kept = stores.get(sw.CACHE);
+  assert.equal(kept.m.size, sw.FILES.length, 'tous les fichiers gardés');
+  assert.ok(
+    net.requests.every(r => r.cache === 'no-cache'),
+    'copie fraîche à l’installation',
+  );
+  // Activation : l'ancienne copie du jeu est effacée, rien d'autre.
+  await fire('activate').done();
+  assert.deepEqual([...stores.keys()].sort(), ['autre-site', sw.CACHE].sort());
+  // En ligne : la réponse vient du réseau, et la copie est rafraîchie.
+  const script = { url: base + `js/core.js?v=${sw.VERSION}`, method: 'GET', mode: 'no-cors' };
+  let ev = fire('fetch', { request: script });
+  assert.equal((await ev.response).body, 'réseau:' + script.url);
+  await ev.done();
+  assert.equal(kept.m.get(script.url).body, 'copie:' + script.url);
+  // Sans réseau : la copie gardée, à la même adresse exacte.
+  net.online = false;
+  assert.equal((await fire('fetch', { request: script }).response).body, 'copie:' + script.url);
+  // Une page demandée sans réseau, même avec des paramètres, ouvre le jeu gardé.
+  const page = { url: base + '?refresh=12', method: 'GET', mode: 'navigate' };
+  assert.equal((await fire('fetch', { request: page }).response).body, 'réseau:' + base);
+  // Un fichier jamais gardé échoue comme sans service worker ; une autre version aussi, et une
+  // autre page n'ouvre pas le jeu à sa place.
+  for (const url of [base + 'assets/inconnu.png', base + 'js/core.js?v=autre'])
+    await assert.rejects(
+      fire('fetch', { request: { url, method: 'GET', mode: 'no-cors' } }).response,
+    );
+  await assert.rejects(
+    fire('fetch', { request: { url: base + 'LIRE-MOI.md', method: 'GET', mode: 'navigate' } })
+      .response,
+  );
+  // Les envois et les autres sites ne passent jamais par la copie.
+  assert.equal(fire('fetch', { request: { url: base + 'x', method: 'POST' } }).response, null);
+  assert.equal(
+    fire('fetch', { request: { url: 'https://ailleurs.test/a.js', method: 'GET' } }).response,
+    null,
+  );
+});
+
+(async () => {
+  for (const [name, fn] of asyncTests) {
+    await fn();
+    count++;
+    console.log('OK ' + name);
+  }
+  console.log(`${count} regression checks passed.`);
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

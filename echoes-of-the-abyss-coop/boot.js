@@ -69,6 +69,17 @@
     await Promise.all(loads);
     window.ABYSS_SCRIPTS_LOADED = true;
     status?.remove();
+    // Jeu hors ligne : une fois ouvert en ligne, ses fichiers restent sur l'appareil (sw.js).
+    // La version dans l'adresse installe une copie neuve à chaque livraison. Seulement en https
+    // (comme sur GitHub Pages) ou sur « localhost » ; une page ouverte depuis un fichier, un
+    // autre serveur local ou un navigateur qui refuse joue comme avant.
+    try {
+      if (
+        'serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost')
+      )
+        navigator.serviceWorker.register('sw.js?v=' + encodeURIComponent(version)).catch(() => {});
+    } catch {}
   } catch {
     if (!status) {
       status = document.createElement('div');
