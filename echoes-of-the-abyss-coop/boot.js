@@ -29,6 +29,7 @@
     'js/controls.js',
     'js/tutorial.js',
     'js/input.js',
+    'js/coop-net.js',
     'js/coop.js',
     'js/backup.js',
     'js/main.js',

@@ -192,28 +192,37 @@ function createRelay({
         }
         return;
       }
+      // Battement de cœur : le client vérifie que le serveur l'entend encore.
+      if (m.type === 'ping') return send(s, { type: 'pong' });
       // Retour d'un joueur coupé : même salon, même rôle, prouvé par son jeton.
       if (m.type === 'rejoin') {
         if (s.code) return fail(s, 'Tu es déjà dans un salon.');
         if (++s.joinTries > 12) return s.close(1008);
         const code = typeof m.code === 'string' ? m.code.toUpperCase().trim() : '',
           room = rooms.get(code),
-          lost = room?.lost;
-        if (
-          !lost ||
-          typeof m.token !== 'string' ||
-          m.token.length !== lost.token.length ||
-          !crypto.timingSafeEqual(Buffer.from(m.token), Buffer.from(lost.token))
-        )
-          return fail(s, 'Impossible de reprendre : la partie est terminée.');
-        clearTimeout(room.graceTimer);
-        room.lost = null;
+          same = t =>
+            typeof m.token === 'string' &&
+            typeof t === 'string' &&
+            m.token.length === t.length &&
+            crypto.timingSafeEqual(Buffer.from(m.token), Buffer.from(t)),
+          // L'ancienne connexion peut sembler encore ouverte (Wi-Fi coupé) : le jeton la remplace.
+          stale = room?.started ? room.peers.find(p => same(p.token)) : null,
+          from = stale || (room?.lost && same(room.lost.token) ? room.lost : null);
+        if (!from) return fail(s, 'Impossible de reprendre : la partie est terminée.');
+        if (stale) {
+          room.peers = room.peers.filter(p => p !== stale);
+          stale.code = null;
+          stale.terminate();
+        } else {
+          clearTimeout(room.graceTimer);
+          room.lost = null;
+        }
         Object.assign(s, {
           code,
-          role: lost.role,
-          token: lost.token,
-          profile: lost.profile,
-          caps: lost.caps,
+          role: from.role,
+          token: from.token,
+          profile: from.profile,
+          caps: from.caps,
           ready: true,
         });
         room.peers.push(s);

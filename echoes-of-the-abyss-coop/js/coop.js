@@ -2,6 +2,12 @@
 'use strict';
 // Two-player host-authoritative simulation. Solo save keys are never written here.
 const COOP_PROTOCOL = 2,
+  // Étape 5 : version réseau du client (état par différences, accusé de réception des touches
+  // pour le mouvement anticipé, chat). Annoncée dans le profil ; un partenaire plus ancien
+  // reçoit l'état complet comme avant.
+  COOP_NET = 3,
+  // Fonctions demandées au serveur ; un ancien serveur les ignore (rien ne change alors).
+  COOP_CAPS = ['chat', 'kick', 'rejoin'],
   COOP_PREFS = 'echoesCoopSettingsV1',
   COOP_RECEIPTS = 'coopSettled';
 function coopEscape(s) {
@@ -18,6 +24,7 @@ function coopProfile(raw) {
     look: normalizeLook(raw?.look),
     // Paramètres de l'expédition : seuls ceux de l'hôte comptent.
     settings: normalizeRunSettings(raw?.settings),
+    net: Number.isSafeInteger(raw?.net) ? clamp(raw.net, 2, 9) : 2,
     meta: {
       hp: clamp(Math.floor(Number(m.hp) || 0), 0, 100),
       rare: clamp(Math.floor(Number(m.rare) || 0), 0, 100),
@@ -62,9 +69,12 @@ function coopMenu(message = '') {
   $('#coopCreate').onclick = () => coopConnect('create');
   $('#coopJoin').onclick = () => coopConnect('join');
 }
+/** Envoie un message ; false s'il n'a pas pu partir (liaison fermée ou saturée). */
 function coopSend(m) {
-  if (coop?.socket.readyState === 1 && coop.socket.bufferedAmount < 512 * 1024)
-    coop.socket.send(JSON.stringify(m));
+  const socket = coop?.socket;
+  if (socket?.readyState !== 1 || socket.bufferedAmount >= 512 * 1024) return false;
+  socket.send(JSON.stringify(m));
+  return true;
 }
 function coopConnect(mode) {
   const name = $('#coopName').value.trim() || 'Aventurier',
@@ -96,9 +106,14 @@ function coopConnect(mode) {
     look: playerLook,
     meta: loadMeta(),
     settings: prefs.run,
+    net: COOP_NET,
   });
   const c = (coop = {
     socket: new WebSocket(url.href),
+    url: url.href,
+    token: null,
+    features: [],
+    chat: [],
     active: false,
     role: null,
     profiles: null,
@@ -122,87 +137,137 @@ function coopConnect(mode) {
     if (coop === c && !c.code)
       coopDisconnect('Le serveur ne répond pas. Vérifie son adresse et réessaie.');
   }, 45000);
-  c.socket.onopen = () =>
-    coopSend({ type: mode, protocol: COOP_PROTOCOL, code, profile: localProfile });
-  c.socket.onerror = () => {
-    if (coop === c)
+  coopWire(c, c.socket, () =>
+    coopSend({
+      type: mode,
+      protocol: COOP_PROTOCOL,
+      caps: COOP_CAPS,
+      code,
+      profile: localProfile,
+    }),
+  );
+}
+/** Branche une connexion (la première, ou une reconnexion) sur le traitement des messages. */
+function coopWire(c, socket, onOpen) {
+  socket.onopen = onOpen;
+  // Pendant une partie, une erreur est toujours suivie d'une fermeture : onclose décide.
+  socket.onerror = () => {
+    if (coop === c && socket === c.socket && !c.active)
       coopDisconnect('Connexion impossible. Vérifie que le serveur est lancé et accepte ce site.');
   };
-  c.socket.onclose = () => {
-    if (coop === c)
+  socket.onclose = () => {
+    if (coop !== c || socket !== c.socket) return;
+    // Partie lancée et serveur récent : on tente de revenir pendant quelques secondes.
+    if (coopCanRejoin(c)) coopLost(c);
+    else
       coopDisconnect(
         'Connexion interrompue. Le solo reste disponible ; recréez un salon pour rejouer.',
       );
   };
-  c.socket.onmessage = e => {
-    if (coop !== c) return;
-    c.lastMessage = performance.now();
+  socket.onmessage = e => {
+    if (coop !== c || socket !== c.socket) return;
     let m;
     try {
       m = JSON.parse(e.data);
     } catch {
       return;
     }
-    if (m.type === 'error' || m.type === 'ended') {
-      coopDisconnect(m.message);
-      return;
-    }
-    if (m.type === 'room') {
-      clearTimeout(c.timeout);
-      c.role = m.role;
-      c.local = m.role === 'host' ? 0 : 1;
-      c.code = m.code;
-      c.ready = c.local === 0;
-      coopLobby();
-    }
-    if (m.type === 'ready') {
-      c.profiles = m.profiles.map(coopProfile);
-      if (!c.lobbyPlayers)
-        c.lobbyPlayers = c.profiles.map((profile, i) => ({
-          role: i === 0 ? 'host' : 'guest',
-          profile,
-          ready: i === 0,
-        }));
-      if (!c.active && $('#modalCard .coop-lobby')) coopLobby();
-    }
-    if (m.type === 'lobby_state' && !c.active) {
-      const before = c.lobbyPlayers?.[0]?.profile ? JSON.stringify(coopRunSettings(c)) : null;
-      c.lobbyPlayers = Array.isArray(m.players)
-        ? m.players.map((p, i) => ({
-            role: i === 0 ? 'host' : 'guest',
-            profile: p?.profile ? coopProfile(p.profile) : null,
-            ready: !!p?.ready,
-          }))
-        : null;
-      c.ready = c.lobbyPlayers?.[c.local]?.ready ?? c.local === 0;
-      c.profiles = c.lobbyPlayers?.every(p => p.profile)
-        ? c.lobbyPlayers.map(p => p.profile)
-        : null;
-      // L'hôte a changé l'expédition : l'invité doit la revoir avant de se redéclarer prêt.
-      if (c.local === 1 && before && before !== JSON.stringify(coopRunSettings(c))) {
-        c.runNotice = 'L’hôte a changé l’expédition : vérifie les réglages, puis clique sur Prêt.';
-        if (c.ready) {
-          c.ready = false;
-          coopPublishLobbyLook(c.localProfile.look);
-        }
-      }
-      if ($('#modalCard .coop-lobby')) coopLobby();
-    }
-    if (m.type === 'start') coopStart();
-    if (m.type === 'input' && c.role === 'host' && c.active) {
-      const input = coopInput(m.data);
-      if (input.seq > c.lastSeq) {
-        c.lastSeq = input.seq;
-        c.lastInput = performance.now();
-        c.inputs[1] = input;
-        c.eventsRemote = (c.eventsRemote || []).concat(input.events).slice(-30);
-      }
-    }
-    if (m.type === 'state' && c.role === 'guest' && c.active) {
-      coopReceive(m.data);
-      playRemoteSounds(m.data?.sfx);
-    }
+    coopMessage(c, m);
   };
+}
+function coopMessage(c, m) {
+  c.lastMessage = performance.now();
+  if (m.type === 'pong') return;
+  if (m.type === 'error' || m.type === 'ended') {
+    coopDisconnect(m.message);
+    return;
+  }
+  if (m.type === 'room') {
+    clearTimeout(c.timeout);
+    c.role = m.role;
+    c.local = m.role === 'host' ? 0 : 1;
+    c.code = m.code;
+    c.ready = c.local === 0;
+    c.token = typeof m.token === 'string' ? m.token : null;
+    c.features = Array.isArray(m.features) ? m.features.filter(f => COOP_CAPS.includes(f)) : [];
+    coopLobby();
+  }
+  if (m.type === 'chat') coopChatReceive(c, m);
+  if (m.type === 'chat_refused') coopChatNotice(c, m.message);
+  if (m.type === 'rejoined') coopRejoined(c);
+  if (m.type === 'peer_lost' && c.active) {
+    c.peerLost = { until: performance.now() + clamp(Number(m.grace) || 30, 1, 120) * 1000 };
+    c.uiKey = '';
+    coopChatNotice(c, 'Ton partenaire a perdu la connexion. La partie attend son retour.');
+  }
+  if (m.type === 'peer_back' && c.active) {
+    const waited = !!c.peerLost;
+    c.peerLost = null;
+    c.lastPeer = performance.now();
+    coopNetReset(c);
+    c.uiKey = '';
+    if (waited) coopToast('Ton partenaire est de retour : la partie reprend.');
+  }
+  if (m.type === 'ready') {
+    c.profiles = m.profiles.map(coopProfile);
+    if (!c.lobbyPlayers)
+      c.lobbyPlayers = c.profiles.map((profile, i) => ({
+        role: i === 0 ? 'host' : 'guest',
+        profile,
+        ready: i === 0,
+      }));
+    if (!c.active && $('#modalCard .coop-lobby')) coopLobby();
+  }
+  if (m.type === 'lobby_state' && !c.active) {
+    const before = c.lobbyPlayers?.[0]?.profile ? JSON.stringify(coopRunSettings(c)) : null,
+      guestBefore = c.lobbyPlayers?.[1]?.profile?.name || null,
+      guestAfter = m.players?.[1]?.profile ? coopProfile(m.players[1].profile).name : null;
+    if (c.role === 'host' && !guestBefore && guestAfter)
+      coopChatNotice(c, guestAfter + ' a rejoint le salon.');
+    if (c.role === 'host' && guestBefore && !guestAfter) {
+      coopChatNotice(
+        c,
+        c.kicking
+          ? 'Tu as retiré ' + guestBefore + ' du salon.'
+          : guestBefore + ' a quitté le salon.',
+      );
+      c.kicking = false;
+    }
+    c.lobbyPlayers = Array.isArray(m.players)
+      ? m.players.map((p, i) => ({
+          role: i === 0 ? 'host' : 'guest',
+          profile: p?.profile ? coopProfile(p.profile) : null,
+          ready: !!p?.ready,
+        }))
+      : null;
+    c.ready = c.lobbyPlayers?.[c.local]?.ready ?? c.local === 0;
+    c.profiles = c.lobbyPlayers?.every(p => p.profile) ? c.lobbyPlayers.map(p => p.profile) : null;
+    // L'hôte a changé l'expédition : l'invité doit la revoir avant de se redéclarer prêt.
+    if (c.local === 1 && before && before !== JSON.stringify(coopRunSettings(c))) {
+      c.runNotice = 'L’hôte a changé l’expédition : vérifie les réglages, puis clique sur Prêt.';
+      if (c.ready) {
+        c.ready = false;
+        coopPublishLobbyLook(c.localProfile.look);
+      }
+    }
+    if ($('#modalCard .coop-lobby')) coopLobby();
+  }
+  if (m.type === 'start') coopStart();
+  if (m.type === 'input' && c.role === 'host' && c.active) {
+    const input = coopInput(m.data);
+    if (input.seq > c.lastSeq) {
+      c.lastSeq = input.seq;
+      c.lastInput = c.lastPeer = performance.now();
+      c.ackT = -1; // pas encore appliquée : voir coopHostTick et predReplay
+      c.inputs[1] = input;
+      // L'invité a perdu le fil de l'état : on lui renverra un état complet.
+      if (input.events.includes('keyframe')) (c.net ||= {}).needKey = true;
+      c.eventsRemote = (c.eventsRemote || [])
+        .concat(input.events.filter(e => e !== 'keyframe'))
+        .slice(-30);
+    }
+  }
+  if (m.type === 'state' && c.role === 'guest' && c.active) coopGuestState(c, m.data);
 }
 function coopLobbyPlayers(c) {
   const slots =
@@ -226,7 +291,7 @@ function coopLobbyPlayers(c) {
         role = i === 0 ? 'HÔTE' : 'INVITÉ',
         mine = i === c.local ? ' · TOI' : '',
         weapon = profile ? WEAPONS[profile.meta.startWeapon]?.name || 'Épée' : 'En attente';
-      return `<article class="coop-player-card ${profile ? 'connected' : 'waiting'}"><span class="coop-player-role">${role}${mine}</span><canvas data-coop-lobby-avatar="${i}" width="180" height="180" aria-label="${profile ? 'Personnage de ' + coopEscape(profile.name) : 'Emplacement libre'}"></canvas><h3>${profile ? coopEscape(profile.name) : 'Emplacement libre'}</h3><p>${profile ? 'Arme de départ · ' + coopEscape(weapon) : 'Ton partenaire apparaîtra ici'}</p><strong>${profile ? (slot.ready ? '✓ PRÊT' : '○ PAS ENCORE PRÊT') : '○ EN ATTENTE'}</strong></article>`;
+      return `<article class="coop-player-card ${profile ? 'connected' : 'waiting'}"><span class="coop-player-role">${role}${mine}</span><canvas data-coop-lobby-avatar="${i}" width="180" height="180" aria-label="${profile ? 'Personnage de ' + coopEscape(profile.name) : 'Emplacement libre'}"></canvas><h3>${profile ? coopEscape(profile.name) : 'Emplacement libre'}</h3><p>${profile ? 'Arme de départ · ' + coopEscape(weapon) : 'Ton partenaire apparaîtra ici'}</p><strong>${profile ? (slot.ready ? '✓ PRÊT' : '○ PAS ENCORE PRÊT') : '○ EN ATTENTE'}</strong>${i === 1 && profile && c.role === 'host' && c.features?.includes('kick') ? '<button class="coop-kick button-quiet" data-coop-kick>Retirer du salon</button>' : ''}</article>`;
     })
     .join('');
 }
@@ -282,12 +347,54 @@ function coopLobby() {
           : c.role === 'host'
             ? 'En attente que ton partenaire se déclare prêt.'
             : 'Tu peux personnaliser ton personnage, puis cliquer sur Prêt.';
-  const runOpen = !!$('#coopRun')?.open;
+  const runOpen = !!$('#coopRun')?.open,
+    draft = document.getElementById?.('coopChatInput'),
+    keep = draft && {
+      value: draft.value,
+      focus: document.activeElement === draft,
+      start: draft.selectionStart,
+      end: draft.selectionEnd,
+    },
+    chat = c.features?.includes('chat')
+      ? `<section class="coop-chat" aria-label="Discussion du salon"><ol id="coopChatLog" class="coop-chat-log" aria-live="polite"></ol><form id="coopChatForm" class="coop-chat-form"><input id="coopChatInput" maxlength="200" autocomplete="off" placeholder="${count < 2 ? 'Ton partenaire n’est pas encore là' : 'Écrire à ton partenaire…'}" aria-label="Message pour ton partenaire" ${count < 2 ? 'disabled' : ''}><button type="submit" ${count < 2 ? 'disabled' : ''}>Envoyer</button></form></section>`
+      : '';
   showModal(
-    `<div class="coop-lobby"><header class="lobby-header"><div><div class="eyebrow">VOTRE GROUPE · SALON PRIVÉ</div><h2>Le seuil de l’Abîme</h2><p>Préparez vos aventuriers. Descendez ensemble.</p></div><div class="coop-lobby-code"><span>CODE D’INVITATION</span><strong class="coop-code">${c.code}</strong><button id="coopCopy">Copier l’invitation</button></div></header><div class="coop-lobby-details"><span>Joueurs <b>${count} / 2</b></span><span>Mode <b>Coop privée</b></span><span>Progression <b>Infini · Étage 1</b></span></div>${coopRunPanel(c)}<div class="coop-lobby-grid">${coopLobbyPlayers(c)}</div><p class="coop-lobby-status" role="status">${c.runNotice && !c.ready ? c.runNotice : status}</p><div class="coop-lobby-actions"><button id="coopCustomize">Personnaliser mon personnage</button>${c.role === 'guest' ? `<button id="coopReady">${c.ready ? 'Annuler Prêt' : 'Prêt'}</button>` : ''}${c.role === 'host' ? `<button id="coopStart" ${canStart ? '' : 'disabled'}>Lancer l’expédition à deux</button>` : ''}<button id="coopLeave" class="button-quiet">Quitter le salon</button></div></div>`,
+    `<div class="coop-lobby"><header class="lobby-header"><div><div class="eyebrow">VOTRE GROUPE · SALON PRIVÉ</div><h2>Le seuil de l’Abîme</h2><p>Préparez vos aventuriers. Descendez ensemble.</p></div><div class="coop-lobby-code"><span>CODE D’INVITATION</span><strong class="coop-code">${c.code}</strong><button id="coopCopy">Copier l’invitation</button></div></header><div class="coop-lobby-details"><span>Joueurs <b>${count} / 2</b></span><span>Mode <b>Coop privée</b></span><span>Progression <b>Infini · Étage 1</b></span></div>${coopRunPanel(c)}<div class="coop-lobby-grid">${coopLobbyPlayers(c)}</div>${chat}<p class="coop-lobby-status" role="status">${c.runNotice && !c.ready ? c.runNotice : status}</p><div class="coop-lobby-actions"><button id="coopCustomize">Personnaliser mon personnage</button>${c.role === 'guest' ? `<button id="coopReady">${c.ready ? 'Annuler Prêt' : 'Prêt'}</button>` : ''}${c.role === 'host' ? `<button id="coopStart" ${canStart ? '' : 'disabled'}>Lancer l’expédition à deux</button>` : ''}<button id="coopLeave" class="button-quiet">Quitter le salon</button></div></div>`,
   );
   renderCoopLobbyPlayers(c);
   if (runOpen && $('#coopRun')) $('#coopRun').open = true;
+  if (chat) {
+    coopChatRender(c);
+    const input = document.getElementById?.('coopChatInput');
+    if (input && keep?.value) input.value = keep.value;
+    if (input && keep?.focus && !input.disabled) {
+      input.focus();
+      input.setSelectionRange?.(keep.start, keep.end);
+    }
+    $('#coopChatForm').onsubmit = e => {
+      e.preventDefault();
+      coopChatSend(c, document.getElementById?.('coopChatInput'));
+    };
+  }
+  // Retirer l'invité : un premier clic demande confirmation (4 s), le second l'envoie.
+  const kick = $('#modalCard').querySelector?.('[data-coop-kick]');
+  if (kick)
+    kick.onclick = () => {
+      if (kick.dataset.confirm !== '1') {
+        kick.dataset.confirm = '1';
+        kick.textContent = 'Confirmer le retrait ?';
+        setTimeout(() => {
+          if (kick.isConnected && !kick.disabled) {
+            kick.dataset.confirm = '';
+            kick.textContent = 'Retirer du salon';
+          }
+        }, 4000);
+        return;
+      }
+      c.kicking = true;
+      kick.disabled = true;
+      coopSend({ type: 'kick' });
+    };
   $('#coopCopy').onclick = async () => {
     const button = $('#coopCopy');
     try {
@@ -403,6 +510,8 @@ function coopDisconnect(message = '') {
   if (!c) return;
   clearInterval(c.netTimer);
   clearTimeout(c.timeout);
+  clearTimeout(c.retryTimer);
+  c.reconnecting = null;
   if (game?.coopEnd?.cash && !coopBank(game.coopEnd)) {
     c.offline = true;
     c.socket.onclose = c.socket.onerror = c.socket.onmessage = null;
@@ -417,6 +526,8 @@ function coopDisconnect(message = '') {
   for (const k of Object.keys(keys)) delete keys[k];
   mouse.down = mouse.right = false;
   $('#coopPanel')?.remove();
+  document.getElementById?.('coopChatLive')?.remove();
+  document.getElementById?.('coopChatBar')?.remove();
   mainMenu();
   if (message) coopMenu(message);
 }
@@ -463,7 +574,7 @@ function coopInput(raw = {}) {
           .filter(
             e =>
               typeof e === 'string' &&
-              /^(dash|swap|interact|pause|resume|inventory|leave|loot|descend|bank|spell:(fireball|lightning|earth)|soul:[012]|upgrade:[0-2])$/.test(
+              /^(dash|swap|interact|pause|resume|inventory|leave|loot|descend|bank|keyframe|spell:(fireball|lightning|earth)|soul:[012]|upgrade:[0-2])$/.test(
                 e,
               ),
           )
@@ -484,7 +595,7 @@ function coopStart() {
   const c = coop;
   if (!c?.profiles) return;
   c.active = true;
-  c.lastFrame = c.lastMessage = performance.now();
+  c.lastFrame = c.lastMessage = c.lastPeer = performance.now();
   hideModal();
   $('#mainMenu').classList.add('hidden');
   $('#hud').classList.remove('hidden');
@@ -521,9 +632,19 @@ function coopStart() {
   const panel = document.createElement('div');
   panel.id = 'coopPanel';
   panel.innerHTML =
-    '<span id="coopPartner"></span><button id="coopPause">Pause</button><button id="coopInventory">Inventaire</button><button id="coopExit">Quitter</button>';
+    '<span id="coopPartner"></span><button id="coopPause">Pause</button><button id="coopInventory">Inventaire</button><button id="coopExit">Quitter</button>' +
+    (c.features?.includes('chat') ? '<button id="coopChatButton">Discuter (Entrée)</button>' : '');
   $('#gameShell').appendChild(panel);
-  c.netTimer = setInterval(coopNetwork, 66);
+  if (c.features?.includes('chat')) {
+    const live = document.createElement('ol');
+    live.id = 'coopChatLive';
+    live.className = 'coop-chat-live hidden';
+    live.setAttribute?.('aria-live', 'polite');
+    $('#gameShell').appendChild(live);
+    $('#coopChatButton').onclick = () => coopChatOpen(c);
+  }
+  // Partenaire récent : 20 envois par seconde (par différences) ; sinon 15, comme avant.
+  c.netTimer = setInterval(coopNetwork, coopPartnerNet(c) >= 3 ? 50 : 66);
   coopNetwork();
   $('#coopPause').onclick = () => c.events.push('pause');
   $('#coopInventory').onclick = () => c.events.push('inventory');
@@ -661,16 +782,21 @@ function coopTickPlayer(p, input, events, dt) {
     down: !!input.down,
     right: !!input.right,
   });
+  let moved = false;
   try {
     coopAs(p, () => {
       for (const event of events) coopEvent(p.coopId, event);
-      if (!game.paused && !p.downed) p.update(dt);
+      if (!game.paused && !p.downed) {
+        p.update(dt);
+        moved = true;
+      }
     });
   } finally {
     for (const k of Object.keys(keys)) delete keys[k];
     Object.assign(keys, backupKeys);
     Object.assign(mouse, backupMouse);
   }
+  return moved;
 }
 function coopPauseState() {
   for (const p of game.coopPlayers)
@@ -681,6 +807,8 @@ function coopPauseState() {
     }
   game.paused = !!(
     game.coopEnd ||
+    coop.peerLost ||
+    coop.reconnecting ||
     coop.pauseOwner !== null ||
     game.bossChoice ||
     game.coopPlayers.some(p => p.choices)
@@ -693,7 +821,9 @@ function coopHostTick(dt, input) {
   const remote = coop.inputs[1] || {};
   const events = coop.eventsRemote || [];
   coop.eventsRemote = [];
-  coopTickPlayer(game.coopPlayers[1], remote, events, dt);
+  const moved = coopTickPlayer(game.coopPlayers[1], remote, events, dt);
+  // Temps pendant lequel les dernières touches reçues ont été appliquées (renvoyé à l'invité).
+  coop.ackT = Math.max(0, coop.ackT ?? 0) + (moved ? dt : 0);
   coopPauseState();
   if (game.paused) return;
   game.stats.time = (game.stats.time || 0) + dt;
@@ -863,31 +993,304 @@ function coopReceive(s) {
 function coopStateData() {
   const data = coopSerialize();
   data.sfx = (coop.sfxOut || []).splice(0);
+  // Dernières touches de l'invité appliquées, et depuis combien de temps : son anticipation
+  // repart de là (un ancien invité ignore ces deux champs).
+  data.ack = coop.lastSeq ?? -1;
+  data.ackT = coop.ackT ?? -1;
   return data;
 }
 function coopNetwork() {
   const c = coop;
   if (!c?.active || c.offline) return;
   const now = performance.now();
-  if (now - c.lastMessage > 10000) {
+  if (coopWatch(c, now) || c.reconnecting) return;
+  if (c.role === 'host') {
+    if (game) coopSendState(c);
+  } else coopGuestInput(c, c.events.length > 0);
+}
+/** Le partenaire comprend-il l'état par différences (version réseau 3 ou plus) ? */
+function coopPartnerNet(c) {
+  return c.profiles?.[1 - c.local]?.net || 2;
+}
+/** Hôte : envoie l'état, par différences si l'invité les comprend, sinon complet comme avant. */
+function coopSendState(c) {
+  if (c.peerLost) return;
+  const state = coopStateData(),
+    data = coopPartnerNet(c) >= 3 ? netEncode((c.net ||= {}), state) : state;
+  if (!coopSend({ type: 'state', data }) && c.net) c.net.needKey = true;
+}
+/** Surveille la liaison. true si elle vient d'être coupée ou relancée. */
+function coopWatch(c, now) {
+  const rejoin = c.features?.includes('rejoin');
+  if (c.reconnecting) return false;
+  // Serveur récent : un battement régulier distingue « serveur muet » et « partenaire muet ».
+  if (rejoin && now - (c.lastPing || 0) > 2000) {
+    c.lastPing = now;
+    coopSend({ type: 'ping' });
+  }
+  if (rejoin && now - c.lastMessage > 8000) {
+    coopDrop(c);
+    return true;
+  }
+  if (c.peerLost) return false;
+  if (now - (c.lastPeer ?? c.lastMessage) > 10000) {
     coopDisconnect('Ton partenaire ou le serveur ne répond plus. La partie a été arrêtée.');
+    return true;
+  }
+  return false;
+}
+/** Invité : envoie ses touches au moins 30 fois par seconde, et tout de suite quand elles changent. */
+function coopGuestInput(c, force = false) {
+  const now = performance.now(),
+    dir = predDir(keys),
+    sig = `${dir.mx},${dir.my},${!!mouse.down},${!!mouse.right},${!!keys.e}`,
+    since = now - (c.lastInputAt || 0),
+    changed = sig !== c.inputSig || c.events.length > 0;
+  if (!force && since < 33 && !(changed && since >= 15)) return null;
+  c.inputSig = sig;
+  c.lastInputAt = now;
+  const events = c.events;
+  c.events = [];
+  const input = coopInput({
+    seq: ++c.seq,
+    keys,
+    x: mouse.x,
+    y: mouse.y,
+    down: mouse.down,
+    right: mouse.right,
+    events,
+  });
+  coopSend({ type: 'input', data: input });
+  if (c.pred && input.events.includes('dash')) c.pred.dashNext = true;
+  return input;
+}
+/** Invité : état reçu de l'hôte (complet, ou différence à reconstruire), puis recalage. */
+function coopGuestState(c, data) {
+  c.lastPeer = performance.now();
+  let state = data;
+  if (data?.net === 3) {
+    const s = netDecode((c.netIn ||= {}), data);
+    if (!s) {
+      // Un maillon manque : on demande un état complet (au plus deux fois par seconde).
+      if (c.lastPeer - (c.keyAsked || 0) > 500) {
+        c.keyAsked = c.lastPeer;
+        c.events.push('keyframe');
+      }
+      return;
+    }
+    state = netClone(s);
+  }
+  coopReceive(state);
+  playRemoteSounds(state?.sfx);
+  if (!game?.coopPlayers || !Number.isSafeInteger(state?.ack)) return;
+  c.predict = true;
+  const me = game.coopPlayers[c.local];
+  if (c.pred && c.pred.room === coopRoomKey() && !me.downed && me.hp > 0)
+    predReconcile(c.pred, me, state.ack, Number(state.ackT));
+}
+function coopRoomKey() {
+  return game.floor + ':' + game.room.gx + ',' + game.room.gy;
+}
+/** Invité : déplace tout de suite son personnage ; renvoie la position à afficher. */
+function coopPredict(c, dt, me) {
+  if (!c.predict || me.downed || me.hp <= 0) {
+    c.pred = null;
+    return null;
+  }
+  const room = coopRoomKey();
+  if (!c.pred || c.pred.room !== room) c.pred = predStart(me, room);
+  const pred = c.pred;
+  if (dt > 0 && !game.paused && !c.reconnecting && !c.peerLost) {
+    const dir = predDir(keys);
+    predFrame(
+      pred,
+      {
+        seq: c.seq,
+        dt,
+        mx: dir.mx,
+        my: dir.my,
+        dash: !!pred.dashNext,
+        aim: Math.atan2(mouse.y - pred.y, mouse.x - pred.x),
+      },
+      me,
+    );
+    pred.dashNext = false;
+  }
+  return { x: pred.x + pred.ox, y: pred.y + pred.oy };
+}
+/** Remet à zéro l'état par différences (après une coupure) : image clé au prochain envoi. */
+function coopNetReset(c) {
+  c.net = { needKey: true };
+  c.netIn = {};
+  if (c.role === 'guest') {
+    c.pred = null;
+    c.events.push('keyframe');
+  }
+}
+/** Une reprise est-elle possible ? (partie lancée, serveur récent, pas déjà terminée) */
+function coopCanRejoin(c) {
+  return !!(c.active && c.token && c.features?.includes('rejoin') && !c.offline && !game?.coopEnd);
+}
+/** Coupe une liaison qui ne répond plus (sans attendre sa fermeture) et tente d'y revenir. */
+function coopDrop(c) {
+  const old = c.socket;
+  old.onopen = old.onclose = old.onerror = old.onmessage = null;
+  try {
+    old.close();
+  } catch {
+    /* déjà fermée */
+  }
+  if (coopCanRejoin(c)) coopLost(c);
+  else coopDisconnect('Ton partenaire ou le serveur ne répond plus. La partie a été arrêtée.');
+}
+const COOP_GRACE = 30000; // même délai que le serveur
+/** Liaison perdue pendant la partie : pause, puis nouvelles tentatives pendant 30 s. */
+function coopLost(c) {
+  if (coop !== c) return;
+  if (!c.reconnecting) {
+    c.reconnecting = { since: performance.now(), tries: 0 };
+    for (const k of Object.keys(keys)) delete keys[k];
+    mouse.down = mouse.right = false;
+    if (game && c.role === 'host') game.paused = true;
+    coopChatNotice(c, 'Connexion perdue : reconnexion en cours…');
+  }
+  c.uiKey = '';
+  clearTimeout(c.retryTimer);
+  c.retryTimer = setTimeout(() => coopRetry(c), c.reconnecting.tries ? 2000 : 300);
+}
+function coopRetry(c) {
+  if (coop !== c || !c.reconnecting) return;
+  if (performance.now() - c.reconnecting.since > COOP_GRACE) {
+    coopDisconnect(
+      'La connexion n’a pas pu être rétablie à temps. L’expédition coop est terminée.',
+    );
     return;
   }
-  if (c.role === 'host') {
-    if (game) coopSend({ type: 'state', data: coopStateData() });
-  } else {
-    const input = coopInput({
-      seq: ++c.seq,
-      keys,
-      x: mouse.x,
-      y: mouse.y,
-      down: mouse.down,
-      right: mouse.right,
-      events: c.events,
-    });
-    c.events = [];
-    coopSend({ type: 'input', data: input });
+  c.reconnecting.tries++;
+  c.uiKey = '';
+  let socket;
+  try {
+    socket = new WebSocket(c.url);
+  } catch {
+    coopLost(c);
+    return;
   }
+  c.socket = socket;
+  coopWire(c, socket, () =>
+    coopSend({ type: 'rejoin', protocol: COOP_PROTOCOL, code: c.code, token: c.token }),
+  );
+}
+function coopRejoined(c) {
+  if (!c.reconnecting) return;
+  clearTimeout(c.retryTimer);
+  c.reconnecting = null;
+  c.lastMessage = c.lastPeer = performance.now();
+  coopNetReset(c);
+  c.uiKey = '';
+  coopToast('Connexion rétablie : la partie reprend.');
+}
+// ---------- Discussion (salon et partie) ----------
+const COOP_CHAT_MAX = 40,
+  COOP_CHAT_LIVE = 12000; // durée d'affichage d'un message par-dessus la partie (ms)
+function coopChatPush(c, line) {
+  if (!c) return;
+  c.chat ||= [];
+  c.chat.push({ ...line, at: performance.now() });
+  if (c.chat.length > COOP_CHAT_MAX) c.chat.splice(0, c.chat.length - COOP_CHAT_MAX);
+  coopChatRender(c);
+}
+function coopChatReceive(c, m) {
+  const text = typeof m.text === 'string' ? m.text.trim().slice(0, 200) : '';
+  if (!text) return;
+  const from = m.from === 'host' ? 'host' : 'guest';
+  coopChatPush(c, { from, name: String(m.name || '').slice(0, 20), text });
+  if (from !== c.role) playSound('ui');
+}
+function coopChatNotice(c, text) {
+  if (text) coopChatPush(c, { from: 'system', text: String(text).slice(0, 200) });
+}
+function coopChatLines(c, lines) {
+  return lines
+    .map(
+      l =>
+        `<li class="coop-chat-line ${l.from === 'system' ? 'system' : l.from === c.role ? 'mine' : 'theirs'}">${l.from === 'system' ? '' : `<b>${coopEscape(l.name || (l.from === 'host' ? 'Hôte' : 'Invité'))}</b> `}${coopEscape(l.text)}</li>`,
+    )
+    .join('');
+}
+function coopChatRender(c) {
+  const log = document.getElementById?.('coopChatLog');
+  if (log) {
+    log.innerHTML = c.chat.length
+      ? coopChatLines(c, c.chat)
+      : '<li class="coop-chat-line system">Les messages du salon apparaîtront ici.</li>';
+    log.scrollTop = log.scrollHeight;
+  }
+  coopChatLive(c);
+}
+/** Derniers messages affichés par-dessus la partie, quelques secondes. */
+function coopChatLive(c) {
+  const live = document.getElementById?.('coopChatLive');
+  if (!live || !c.active) return;
+  const now = performance.now(),
+    recent = (c.chat || []).filter(l => now - l.at < COOP_CHAT_LIVE).slice(-5);
+  live.innerHTML = coopChatLines(c, recent);
+  live.classList.toggle('hidden', !recent.length);
+  c.chatLiveUntil = recent.length ? recent[0].at + COOP_CHAT_LIVE : 0;
+}
+function coopChatSend(c, input) {
+  const text = String(input?.value || '')
+    .trim()
+    .slice(0, 200);
+  if (!text) return false;
+  if (!coopSend({ type: 'chat', text })) {
+    coopChatNotice(c, 'Message non envoyé : la connexion est indisponible.');
+    return false;
+  }
+  input.value = '';
+  return true;
+}
+/** Ouvre la barre de discussion en jeu (touche Entrée). */
+function coopChatOpen(c) {
+  if (!c?.active || !c.features?.includes('chat') || document.getElementById?.('coopChatBar'))
+    return false;
+  const bar = document.createElement('form');
+  bar.id = 'coopChatBar';
+  bar.className = 'coop-chat-bar';
+  bar.innerHTML =
+    '<input id="coopChatField" maxlength="200" autocomplete="off" placeholder="Message pour ton partenaire · Entrée pour envoyer, Échap pour fermer" aria-label="Message pour ton partenaire">';
+  $('#gameShell').appendChild(bar);
+  // Les touches tenues ne doivent pas rester enfoncées pendant qu'on écrit.
+  controlReset();
+  for (const k of Object.keys(keys)) delete keys[k];
+  mouse.down = mouse.right = false;
+  const field = bar.querySelector('input'),
+    close = () => {
+      bar.remove();
+      C.focus?.();
+    };
+  bar.onsubmit = e => {
+    e.preventDefault();
+    coopChatSend(c, field);
+    close();
+  };
+  field.onkeydown = e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    }
+  };
+  field.onblur = () => bar.isConnected && bar.remove();
+  field.focus();
+  return true;
+}
+/** Message bref en jeu (et dans la discussion, pour en garder la trace). */
+function coopToast(text) {
+  if (game) {
+    game.toastText = text;
+    game.toastUntil = performance.now() + 3500;
+  }
+  if (coop) coopChatNotice(coop, text);
 }
 function coopFrame(t) {
   const c = coop;
@@ -907,24 +1310,34 @@ function coopFrame(t) {
     if (t - (c.lastInput || t) > 600) c.inputs[1] = { keys: {} };
     if (game) coopHostTick(dt, input);
   }
+  // Invité : un changement de touches part tout de suite, avant d'anticiper l'image.
+  if (c.role === 'guest' && !c.offline && !c.reconnecting) coopGuestInput(c);
+  if (c.chatLiveUntil && t > c.chatLiveUntil) coopChatLive(c);
   if (!game) return;
   game.player = game.coopPlayers[c.local];
-  // Smooth only visual positions on the guest. Authoritative positions stay intact.
-  const original = game.coopPlayers.map(p => ({ x: p.x, y: p.y })),
-    roomKey = game.floor + ':' + game.room.gx + ',' + game.room.gy;
+  // Positions affichées seulement : les positions reçues de l'hôte restent intactes.
+  const original = game.coopPlayers.map(p => ({ x: p.x, y: p.y, aim: p.aim })),
+    roomKey = coopRoomKey();
   if (c.role === 'guest') {
     if (c.viewRoom !== roomKey) {
       c.viewRoom = roomKey;
-      c.viewPlayers = original.map(p => ({ ...p }));
+      c.viewPlayers = original.map(p => ({ x: p.x, y: p.y }));
     }
+    // Mon personnage : déplacé tout de suite (anticipation) ; celui du partenaire : lissé.
+    const me = game.coopPlayers[c.local],
+      shown = coopPredict(c, dt, me);
     game.coopPlayers.forEach((p, i) => {
       const v = c.viewPlayers[i],
         a = 1 - Math.exp(-dt * 30);
-      v.x += (p.x - v.x) * a;
-      v.y += (p.y - v.y) * a;
+      if (i === c.local && shown) Object.assign(v, shown);
+      else {
+        v.x += (p.x - v.x) * a;
+        v.y += (p.y - v.y) * a;
+      }
       p.x = v.x;
       p.y = v.y;
     });
+    if (shown) me.aim = Math.atan2(mouse.y - me.y, mouse.x - me.x);
   }
   game.draw();
   coopDrawLabels();
@@ -965,21 +1378,38 @@ function coopUI() {
   const c = coop,
     p = game.player,
     end = game.coopEnd;
+  const left = until => Math.max(0, Math.ceil((until - performance.now()) / 1000));
   let key = end
     ? 'end'
-    : p.choices
-      ? 'level:' + p.level
-      : game.coopPlayers.some(p => p.choices)
-        ? 'waitlevel'
-        : game.bossChoice
-          ? 'boss'
-          : c.pauseOwner !== null
-            ? 'pause:' + c.pauseOwner + ':' + c.pauseKind
-            : 'play';
+    : c.reconnecting
+      ? 'reconnect:' + left(c.reconnecting.since + COOP_GRACE) + ':' + c.reconnecting.tries
+      : c.peerLost
+        ? 'peerlost:' + left(c.peerLost.until)
+        : p.choices
+          ? 'level:' + p.level
+          : game.coopPlayers.some(p => p.choices)
+            ? 'waitlevel'
+            : game.bossChoice
+              ? 'boss'
+              : c.pauseOwner !== null
+                ? 'pause:' + c.pauseOwner + ':' + c.pauseKind
+                : 'play';
   if (c.uiKey === key) return;
   c.uiKey = key;
   if (key === 'play') {
     hideModal();
+    return;
+  }
+  if (key.startsWith('reconnect:') || key.startsWith('peerlost:')) {
+    const mine = key.startsWith('reconnect:'),
+      secs = key.split(':')[1];
+    showModal(
+      mine
+        ? `<h2>Connexion perdue</h2><p>Reconnexion au salon ${coopEscape(c.code)}… encore ${secs} s.</p><p class="coop-wait">La partie est en pause et reprendra dès que la liaison revient.</p><button id="coopGiveUp" class="button-quiet">Quitter l’expédition</button>`
+        : `<h2>Ton partenaire a perdu la connexion</h2><p>On l’attend encore ${secs} s.</p><p class="coop-wait">La partie est en pause pour vous deux.</p><button id="coopGiveUp" class="button-quiet">Arrêter l’expédition</button>`,
+    );
+    $('#coopGiveUp').onclick = () =>
+      coopDisconnect('Tu as quitté l’expédition coop. L’or non encaissé est perdu.');
     return;
   }
   if (end) {
@@ -1054,6 +1484,10 @@ document.addEventListener(
     const raw = String(e.key || '').toLowerCase(),
       k = controlKey(e);
     e.stopImmediatePropagation();
+    if (raw === 'enter' && !e.repeat && !controlActionOf(physicalKey(e)) && coopChatOpen(coop)) {
+      e.preventDefault();
+      return;
+    }
     if (!e.repeat && echoChoiceKey(raw, k)) {
       e.preventDefault();
       return;

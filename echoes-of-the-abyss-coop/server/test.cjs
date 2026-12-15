@@ -172,6 +172,10 @@ test('the relay announces its features and gives each player a secret token', as
     assert.deepEqual(health, { ok: true, protocol: 2, features: caps });
     const { hostToken, guestToken } = await pair(url, sockets);
     assert.match(hostToken, /^[0-9a-f]{32}$/);
+    const { host } = await pair(url, sockets);
+    const pong = read(host, 'pong');
+    send(host, { type: 'ping' });
+    await pong;
     assert.match(guestToken, /^[0-9a-f]{32}$/);
     assert.notEqual(hostToken, guestToken);
   } finally {
@@ -316,6 +320,41 @@ test('older clients without the new features keep the old behaviour', async () =
     guest.close();
     assert.match((await ended).message, /quitté/);
     assert.equal(app.rooms.size, 0);
+  } finally {
+    for (const s of sockets) s.terminate();
+    await app.close();
+  }
+});
+test('a new connection with the token replaces a connection that looks alive but is dead', async () => {
+  const { app, url } = await relay();
+  const sockets = [];
+  try {
+    const { host, guest, code, guestToken } = await pair(url, sockets, { start: true });
+    const oldClosed = new Promise(r => guest.once('close', r)),
+      hostBack = read(host, 'peer_back');
+    const fresh = await socket(url);
+    sockets.push(fresh);
+    const rejoined = read(fresh, 'rejoined');
+    send(fresh, { type: 'rejoin', protocol: 2, code, token: guestToken });
+    assert.equal((await rejoined).role, 'guest');
+    await hostBack;
+    await oldClosed;
+    const room = app.rooms.get(code);
+    assert.equal(room.peers.length, 2);
+    assert.deepEqual(
+      room.peers.map(p => p.role),
+      ['host', 'guest'],
+    );
+    const input = read(host, 'input');
+    send(fresh, { type: 'input', data: { keys: {}, seq: 4 } });
+    assert.equal((await input).data.seq, 4);
+    // Le salon (pas encore lancé) ne se reprend pas : on recrée simplement un salon.
+    const other = await pair(url, sockets);
+    const late = await socket(url);
+    sockets.push(late);
+    const refused = read(late, 'error');
+    send(late, { type: 'rejoin', protocol: 2, code: other.code, token: other.guestToken });
+    assert.match((await refused).message, /Impossible de reprendre/);
   } finally {
     for (const s of sockets) s.terminate();
     await app.close();

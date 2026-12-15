@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch}`,
 );
 
 let count = 0;
@@ -4232,6 +4232,429 @@ test('profile: a coop expedition is counted once for each player', () => {
   assert.equal(p.coopRuns, 1);
   assert.equal(p.echoes.frost, 1, 'l’invité compte ses échos');
   assert.equal(p.kills, 20);
+  t.coop = null;
+});
+// ---------- Étape 5 : coop (différences, anticipation, reconnexion, discussion) ----------
+const json = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+const applyDiff = (a, b) => {
+  const d = t.netDiff(a, b);
+  return d === undefined ? a : t.netPatch(a, d);
+};
+test('coop net: a difference rebuilds exactly the new value, whatever changed', () => {
+  const cases = [
+    [
+      { a: 1, b: [1, 2, 3], c: { d: 'x' } },
+      { a: 2, b: [1, 2], c: { d: 'x', e: null } },
+    ],
+    [{ list: [{ x: 1 }, { x: 2 }] }, { list: [{ x: 1 }, { x: 3 }, { x: 4, y: [5] }] }],
+    [{ k: [1, 2] }, { k: { 0: 1 } }],
+    [{ k: null }, { k: { deep: [true, false] } }],
+    [[1, 2, 3, 4, 5], []],
+    [{ gone: 1, kept: 2 }, { kept: 2 }],
+    ['texte', { now: 'objet' }],
+  ];
+  for (const [a, b] of cases) assert.deepEqual(json(applyDiff(a, b)), b);
+  assert.equal(t.netDiff({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] }), undefined);
+  // Valeurs tirées au hasard, souvent proches l'une de l'autre comme deux états successifs.
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gen = depth => {
+    const r = rnd();
+    if (depth > 3 || r < 0.3)
+      return r < 0.1 ? null : r < 0.2 ? 'mot' + Math.floor(rnd() * 3) : Math.round(rnd() * 9);
+    if (r < 0.6) return Array.from({ length: Math.floor(rnd() * 6) }, () => gen(depth + 1));
+    const o = {};
+    for (let i = 0; i < 5; i++) if (rnd() < 0.7) o['k' + i] = gen(depth + 1);
+    return o;
+  };
+  const mutate = v => {
+    if (!v || typeof v !== 'object') return rnd() < 0.3 ? gen(2) : v;
+    if (Array.isArray(v)) {
+      const out = v.map(mutate);
+      if (rnd() < 0.2) out.push(gen(2));
+      if (rnd() < 0.2) out.shift();
+      return out;
+    }
+    const out = {};
+    for (const [k, x] of Object.entries(v)) if (rnd() > 0.1) out[k] = mutate(x);
+    if (rnd() < 0.2) out['n' + Math.floor(rnd() * 3)] = gen(2);
+    return out;
+  };
+  for (let i = 0; i < 400; i++) {
+    const a = gen(0),
+      b = rnd() < 0.7 ? mutate(a) : gen(0);
+    assert.deepEqual(json(applyDiff(a, b)), json(b), 'cas ' + i);
+  }
+  // Une différence abîmée ou hostile est refusée sans rien casser.
+  assert.throws(() => t.netPatch([1], { a: { 5: 1 } }));
+  assert.throws(() => t.netPatch({}, { a: {} }));
+  assert.throws(() => t.netPatch([1], { o: {} }));
+  assert.throws(() => t.netPatch([], { zz: 1 }));
+  assert.throws(() => t.netPatch([1, 2], { a: {}, n: 4 }), 'pas de trou dans un tableau');
+  const safe = t.netPatch({}, JSON.parse('{"o":{"__proto__":{"v":{"polluted":1}}}}'));
+  assert.equal(safe.polluted, undefined);
+  assert.equal(Object.keys(safe).length, 0);
+  // Arrondi au millième, minuteurs négatifs ramenés à zéro dans la copie réseau seulement.
+  assert.deepEqual(json(t.netNormalize({ x: 1.23456, n: 7, s: 'a' })), { x: 1.235, n: 7, s: 'a' });
+  const trimmed = t.netTrim({
+    players: [{ dashCd: -3.2, inv: 0.5 }],
+    enemies: [{ flash: -1, x: -4 }],
+  });
+  assert.deepEqual(json(trimmed), {
+    players: [{ dashCd: 0, inv: 0.5 }],
+    enemies: [{ flash: 0, x: -4 }],
+  });
+});
+test('coop net: the host sends key states then differences, the guest rebuilds each state', () => {
+  const g = coopFixture();
+  g.enterRoom(combatRooms(g, 1)[0]);
+  assert.ok(g.enemies.length > 0);
+  const host = {},
+    guest = {};
+  let full = 0,
+    sent = 0,
+    keys = 0;
+  for (let i = 0; i < 150; i++) {
+    for (const p of g.coopPlayers) p.hp = p.maxHp;
+    t.coopHostTick(
+      1 / 60,
+      t.coopInput({ keys: { d: i % 40 < 20, s: i % 50 < 25 }, x: 900, y: 360, down: true }),
+    );
+    if (i % 3) continue;
+    const state = t.coopStateData(),
+      msg = json(t.netEncode(host, state));
+    if (msg.full) keys++;
+    full += JSON.stringify(state).length;
+    sent += JSON.stringify(msg).length;
+    assert.deepEqual(json(t.netDecode(guest, msg)), json(t.netTrim(t.netNormalize(state))));
+  }
+  assert.equal(keys, Math.ceil(50 / t.NET_KEY_EVERY), 'une image clé toutes les 40 envois');
+  assert.ok(sent < full * 0.6, `différences plus légères (${sent} contre ${full})`);
+  // Un message perdu : l'invité ne reconstruit rien de faux et attend une image clé.
+  t.netEncode(host, t.coopStateData());
+  const after = json(t.netEncode(host, t.coopStateData()));
+  assert.equal(after.full, undefined);
+  assert.equal(t.netDecode(guest, after), null);
+  host.needKey = true;
+  const key = json(t.netEncode(host, t.coopStateData()));
+  assert.ok(key.full);
+  assert.ok(t.netDecode(guest, key));
+  assert.equal(
+    t.netDecode(guest, { net: 3, n: key.n + 1, b: key.n, delta: { a: { 9: 1 } } }),
+    null,
+  );
+  assert.equal(t.netDecode(guest, { net: 2, n: 1 }), null);
+  t.coop = null;
+});
+test('coop net: an older partner still receives the whole state, a recent one differences', () => {
+  const g = coopFixture(),
+    sent = [];
+  Object.assign(t.coop, {
+    profiles: [t.coopProfile({ name: 'Aube', net: 3 }), t.coopProfile({ name: 'Mina' })],
+    socket: { readyState: 1, bufferedAmount: 0, send: m => sent.push(JSON.parse(m)) },
+  });
+  assert.equal(t.coop.profiles[1].net, 2, 'profil sans version : ancien client');
+  t.coopSendState(t.coop);
+  assert.equal(sent.at(-1).data.net, undefined);
+  assert.equal(sent.at(-1).data.floor, g.floor);
+  t.coop.profiles[1] = t.coopProfile({ name: 'Mina', net: 3 });
+  t.coopSendState(t.coop);
+  t.coopSendState(t.coop);
+  assert.equal(sent.at(-2).data.net, 3);
+  assert.ok(sent.at(-2).data.full);
+  assert.equal(sent.at(-1).data.b, sent.at(-2).data.n);
+  // Message bloqué (liaison saturée) : le prochain envoi repart d'une image clé.
+  t.coop.socket.bufferedAmount = 1e9;
+  t.coopSendState(t.coop);
+  t.coop.socket.bufferedAmount = 0;
+  t.coopSendState(t.coop);
+  assert.ok(sent.at(-1).data.full);
+  assert.equal(t.coopProfile({ net: 999 }).net, 9);
+  assert.equal(t.coopProfile({ net: 'x' }).net, 2);
+  assert.equal(t.COOP_NET, 3);
+  t.coop = null;
+});
+test('coop prediction: the guest moves with exactly the host rules, dash and walls included', () => {
+  const g = coopFixture();
+  g.room.obstacles = [{ x: 620, y: 372, r: 40, kind: 'rock' }];
+  const host = g.coopPlayers[1];
+  Object.assign(host, { x: 400, y: 360, dashCd: 0, dashing: 0, dashStock: 0 });
+  const pred = t.predStart(host, 'salle');
+  for (let i = 0; i < 70; i++) {
+    const k = { d: true, s: i > 30 && i < 50, z: i >= 50 },
+      dash = i === 12 || i === 14 || i === 40;
+    for (const key of Object.keys(t.keys)) delete t.keys[key];
+    Object.assign(t.keys, k);
+    Object.assign(t.mouse, { x: 900, y: 360, down: false, right: false });
+    g.player = host;
+    if (dash) host.dash();
+    host.update(1 / 60);
+    const dir = t.predDir(k);
+    t.predFrame(pred, { seq: 1, dt: 1 / 60, mx: dir.mx, my: dir.my, dash, aim: host.aim }, host);
+  }
+  for (const key of Object.keys(t.keys)) delete t.keys[key];
+  assert.ok(host.x < 600 && host.x > 480, 'le rocher a arrêté le joueur (collision en jeu)');
+  assert.ok(Math.abs(pred.x - host.x) < 1e-6 && Math.abs(pred.y - host.y) < 1e-6);
+  assert.ok(Math.abs(pred.dashCd - host.dashCd) < 1e-9);
+  // Rejouer depuis la position de l'hôte : seulement ce qu'il n'a pas encore appliqué.
+  g.room.obstacles = [];
+  Object.assign(host, { x: 300, y: 300, dashCd: 0, dashing: 0, dashStock: 0 });
+  const sp = t.movementSpeed(host),
+    frame = (seq, mx, my) => ({ seq, dt: 1 / 60, mx, my, dash: false, aim: 0 }),
+    hist = [
+      ...Array.from({ length: 6 }, () => frame(5, 1, 0)),
+      ...Array.from({ length: 3 }, () => frame(6, 0, 1)),
+    ];
+  let s = t.predReplay(host, hist, 5, 3 / 60);
+  assert.ok(Math.abs(s.x - (300 + (sp * 3) / 60)) < 1e-6, 'trois images de l’envoi 5 restent');
+  assert.ok(Math.abs(s.y - (300 + (sp * 3) / 60)) < 1e-6);
+  s = t.predReplay(host, hist, 5, -1);
+  assert.ok(Math.abs(s.x - (300 + (sp * 6) / 60)) < 1e-6, 'envoi pas encore traité : tout rejouer');
+  s = t.predReplay(host, hist, 6, 1);
+  assert.ok(Math.abs(s.x - 300) < 1e-6 && Math.abs(s.y - 300) < 1e-6, 'tout est déjà appliqué');
+  // L'esquive d'un envoi pas encore traité est rejouée ; déjà traitée, elle ne l'est pas deux fois.
+  const dashHist = [{ ...frame(7, 1, 0), dash: true }, frame(7, 1, 0)];
+  assert.ok(t.predReplay(host, dashHist, 7, -1).x > 300 + (sp * 2) / 60 + 5);
+  assert.ok(Math.abs(t.predReplay(host, dashHist, 7, 0).x - (300 + (sp * 2) / 60)) < 1e-6);
+  // Correction : petit écart fondu peu à peu, grand écart remis d'un coup.
+  const p2 = t.predStart(host, 'salle');
+  p2.x = 320;
+  t.predReconcile(p2, host, 9, 0);
+  assert.equal(p2.x, 300);
+  assert.ok(Math.abs(p2.ox - 20) < 1e-9, 'la position affichée ne saute pas');
+  t.predFrame(p2, frame(9, 0, 0), host);
+  assert.ok(p2.ox < 20 && p2.ox > 15);
+  p2.x = 300 + t.PRED_SNAP + 50;
+  p2.ox = 0;
+  t.predReconcile(p2, host, 9, 0);
+  assert.equal(p2.ox, 0);
+  assert.equal(p2.hist.length, 1, 'l’historique déjà appliqué est oublié');
+  t.coop = null;
+});
+test('coop guest: key changes leave at once, the host acknowledges them, the guest predicts', () => {
+  data.clear();
+  storage.setItem(t.META, '{}');
+  let clock = 5000;
+  const realPerf = sandbox.performance;
+  sandbox.performance = { now: () => clock };
+  const guestSent = [];
+  // Hôte : une vraie partie, deux joueurs.
+  const g = coopFixture();
+  g.enterRoom(combatRooms(g, 1)[0]);
+  for (const e of g.enemies) e.hit(1e12, 0, 0, {});
+  g.enemies = [];
+  const hostCoop = Object.assign(t.coop, { lastSeq: -1, profiles: [{ net: 3 }, { net: 3 }] });
+  // Invité : ses envois sont rejoués chez l'hôte.
+  const guestCoop = {
+    role: 'guest',
+    local: 1,
+    active: true,
+    events: [],
+    seq: 0,
+    features: ['chat', 'kick', 'rejoin'],
+    socket: { readyState: 1, bufferedAmount: 0, send: m => guestSent.push(JSON.parse(m)) },
+  };
+  for (const key of Object.keys(t.keys)) delete t.keys[key];
+  t.coop = guestCoop;
+  t.keys.d = true;
+  assert.ok(t.coopGuestInput(guestCoop), 'premier envoi');
+  clock += 5;
+  assert.equal(t.coopGuestInput(guestCoop), null, 'rien de neuf, trop tôt');
+  t.keys.s = true;
+  clock += 16;
+  assert.equal(t.coopGuestInput(guestCoop).keys.s, true, 'changement envoyé tout de suite');
+  guestCoop.events.push('dash');
+  clock += 8;
+  assert.equal(t.coopGuestInput(guestCoop), null, 'au plus un envoi toutes les 15 ms');
+  clock += 8;
+  assert.deepEqual(json(t.coopGuestInput(guestCoop).events), ['dash']);
+  clock += 40;
+  assert.ok(t.coopGuestInput(guestCoop), 'au moins 30 envois par seconde');
+  assert.deepEqual(
+    guestSent.map(m => m.data.seq),
+    [1, 2, 3, 4],
+  );
+  // L'hôte reçoit, applique, puis accuse réception dans l'état.
+  t.coop = hostCoop;
+  for (const m of guestSent) t.coopMessage(hostCoop, m);
+  assert.equal(hostCoop.lastSeq, 4);
+  assert.equal(hostCoop.ackT, -1);
+  const before = g.coopPlayers[1].x;
+  t.coopHostTick(1 / 60, t.coopInput({}));
+  assert.ok(g.coopPlayers[1].x > before, 'l’hôte déplace l’invité');
+  assert.ok(Math.abs(hostCoop.ackT - 1 / 60) < 1e-9);
+  const state = t.coopStateData();
+  assert.equal(state.ack, 4);
+  assert.ok(state.ackT > 0);
+  const msg = json({ type: 'state', data: t.netEncode((hostCoop.net ||= {}), state) });
+  // Retour chez l'invité : il reconstruit la partie et active l'anticipation.
+  t.game = null;
+  t.coop = guestCoop;
+  t.coopGuestState(guestCoop, msg.data);
+  assert.equal(guestCoop.predict, true);
+  assert.equal(t.game.coopPlayers.length, 2);
+  // Un état qui ne suit pas : demande d'image clé, une seule fois par demi-seconde.
+  t.coopGuestState(guestCoop, { net: 3, n: 99, b: 97, delta: {} });
+  t.coopGuestState(guestCoop, { net: 3, n: 100, b: 99, delta: {} });
+  assert.deepEqual(json(guestCoop.events), ['keyframe']);
+  for (const key of Object.keys(t.keys)) delete t.keys[key];
+  sandbox.performance = realPerf;
+  t.coop = null;
+  t.game = null;
+});
+test('coop: a run survives a short cut — pause, rejoin with the token, then a key state', () => {
+  data.clear();
+  storage.setItem(t.META, '{}');
+  let clock = 1000;
+  const realPerf = sandbox.performance,
+    sockets = [],
+    timers = [];
+  sandbox.performance = { now: () => clock };
+  class FakeSocket {
+    constructor(url) {
+      this.url = url;
+      this.readyState = 1;
+      this.bufferedAmount = 0;
+      this.sent = [];
+      sockets.push(this);
+    }
+    send(m) {
+      this.sent.push(JSON.parse(m));
+    }
+    close() {
+      this.readyState = 3;
+    }
+  }
+  Object.assign(sandbox, {
+    WebSocket: FakeSocket,
+    URL,
+    URLSearchParams,
+    location: { protocol: 'http:', search: '' },
+    setTimeout: (fn, ms) => timers.push({ fn, ms }),
+    clearTimeout() {},
+    setInterval: () => 1,
+    clearInterval() {},
+  });
+  el('#gameShell').appendChild = () => {};
+  el('#coopPanel').remove = () => {};
+  el('#modalCard').appendChild = () => {};
+  el('#coopName').value = 'Aube';
+  el('#coopServer').value = 'wss://exemple.invalid/coop';
+  t.coopConnect('create');
+  const first = sockets.at(-1),
+    say = (socket, m) => socket.onmessage({ data: JSON.stringify(m) });
+  first.onopen();
+  assert.deepEqual(json(first.sent[0].caps), ['chat', 'kick', 'rejoin']);
+  assert.equal(first.sent[0].profile.net, 3);
+  say(first, {
+    type: 'room',
+    role: 'host',
+    code: 'ABCDE12345',
+    token: 'a'.repeat(32),
+    features: ['chat', 'kick', 'rejoin'],
+  });
+  const guest = t.coopProfile({ name: 'Mina', net: 3 });
+  say(first, { type: 'ready', profiles: [t.coop.localProfile, guest] });
+  say(first, { type: 'start' });
+  const c = t.coop;
+  assert.equal(c.active, true);
+  // La liaison tombe : pause, puis nouvelle tentative avec le jeton.
+  first.onclose();
+  assert.ok(c.reconnecting);
+  assert.equal(t.game.paused, true);
+  timers.at(-1).fn();
+  const second = sockets.at(-1);
+  assert.notEqual(second, first);
+  second.onopen();
+  assert.deepEqual(json(second.sent.at(-1)), {
+    type: 'rejoin',
+    protocol: 2,
+    code: 'ABCDE12345',
+    token: 'a'.repeat(32),
+  });
+  // Échec de cette tentative : on réessaie, sans abandonner la partie.
+  second.onclose();
+  assert.ok(t.coop === c && c.reconnecting.tries === 1);
+  timers.at(-1).fn();
+  const third = sockets.at(-1);
+  third.onopen();
+  say(third, { type: 'rejoined', role: 'host', code: 'ABCDE12345' });
+  assert.equal(c.reconnecting, null);
+  assert.equal(c.net.needKey, true, 'image clé au prochain envoi');
+  // Partenaire coupé : la partie attend (pas de délai de 10 s), puis reprend.
+  say(third, { type: 'peer_lost', grace: 30 });
+  assert.ok(c.peerLost);
+  clock += 15000;
+  say(third, { type: 'pong' }); // le serveur répond toujours au battement
+  assert.equal(t.coopWatch(c, clock), false, 'pas d’abandon pendant l’attente');
+  assert.ok(
+    third.sent.some(m => m.type === 'ping'),
+    'battement envoyé au serveur',
+  );
+  assert.equal(t.coop, c);
+  say(third, { type: 'peer_back' });
+  assert.equal(c.peerLost, null);
+  // Serveur muet (même plus de réponse au battement) : on coupe et on revient.
+  clock += 9000;
+  t.coopWatch(c, clock);
+  assert.ok(c.reconnecting, 'liaison morte détectée');
+  // Pas de retour à temps : fin de l'expédition, message clair.
+  clock += t.COOP_GRACE + 1000;
+  timers.at(-1).fn();
+  assert.equal(t.coop, null);
+  // Ancien serveur (sans reprise) : la coupure arrête la partie comme avant.
+  t.coopConnect('create');
+  const old = sockets.at(-1);
+  old.onopen();
+  say(old, { type: 'room', role: 'host', code: 'BBBBB22222' });
+  say(old, { type: 'ready', profiles: [t.coop.localProfile, guest] });
+  say(old, { type: 'start' });
+  old.onclose();
+  assert.equal(t.coop, null);
+  sandbox.performance = realPerf;
+  t.game = null;
+  for (const k of [
+    'WebSocket',
+    'URL',
+    'URLSearchParams',
+    'location',
+    'setTimeout',
+    'clearTimeout',
+    'setInterval',
+    'clearInterval',
+  ])
+    delete sandbox[k];
+});
+test('coop chat: messages are escaped, kept short and capped; sending needs a live link', () => {
+  sandbox.document.getElementById = id => el('#' + id);
+  const sent = [],
+    c = {
+      role: 'host',
+      local: 0,
+      active: false,
+      chat: [],
+      features: ['chat', 'kick'],
+      socket: { readyState: 1, bufferedAmount: 0, send: m => sent.push(JSON.parse(m)) },
+    };
+  t.coop = c;
+  t.coopChatReceive(c, { from: 'guest', name: 'Mina', text: '<img src=x onerror=alert(1)>' });
+  const log = el('#coopChatLog').innerHTML;
+  assert.match(log, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(log, /<img/);
+  assert.match(log, /class="coop-chat-line theirs"/);
+  t.coopChatReceive(c, { from: 'host', name: 'Aube', text: '' });
+  assert.equal(c.chat.length, 1, 'message vide ignoré');
+  for (let i = 0; i < 50; i++) t.coopChatNotice(c, 'ligne ' + i);
+  assert.equal(c.chat.length, 40);
+  const input = { value: '  Bonjour  ' };
+  assert.equal(t.coopChatSend(c, input), true);
+  assert.deepEqual(sent.at(-1), { type: 'chat', text: 'Bonjour' });
+  assert.equal(input.value, '');
+  c.socket.readyState = 3;
+  input.value = 'perdu';
+  assert.equal(t.coopChatSend(c, input), false);
+  assert.match(c.chat.at(-1).text, /non envoyé/);
+  delete sandbox.document.getElementById;
   t.coop = null;
 });
 console.log(`${count} regression checks passed.`);
