@@ -52,6 +52,20 @@ function freeSpot(r, pad = 34) {
   }
   return p;
 }
+/** Une place où un objet posé au sol reste ramassable : dans la salle, et à l'écart des
+ * piliers, éboulis et bassins, où le joueur ne peut pas entrer (une chauve-souris abattue
+ * au-dessus d'un bassin y laissait son butin hors de portée). La place libre la plus proche. */
+function reachableSpot(x, y, pad = 12) {
+  const obs = game?.room?.obstacles || [];
+  for (let d = 0; d <= 240; d += 12)
+    for (let k = 0; k < (d ? 16 : 1); k++) {
+      const a = (k * Math.PI) / 8,
+        px = clamp(x + d * Math.cos(a), 90, W - 90),
+        py = clamp(y + d * Math.sin(a), 90, H - 90);
+      if (!obs.some(o => Math.hypot(px - o.x, py - o.y) < o.r + pad)) return { x: px, y: py };
+    }
+  return { x: clamp(x, 90, W - 90), y: clamp(y, 90, H - 90) };
+}
 function hitsObstacle(x, y, rad = 0) {
   const obs = game?.room?.obstacles;
   if (!obs) return null;

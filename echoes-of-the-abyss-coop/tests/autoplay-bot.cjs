@@ -303,10 +303,16 @@ function installBot(seed) {
     for (const d of g.room.shop || [])
       if (!d.bought && d.item && isCurse(d.item[0]) && g.player.passives.includes(d.item[0]))
         issue('shop-curse-bound', d.item[0]);
-    // Tout objet au sol doit rester à portée d'un joueur (qui ne va pas à moins de 80 px d'un mur).
+    // Tout objet au sol doit rester à portée d'un joueur (qui ne va pas à moins de 80 px d'un mur,
+    // ni dans un pilier ou un bassin : il ramasse à 55 px au plus).
     for (const d of g.drops)
       if (!d.taken && (d.x < 80 - 55 || d.x > W - 80 + 55 || d.y < 80 - 55 || d.y > H - 80 + 55))
         issue('drop-out-of-reach', `${d.type} ${d.x},${d.y}`);
+      else if (
+        !d.taken &&
+        (g.room.obstacles || []).some(o => Math.hypot(d.x - o.x, d.y - o.y) < o.r + p.r - 55 + 1)
+      )
+        issue('drop-in-obstacle', `${d.type} ${Math.round(d.x)},${Math.round(d.y)}`);
     for (const pr of g.projectiles)
       if (!Number.isFinite(pr.x) || !Number.isFinite(pr.y))
         issue('projectile-not-a-number', pr.owner);

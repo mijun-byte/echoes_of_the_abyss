@@ -332,9 +332,8 @@ class Game {
     keys.ePress = false;
     if (this.room.chest && !this.room.chest.open && dist(this.player, this.room.chest) < 70) {
       this.room.chest.open = true;
-      this.drops.push(
-        makeDrop(this.room.chest.x, this.room.chest.y + 35, this.room.chest.rare ? 'rare' : null),
-      );
+      const at = reachableSpot(this.room.chest.x, this.room.chest.y + 35);
+      this.drops.push(makeDrop(at.x, at.y, this.room.chest.rare ? 'rare' : null));
       if (this.room.chest.vault) openVault(this);
       audio('chest', { x: this.room.chest.x });
       saveRun();

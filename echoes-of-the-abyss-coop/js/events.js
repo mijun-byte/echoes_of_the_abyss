@@ -142,7 +142,8 @@ function buyWare(g, p, w) {
     for (const r of g.rooms.values()) r.seen = true;
     spellNotice('L’œil s’ouvre : tout l’étage apparaît sur la carte.');
   } else if (w.id === 'parcel') {
-    const d = makeDrop(w.x, w.y + 46, 'rare');
+    const at = reachableSpot(w.x, w.y + 46),
+      d = makeDrop(at.x, at.y, 'rare');
     if (coop?.active) d.coopOwner = p.coopId;
     g.drops.push(d);
   }

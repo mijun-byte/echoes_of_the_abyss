@@ -1035,9 +1035,12 @@ class Enemy {
       let n = irnd(2, 8) * (this.elite ? 3 : 1);
       awardGold(n * 30 * difficulty(game.floor).gold);
     }
-    // Un objet tombe toujours à portée de main, même d'une créature repoussée contre un mur.
-    if (!this.minion && !game.arena && Math.random() < (this.elite ? 0.18 : 0.055))
-      game.drops.push(makeDrop(clamp(this.x, 90, W - 90), clamp(this.y, 90, H - 90)));
+    // Un objet tombe toujours à portée de main, même d'une créature repoussée contre un mur ou
+    // abattue en vol au-dessus d'un bassin.
+    if (!this.minion && !game.arena && Math.random() < (this.elite ? 0.18 : 0.055)) {
+      const at = reachableSpot(this.x, this.y);
+      game.drops.push(makeDrop(at.x, at.y));
+    }
     if (game.player.kills % game.player.explodeEvery === 0) {
       for (const e of game.enemies)
         if (!e.dead && dist(this, e) < 130) e.hit(25 * (1 + game.player.aoe), 0, 130);
