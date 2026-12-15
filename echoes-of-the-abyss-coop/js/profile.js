@@ -111,6 +111,7 @@ function chronicleTabs(active) {
   return `<div class="counter-tabs" role="tablist" aria-label="Chroniques et profil">${[
     ['records', 'Chroniques', 'Tes dernières descentes'],
     ['profile', 'Profil', 'Tout ce que tu as accompli'],
+    ['bestiary', 'Bestiaire', 'Les créatures de l’abîme'],
   ]
     .map(
       ([id, label, sub]) =>
@@ -119,11 +120,10 @@ function chronicleTabs(active) {
     .join('')}</div>`;
 }
 function bindChronicleTabs() {
+  const menus = { records: recordsMenu, profile: profileMenu, bestiary: codexMenu };
   $('#modalCard')
     .querySelectorAll('[data-chronicle]')
-    .forEach(
-      b => (b.onclick = () => (b.dataset.chronicle === 'profile' ? profileMenu() : recordsMenu())),
-    );
+    .forEach(b => (b.onclick = () => menus[b.dataset.chronicle]()));
 }
 function profileMenu() {
   const m = loadMeta(),

@@ -1506,6 +1506,123 @@ table.runs i {
   font-size: 14px;
   color: #b8c7ce;
 }
+/* ---------- Bestiaire (Chroniques et profil) ---------- */
+/* Une fiche par créature : portrait dessiné par le jeu, victoires en ambre, dégâts en rubis.
+   Les fiches à découvrir restent des silhouettes. --biome est la couleur du biome. */
+.codex-progress {
+  color: #b8c7ce;
+}
+.codex-progress b {
+  font-size: 1.15em;
+  color: var(--amber);
+}
+.codex-note,
+.codex-news {
+  font-size: 14px;
+  color: #9fb3ba;
+}
+.codex-news {
+  color: var(--amber) !important;
+}
+.codex {
+  text-align: left;
+}
+.codex-biome {
+  margin: 16px 0 4px;
+}
+.codex-biome h3 {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--biome, var(--amber));
+}
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 8px;
+}
+.codex-card {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 10px 9px 8px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--biome, var(--line));
+  background: rgba(6, 14, 24, 0.78);
+}
+.codex-portrait {
+  width: 80px;
+  height: 80px;
+}
+.codex-card h4 {
+  margin: 2px 0 1px;
+  font: 400 19px/1.1 var(--display);
+  color: #f0e1c4;
+}
+.codex-kills {
+  font-size: 13px;
+  color: var(--amber);
+}
+.codex-stats {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 4px;
+  font-size: 12px;
+}
+.codex-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.codex-stat dt {
+  width: 50px;
+  color: #9fb3ba;
+}
+.codex-stat dd {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+}
+.codex-stat i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #4f6472;
+  border-radius: 50%;
+}
+.codex-stat i.on {
+  background: #d6e0e4;
+  border-color: #d6e0e4;
+}
+.codex-stat.damage i.on {
+  background: var(--ruby);
+  border-color: var(--ruby);
+}
+.codex-card p {
+  margin: 4px 0 0 !important;
+  max-width: none !important;
+  font-size: 13px !important;
+  line-height: 1.32 !important;
+  text-align: left !important;
+  color: #c4d1d7;
+}
+.codex-card small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8ea2ac;
+}
+.codex-card .codex-floors {
+  color: #9fb3ba;
+}
+.codex-card.unknown {
+  border-left-color: #2a3a46;
+  background: rgba(4, 10, 18, 0.7);
+}
+.codex-card.unknown h4,
+.codex-card.unknown p {
+  color: #71838e;
+}
 /* ---------- Personnalisation, défis ---------- */
 .custom-layout {
   display: grid;

@@ -571,6 +571,31 @@ const server = createGameServer(
       coopLobby();
     });
     await shot('32-salon-discussion');
+    // Bestiaire illustré : les créatures déjà vaincues ont leur fiche, les autres leur silhouette.
+    await page.evaluate(() => {
+      hideModal();
+      coop = null;
+      const m = loadMeta();
+      m.profile.creatures = {
+        slime: 640,
+        skeleton: 512,
+        archer: 221,
+        bat: 402,
+        tank: 120,
+        gargoyle: 91,
+        choir: 74,
+        mage: 180,
+        wraith: 152,
+        oracle: 63,
+        scribe: 31,
+        grimoire: 22,
+        page: 118,
+      };
+      localStorage.setItem(META, JSON.stringify(m));
+      mainMenu();
+      codexMenu();
+    });
+    await shot('33-bestiaire-fiches');
 
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
