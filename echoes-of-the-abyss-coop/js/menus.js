@@ -269,8 +269,9 @@ function recordsMenu() {
   const r = loadMeta().records || { runs: [] };
   const when = ts => new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   showModal(
-    `<div class="eyebrow">Chroniques</div><h2>Tes descentes</h2><div class="stat-grid"><div><small>Meilleur score</small><b>${scoreFmt(r.bestScore)}</b></div><div><small>Étage le plus profond</small><b>${r.bestFloor || '—'}</b></div><div><small>Expéditions racontées</small><b>${r.runs?.length || 0}</b></div></div>${r.runs?.length ? `<table class="runs"><thead><tr><th>Date</th><th>Fin</th><th>Étage</th><th>Gardiens</th><th>Menace</th><th>Score</th></tr></thead><tbody>${r.runs.map(x => `<tr><td>${when(x.date)}${x.daily ? ' <i>du jour</i>' : ''}</td><td>${x.result === 'cash' ? 'Encaissée' : 'Englouti'}</td><td>${x.floor}</td><td>${x.bosses}</td><td>${x.threat || 0}</td><td><b>${scoreFmt(x.score)}</b></td></tr>`).join('')}</tbody></table>` : '<p>Aucune expédition terminée pour l’instant. Ta première descente s’écrira ici.</p>'}<button id="recBack">Retour</button>`,
+    `${chronicleTabs('records')}<div class="eyebrow">Chroniques</div><h2>Tes descentes</h2><div class="stat-grid"><div><small>Meilleur score</small><b>${scoreFmt(r.bestScore)}</b></div><div><small>Étage le plus profond</small><b>${r.bestFloor || '—'}</b></div><div><small>Expéditions racontées</small><b>${r.runs?.length || 0}</b></div></div>${r.runs?.length ? `<table class="runs"><thead><tr><th>Date</th><th>Fin</th><th>Étage</th><th>Gardiens</th><th>Menace</th><th>Score</th></tr></thead><tbody>${r.runs.map(x => `<tr><td>${when(x.date)}${x.daily ? ' <i>du jour</i>' : ''}</td><td>${x.result === 'cash' ? 'Encaissée' : 'Englouti'}</td><td>${x.floor}</td><td>${x.bosses}</td><td>${x.threat || 0}</td><td><b>${scoreFmt(x.score)}</b></td></tr>`).join('')}</tbody></table>` : '<p>Aucune expédition terminée pour l’instant. Ta première descente s’écrira ici.</p>'}<button id="recBack">Retour</button>`,
   );
+  bindChronicleTabs();
   $('#recBack').onclick = mainMenu;
 }
 function mainMenu() {

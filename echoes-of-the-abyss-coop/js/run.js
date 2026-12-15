@@ -31,6 +31,7 @@ function recordRun(g, result, m = loadMeta()) {
     ...(rec.runs || []),
   ].slice(0, 12);
   m.records = rec;
+  profileAdd(m, g, result);
   let dailyBest = false;
   if (g.daily) {
     const d = m.daily?.date === g.daily ? m.daily : { date: g.daily, best: 0, tries: 0 };
@@ -129,6 +130,7 @@ class Game {
     this.player.laserCharge = 0;
     this.spellEffects = [];
     this.room = r;
+    if (!r.visited) this.stats.rooms = (this.stats.rooms || 0) + 1;
     r.visited = true;
     this.enemies = [];
     this.projectiles = [];
@@ -214,6 +216,7 @@ class Game {
   }
   update(dt) {
     if (this.paused) return;
+    this.stats.time = (this.stats.time || 0) + dt;
     for (const fx of this.spellEffects || []) fx.life -= dt;
     this.spellEffects = (this.spellEffects || []).filter(fx => fx.life > 0);
     this.player.update(dt);

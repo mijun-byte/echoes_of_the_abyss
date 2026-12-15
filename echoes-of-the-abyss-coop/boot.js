@@ -16,6 +16,7 @@
     'js/guardians.js',
     'js/events.js',
     'js/run.js',
+    'js/profile.js',
     'js/render-world.js',
     'js/render-creatures.js',
     'js/render-looks.js',

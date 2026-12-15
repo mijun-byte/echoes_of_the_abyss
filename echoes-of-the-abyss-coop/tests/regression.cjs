@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS}`,
 );
 
 let count = 0;
@@ -4118,5 +4118,99 @@ test('coop: the host builds the run from the lobby settings and the guest receiv
   t.game = null;
   delete sandbox.setInterval;
   delete sandbox.clearInterval;
+});
+// ---------- Étape 4 : statistiques de profil ----------
+test('profile: older saves start with an empty profile, odd values are cleaned', () => {
+  const empty = t.profileOf({});
+  for (const k of t.PROFILE_COUNTERS) assert.equal(empty[k], 0, k);
+  assert.equal(Object.keys(empty.echoes).length, 0);
+  const odd = t.profileOf({
+    profile: { runs: -4, kills: '12', time: 'abc', echoes: { blade: 2, bad: -1 }, guardians: [1] },
+  });
+  assert.equal(odd.runs, 0);
+  assert.equal(odd.kills, 12);
+  assert.equal(odd.time, 0);
+  assert.deepEqual({ ...odd.echoes }, { blade: 2 });
+  assert.deepEqual({ ...odd.guardians }, {});
+});
+test('profile: a run counts rooms, time, elites, guardians and echoes, then adds up', () => {
+  const g = fresh();
+  const rooms = g.stats.rooms || 0;
+  g.enterRoom(combatRooms(g, 1)[0]);
+  assert.equal(g.stats.rooms, rooms + 1, 'nouvelle salle');
+  g.enterRoom(g.rooms.get('0,0'));
+  assert.equal(g.stats.rooms, rooms + 1, 'salle déjà vue');
+  g.enemies = [];
+  g.update(0.5);
+  assert.ok(g.stats.time >= 0.5);
+  const elite = new t.Enemy('slime', 300, 300);
+  elite.elite = true;
+  g.enemies = [elite];
+  elite.hp = 1;
+  elite.hit(999, {});
+  assert.equal(g.stats.elites, 1);
+  const boss = bossRoom(g);
+  boss.die();
+  assert.equal(g.stats.guardians[boss.kind % 6], 1);
+  g.player.echoes = [t.echoIndex('blade'), t.echoIndex('blade'), t.echoIndex('twin')];
+  g.stats.time = 600;
+  g.stats.trials = 1;
+  g.cashOut();
+  let p = t.profileOf();
+  assert.equal(p.runs, 1);
+  assert.equal(p.soloRuns, 1);
+  assert.equal(p.cashed, 1);
+  assert.equal(p.bosses, 1);
+  assert.equal(p.elites, 1);
+  assert.equal(p.time, 600);
+  assert.equal(p.trials, 1);
+  assert.equal(p.echoes.blade, 2);
+  assert.equal(p.legendaries, 1);
+  assert.ok(p.kills >= 1 && p.rooms >= 1);
+  // Deuxième expédition : un décès, les compteurs s'additionnent.
+  t.startGame();
+  const g2 = t.game;
+  g2.stats.time = 120;
+  g2.stats.kills = 9;
+  g2.gameOver();
+  p = t.profileOf();
+  assert.equal(p.runs, 2);
+  assert.equal(p.deaths, 1);
+  assert.equal(p.time, 720);
+  assert.equal(p.longest, 600);
+  assert.ok(p.kills >= 10);
+  // L'écran du profil s'affiche, avec ses onglets.
+  t.profileMenu();
+  const html = el('#modalCard').innerHTML;
+  assert.match(html, /Ce que l’abîme retient de toi/);
+  assert.match(html, /data-chronicle="records"/);
+  assert.match(html, /Lame jumelle|Écho jumeau|Lame/);
+  t.recordsMenu();
+  assert.match(el('#modalCard').innerHTML, /data-chronicle="profile"/);
+});
+test('profile: a coop expedition is counted once for each player', () => {
+  const g = coopFixture();
+  g.stats.kills = 20;
+  g.stats.time = 300;
+  g.coopPlayers[1].echoes = [t.echoIndex('frost')];
+  g.coopPlayers[0].echoes = [t.echoIndex('blade')];
+  g.runId = 'run-coop-1';
+  t.coopFinish(true);
+  let p = t.profileOf();
+  assert.equal(p.coopRuns, 1);
+  assert.equal(p.cashed, 1);
+  assert.equal(p.echoes.blade, 1, 'l’hôte compte ses échos');
+  assert.equal(p.echoes.frost, undefined);
+  assert.equal(t.profileRecordCoop(g, 0), false, 'une seule fois');
+  // L'invité reçoit la fin plusieurs fois : elle ne compte qu'une fois chez lui.
+  storage.setItem(t.META, '{}');
+  t.coop.local = 1;
+  assert.equal(t.profileRecordCoop(g, 1), true);
+  assert.equal(t.profileRecordCoop(g, 1), false);
+  p = t.profileOf();
+  assert.equal(p.coopRuns, 1);
+  assert.equal(p.echoes.frost, 1, 'l’invité compte ses échos');
+  assert.equal(p.kills, 20);
+  t.coop = null;
 });
 console.log(`${count} regression checks passed.`);

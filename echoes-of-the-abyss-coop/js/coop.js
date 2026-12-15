@@ -569,6 +569,7 @@ function coopFinish(cash) {
   };
   game.paused = true;
   coop.pauseOwner = null;
+  profileRecordCoop(game, coop.local);
   audio(cash ? 'cashout' : 'player-death');
   coopSend({ type: 'state', data: coopStateData() });
 }
@@ -695,6 +696,7 @@ function coopHostTick(dt, input) {
   coopTickPlayer(game.coopPlayers[1], remote, events, dt);
   coopPauseState();
   if (game.paused) return;
+  game.stats.time = (game.stats.time || 0) + dt;
   for (const fx of game.spellEffects || []) fx.life -= dt;
   game.spellEffects = (game.spellEffects || []).filter(f => f.life > 0);
   for (const e of game.enemies) {
@@ -851,6 +853,7 @@ function coopReceive(s) {
   ])
     game[k] = s[k];
   game.coopEnd = s.end;
+  if (game.coopEnd) profileRecordCoop(game, coop.local);
   game.shake = 0;
   coop.pauseOwner = s.pauseOwner;
   coop.pauseKind = s.pauseKind;

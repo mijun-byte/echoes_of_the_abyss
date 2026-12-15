@@ -963,6 +963,8 @@ class Enemy {
     }
     game.player.kills++;
     game.stats.kills++;
+    // Les gardiens sont comptés à part (stats.bosses, stats.guardians).
+    if (this.elite && !(this instanceof Boss)) game.stats.elites = (game.stats.elites || 0) + 1;
     if (this.lastHitWeapon) {
       game.stats.weaponKills = game.stats.weaponKills || {};
       game.stats.weaponKills[this.lastHitWeapon] =
@@ -1409,6 +1411,9 @@ class Boss extends Enemy {
     // Chaque biome donne son pouvoir, quel que soit le cycle du gardien.
     game.grantSoul(this.kind % 3);
     game.stats.bosses++;
+    const guardians = (game.stats.guardians = game.stats.guardians || {}),
+      gk = this.kind % GUARDIAN_NAMES.length;
+    guardians[gk] = (guardians[gk] || 0) + 1;
     if (this.damageTaken === 0) game.stats.cleanBoss = true;
     checkChallenges();
     game.boss = null;
