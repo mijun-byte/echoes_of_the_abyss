@@ -399,6 +399,7 @@ class Game {
   }
   draw() {
     const shake = settings().shake ? this.shake : 0;
+    updateCanvasTextScale();
     X.save();
     X.setTransform(1, 0, 0, 1, 0, 0);
     X.globalAlpha = 1;

@@ -159,6 +159,24 @@ function touchShow(on) {
   ui.style.setProperty('--k', touchScale());
   $('#gameShell').classList.toggle('touch-on', on);
   TOUCH.hud = {};
+  TOUCH.inset = null;
+}
+/**
+ * Bas des boutons du haut (Plein écran, Sac, Pause), en pixels du jeu : ce qui est dessiné en
+ * haut au centre de la salle passe dessous. Recalculé seulement quand la taille change.
+ */
+function touchTopInset() {
+  if (!TOUCH.on) return 0;
+  const key = `${C.clientWidth}x${C.clientHeight}`;
+  if (TOUCH.inset?.key !== key) {
+    const top = $('#touchUi .touch-top')?.getBoundingClientRect(),
+      cv = C.getBoundingClientRect();
+    TOUCH.inset = {
+      key,
+      v: top && cv.height ? Math.max(0, ((top.bottom - cv.top) * H) / cv.height) : 0,
+    };
+  }
+  return TOUCH.inset.v;
 }
 function touchRelease() {
   for (const k of TOUCH.keys) padSend('keyup', k);

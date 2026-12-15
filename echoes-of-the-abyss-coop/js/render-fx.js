@@ -629,7 +629,11 @@ function drawFloatText(f) {
   X.globalAlpha = k;
   X.translate(f.x, f.y);
   X.scale(pop, pop);
-  X.font = `700 ${crit ? 24 : typeof f.t === 'number' ? 17 : 15}px ${typeof f.t === 'number' ? DISPLAY_FONT : UI_FONT}`;
+  X.font = cfont(
+    700,
+    crit ? 24 : typeof f.t === 'number' ? 17 : 15,
+    typeof f.t === 'number' ? DISPLAY_FONT : UI_FONT,
+  );
   X.textAlign = 'center';
   X.lineJoin = 'round';
   X.lineWidth = 4;
@@ -679,7 +683,7 @@ function drawChest(ch) {
   X.fillRect(-1, 1, 2, 4);
   X.restore();
   if (!ch.open) {
-    X.font = '600 13px ' + UI_FONT;
+    X.font = cfont(600, 13, UI_FONT);
     X.textAlign = 'center';
     X.fillStyle = '#f3dfb2';
     X.globalAlpha = 0.75 + 0.25 * Math.sin(t * 3);
@@ -752,13 +756,13 @@ function drawAltar(d, t) {
   const img = iconImg(m.icon);
   if (img.complete && img.naturalWidth) drawImageContain(img, 0, fy, 25, 25);
   X.restore();
-  X.font = '600 12px ' + UI_FONT;
+  X.font = cfont(600, 12, UI_FONT);
   X.textAlign = 'center';
   X.fillStyle = col;
   X.fillText(UPGRADES[d.boon]?.[0] || '', d.x, d.y + 44);
   if (d.blood) {
     X.fillStyle = '#ff9fb2';
-    X.fillText('Offrande : 20% de tes PV max', d.x, d.y + 59);
+    X.fillText('Offrande : 20% de tes PV max', d.x, d.y + 44 + 15 * canvasTextScale);
   }
   X.textAlign = 'left';
 }
@@ -785,7 +789,7 @@ function drawPortal(d, t) {
   X.arc(0, 0, 8, 0, 7);
   X.fill();
   X.restore();
-  X.font = '600 13px ' + UI_FONT;
+  X.font = cfont(600, 13, UI_FONT);
   X.textAlign = 'center';
   X.fillStyle = '#f6e2b8';
   X.fillText(keyName('interact') + ' · Portail', d.x, d.y + 48);
@@ -831,7 +835,7 @@ function drawDrop(d) {
       if (icon?.complete && icon.naturalWidth) drawImageContain(icon, 0, 0, 30, 30);
       else {
         X.fillStyle = col;
-        X.font = '700 20px ' + DISPLAY_FONT;
+        X.font = cfont(700, 20, DISPLAY_FONT);
         X.textAlign = 'center';
         X.fillText(d.item[0][0], 0, 7);
       }
@@ -841,21 +845,22 @@ function drawDrop(d) {
   if (d.type !== 'boon' && nearestDrop(95) === d) {
     X.save();
     X.textAlign = 'center';
-    X.font = '600 13px ' + UI_FONT;
+    X.font = cfont(600, 13, UI_FONT);
     const label = dropName(d),
-      w = X.measureText(label).width + 18;
+      w = X.measureText(label).width + 18,
+      h = Math.round(22 * canvasTextScale);
     X.fillStyle = 'rgba(4,9,15,.9)';
-    X.fillRect(d.x - w / 2, d.y - 52, w, 22);
+    X.fillRect(d.x - w / 2, d.y - 30 - h, w, h);
     X.strokeStyle = hexA(dropColor(d), 0.6);
     X.lineWidth = 1;
-    X.strokeRect(d.x - w / 2 + 0.5, d.y - 51.5, w - 1, 21);
+    X.strokeRect(d.x - w / 2 + 0.5, d.y - 29.5 - h, w - 1, h - 1);
     X.fillStyle = '#eef2e6';
-    X.fillText(label, d.x, d.y - 36);
+    X.fillText(label, d.x, d.y - 30 - 6 * canvasTextScale);
     X.restore();
   }
   if (d.price) {
     X.save();
-    X.font = '700 15px ' + DISPLAY_FONT;
+    X.font = cfont(700, 15, DISPLAY_FONT);
     X.textAlign = 'center';
     X.lineWidth = 3;
     X.strokeStyle = 'rgba(3,6,10,.9)';

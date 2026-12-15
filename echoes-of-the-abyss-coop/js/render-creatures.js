@@ -1193,7 +1193,7 @@ function drawPlayerFigure(p) {
 function drawEnemyBars() {
   X.save();
   X.textAlign = 'center';
-  X.font = '600 11px ' + UI_FONT;
+  X.font = cfont(600, 11, UI_FONT);
   for (const e of game.enemies) {
     if (e.dead || e instanceof Boss || e.spawn > 0) continue;
     const s = enemySize(e),

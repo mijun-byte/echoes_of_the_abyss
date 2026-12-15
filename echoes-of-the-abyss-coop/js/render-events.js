@@ -252,7 +252,7 @@ function drawWare(w) {
   }
   const float = sold ? 0 : Math.sin(t * 2 + w.x) * 3;
   if (icon?.complete && icon.naturalWidth) drawImageContain(icon, 0, -22 + float, 30, 30);
-  X.font = '700 15px ' + DISPLAY_FONT;
+  X.font = cfont(700, 15, DISPLAY_FONT);
   X.textAlign = 'center';
   X.lineWidth = 3;
   X.strokeStyle = 'rgba(3,6,10,.9)';
@@ -357,7 +357,7 @@ function drawBell(tr) {
   X.fill();
   X.restore();
   if (tr.state === 'idle') {
-    X.font = '600 13px ' + UI_FONT;
+    X.font = cfont(600, 13, UI_FONT);
     X.textAlign = 'center';
     X.fillStyle = '#f3dfb2';
     X.globalAlpha = 0.75 + 0.25 * Math.sin(t * 3);
@@ -378,6 +378,10 @@ function drawTrialBanner(r) {
     y = 18,
     t = performance.now() / 1000;
   X.save();
+  // Tout le bandeau grandit avec les textes ; sur écran tactile, il passe sous les boutons du haut.
+  X.translate(W / 2, Math.max(y, touchTopInset() + 8));
+  X.scale(canvasTextScale, canvasTextScale);
+  X.translate(-W / 2, -y);
   X.fillStyle = 'rgba(4,9,15,.88)';
   X.strokeStyle = hexA(col, 0.7);
   X.lineWidth = 1.5;
