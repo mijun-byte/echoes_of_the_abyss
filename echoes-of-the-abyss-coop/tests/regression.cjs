@@ -3984,6 +3984,27 @@ test('coop lobby: the host chooses size, pacts and the daily map; the guest sees
   assert.equal(sent.at(-1).profile.settings.size, 'small');
   assert.deepEqual([...sent.at(-1).profile.settings.pacts], ['hordes', 'frail']);
   assert.equal(t.coopPrefs().run.map, 'daily', 'mémorisé sur cet appareil');
+  // Le serveur ne relaie un profil de salon que s'il fait au plus 4 Ko : même au complet.
+  const full = t.coopProfile({
+    name: 'W'.repeat(40),
+    look: {
+      head: 'gold',
+      body: 'slate',
+      shape: 'diver',
+      outfit: 'runes',
+      hat: 'cap',
+      face: 'round',
+    },
+    settings: { size: 'large', pacts: t.PACTS.map(p => p.id), map: 'daily' },
+    meta: {
+      hp: 100,
+      rare: 100,
+      bowUnlocked: true,
+      startWeapon: 'laser',
+      owned: [...t.SHOP_ITEMS, ...t.SHOP_WEAPONS, ...t.SPELLS].map(s => s.id),
+    },
+  });
+  assert.ok(JSON.stringify(full).length < 2048, JSON.stringify(full).length);
   // L'invité voit les réglages de l'hôte et doit se redéclarer prêt s'ils changent.
   const host = sent.at(-1).profile,
     guestSent = [];
