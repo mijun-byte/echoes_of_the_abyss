@@ -12,3 +12,4 @@ Elle n'est jamais fusionnée dans `main` et peut être supprimée sans risque.
 - `amelioration-5/` : bestiaire illustré (fiches des créatures, gardiens et silhouettes, téléphone, fin d'expédition qui annonce les nouvelles fiches).
 - `amelioration-6/` : filet de sécurité (panneau en pleine partie, téléphone, copie refusée, sauvegarde illisible, rubrique de l'aide).
 - `amelioration-7/` : partager son expédition (fin de l'expédition du jour, meilleur score du jour, encaissement, téléphone).
+- `amelioration-8/` : fin d'expédition coop (résumé de l'hôte, invité après le partage dans la vraie partie à deux navigateurs, téléphone).
