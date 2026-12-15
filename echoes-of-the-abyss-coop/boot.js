@@ -39,7 +39,7 @@
   ];
   let status = document.getElementById('bootStatus');
   try {
-    let version = '20261222-bestiaire';
+    let version = '20261223-filet';
     if (location.protocol !== 'file:') {
       const response = await fetch('build.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('manifest');
