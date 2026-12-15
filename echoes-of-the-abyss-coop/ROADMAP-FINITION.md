@@ -48,6 +48,7 @@ Les étapes 2 à 6 restent à réaliser. Les couleurs et accessoires sont déjà
 - **Sans réseau** : une fois ouvert en ligne, le jeu garde ses fichiers sur l’appareil (`sw.js`, environ 1,2 Mo) et s’ouvre ensuite même sans réseau. Le réseau passe toujours d’abord : en ligne, la dernière version arrive comme avant. La coop, qui a besoin d’Internet, le dit tout de suite.
 - **Bestiaire illustré** : un onglet de Chroniques et profil avec une fiche par créature et par gardien (portrait dessiné par le jeu, victoires, forces, conseil). Les créatures jamais vaincues restent des silhouettes au nom secret ; la fin d’expédition annonce les nouvelles fiches.
 - **Filet de sécurité** : une erreur isolée est notée sans rien interrompre ; une erreur répétée arrête la partie proprement en gardant la dernière sauvegarde intacte (reprise, menu ou rapport à copier pour le créateur). Une sauvegarde illisible n’est plus remplacée.
+- **Partager son expédition** : en fin d’expédition, après un encaissement et depuis l’expédition du jour, un texte court (score, étage, gardiens, pactes) part par la feuille de partage du téléphone ou se copie ; le lien `?jour` ouvre l’expédition du jour chez l’ami.
 
 ## Reprendre sans clé USB
 
