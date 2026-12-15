@@ -2,7 +2,22 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : plus fluide, plus lisible sur petit écran
+## Dernière mise à jour : un robot joueur qui traque les bugs
+
+Un robot joue maintenant au jeu tout seul, comme un vrai joueur, et vérifie à chaque image que tout reste sain. Ses longues parties ont trouvé quatre défauts, tous corrigés :
+
+- **Une relique maudite pouvait rester invendable dans la boutique.** Si tu trouvais ailleurs la malédiction que le marchand proposait, elle restait pour toujours dans sa vitrine (« déjà liée à toi »). Maintenant, le marchand la remplace par une autre malédiction au même prix, ou par une arme rare s’il n’en reste aucune à te proposer. En coop, chacun garde ses propres offres ; dans l’expédition du jour, le remplacement est le même pour tout le monde.
+- **Les vesses-de-loup s’enfonçaient dans les murs.** Elles sont enracinées et ne marchent jamais : coup après coup, le recul les poussait dans la pierre, parfois hors de la salle, et l’objet lâché en mourant devenait impossible à ramasser. Le recul suit maintenant les mêmes règles que la marche (murs et rochers), pour toutes les créatures.
+- **Le portail d’un gardien abattu contre un mur** apparaissait en partie dans la pierre. Le portail et le butin du gardien naissent maintenant toujours bien dans la salle, et tout objet lâché par une créature tombe à portée de main.
+- **Des centaines de chiffres de dégâts empilés en fin de partie.** Avec une arme puissante, 600 à 900 chiffres pouvaient s’afficher en même temps : illisible, et lourd pour un téléphone. Les coups rapprochés sur une même créature s’additionnent maintenant dans un seul chiffre, qui palpite à chaque coup. Les particules et les textes ont aussi un plafond. Dans une grosse mêlée mesurée (dix créatures frappées sans arrêt, processeur ralenti quatre fois comme un téléphone), dessiner une image prend 5 millisecondes au lieu de 10.
+
+**Ce que fait le robot.** Il se déplace au clavier, vise et frappe à la souris, utilise le dash, les sorts et les pouvoirs, ouvre les coffres, achète, boit aux fontaines, sonne la cloche des épreuves, prend les échos, bat les gardiens et descend les étages. À chaque image, il vérifie qu’il n’y a aucune erreur, que les positions et les PV restent valides, qu’aucune créature n’est dans un mur, que chaque objet reste à portée de main, que rien ne grossit sans fin, qu’aucune salle ne reste fermée sans créature et qu’aucune relique n’est invendable. Toutes les cinq salles, et parfois en plein combat, il enregistre, reprend la partie comme « Continuer l’expédition » et vérifie que tout est revenu à l’identique (étage, salle, PV, or, armes, reliques, échos, créatures…). Le hasard est fixé : un échec se rejoue à l’identique.
+
+**Où il joue.** À chaque `npm test`, il fait deux parties courtes : deux étages, puis un grand étage avec six pactes et toute la boutique achetée (moins d’une minute). Pour une longue partie : `ABYSS_AUTOPLAY_FLOORS=20 node tests/autoplay-browser.cjs`. Avec les corrections, trois longues parties sur des tirages différents passent sans aucun problème. Chacune fait 20 étages, puis 10 grands étages avec six pactes : au total 2 636 entrées dans une salle, et 767 enregistrements repris à l’identique.
+
+Rien ne change pour tes sauvegardes et tes réglages. Rien à redéployer sur Render.
+
+## Mise à jour : plus fluide, plus lisible sur petit écran
 
 Le jeu demande beaucoup moins de calcul à chaque image et se lit mieux sur un téléphone.
 
@@ -377,7 +392,7 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**202 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **11 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+**207 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **12 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, et les parties du robot joueur.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
@@ -388,6 +403,8 @@ Pour le contenu : les dix nouveaux échos ont chacun leur contrôle (condition d
 Pour l’écran tactile : un téléphone simulé (844 × 390) reçoit de vrais touchers, à un ou deux doigts. Le stick gauche donne les 8 directions et suit le pouce ; poser un doigt à droite vise et frappe la créature la plus proche, le faire glisser vise à la main ; un toucher très bref frappe quand même ; Dash montre sa recharge ; Agir s’allume près d’un objet et le ramasse ; Pouvoir et Arme n’apparaissent que s’ils servent ; Sac et Pause cachent les commandes et relâchent tout ; en hauteur, la partie se met en pause ; les réglages sont enregistrés avec les autres ; la souris ou le clavier reprennent la main. Le menu et la pause tiennent sans défiler, le manifeste d’installation et ses icônes sont valides. Sur ordinateur, les 32 captures restent identiques (seul le code de sauvegarde contient les deux nouveaux réglages).
 
 Pour la fluidité : l’éclairage allégé est comparé à l’ancien sur les 32 captures du jeu ; l’écart ne dépasse jamais 2 sur 255 pour un point de l’image, ce qui est invisible (seul le code de sauvegarde change, avec le nouveau réglage). Le temps de chaque image est mesuré avec un processeur ralenti quatre fois. Sur un téléphone simulé : les textes grossissent selon la taille de l’image, le bandeau de l’épreuve passe sous les boutons du haut, un vrai coup fait vibrer (une égratignure non), la fenêtre Options tient sans défiler, sa case coupe les vibrations et le choix est enregistré avec les autres réglages, et cacher la page met la partie en pause, l’enregistre et relâche le doigt posé sur le stick. Sur ordinateur aussi, cacher l’onglet met en pause et enregistre.
+
+Pour la solidité : le robot joueur (`tests/autoplay-browser.cjs`) joue deux parties à chaque `npm test` (deux étages ; puis un grand étage avec six pactes et toute la boutique achetée), en moins d’une minute. Les nouveaux contrôles de logique vérifient la boutique (malédiction déjà liée remplacée, au même prix ; arme rare quand plus aucune ne convient ; achat réel ; sauvegarde ; coop ; expédition du jour), les chiffres de dégâts additionnés et les plafonds d’effets, le portail et le butin d’un gardien abattu dans un coin, et le recul qui s’arrête au mur, même pour une vesse-de-loup. Les 32 captures restent identiques à celles d’avant.
 
 Pour la coop : la différence d’état est comparée à l’état complet sur des centaines de cas tirés au hasard et sur une vraie partie (l’invité reconstruit exactement l’état de l’hôte) ; une différence abîmée ou hostile est refusée sans rien casser ; le mouvement anticipé suit au millième près celui de l’hôte, dash, murs et rochers compris ; un ancien partenaire reçoit toujours l’état complet. Avec deux vrais navigateurs et un vrai serveur : discussion dans le salon et en jeu (le texte n’est jamais lu comme du HTML), retrait puis retour de l’invité, 250 ms de retard simulé, coupure de l’invité (première tentative ratée, la suivante réussit), coupure de l’hôte, puis toute la suite d’une partie coop (butin, combat, réanimation, gardien, encaissement). Le serveur a 9 tests : jeton secret, discussion, retrait, reprise à temps ou trop tard, ancienne connexion remplacée, anciens clients inchangés.
 
@@ -406,8 +423,8 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/core.js` | Canevas, outils, état global, réglages, hasard déterministe, stockage |
 | `js/data.js` | Armes, objets, échos, pactes, boutique, sorts, apparences, défis |
 | `js/audio.js` | Son : effets synthétisés, ambiances par biome, volumes, coupure en arrière-plan |
-| `js/rooms.js` | Obstacles, peuplement des salles, génération du donjon |
-| `js/entities.js` | Joueur, armes, projectiles, ennemis, gardiens, statuts, butin, élans au corps à corps |
+| `js/rooms.js` | Obstacles, peuplement des salles (dont la boutique et ses malédictions), génération du donjon |
+| `js/entities.js` | Joueur, armes, projectiles, ennemis, gardiens, statuts, butin, élans au corps à corps, chiffres de dégâts |
 | `js/bestiary.js` | Comportements des six créatures de l’étape 3 (réglages dans `BESTIARY`) |
 | `js/guardians.js` | Attaques des trois gardiens du deuxième cycle (réglages dans `GUARDIAN_TUNING`) |
 | `js/events.js` | Événements de salle : colporteur, épreuve de la cloche, reliquaire piégé (réglages dans `ROOM_EVENTS`) |
@@ -445,7 +462,8 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 202 contrôles de logique, sans dépendance.
+- `npm run test:logic` : seulement les 207 contrôles de logique, sans dépendance.
+- `ABYSS_AUTOPLAY_FLOORS=20 node tests/autoplay-browser.cjs` : une longue partie du robot joueur (20 étages, puis 10 grands étages avec six pactes), environ dix minutes. `ABYSS_AUTOPLAY_SEED=3` (ou un autre nombre) change le tirage.
 - `npm run screenshots` : 32 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil et discussion du salon).
 - `npm run format` : remet en forme le code avec Prettier.
 
