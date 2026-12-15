@@ -2,7 +2,23 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : une coop plus fluide et plus solide
+## Dernière mise à jour : jouer sur téléphone et tablette
+
+Le jeu se joue maintenant au doigt. Ouvre le lien sur un téléphone ou une tablette, tourne l’appareil à l’horizontale : des commandes apparaissent dès que tu touches l’écran.
+
+- **Moitié gauche de l’écran : se déplacer.** Pose le pouce n’importe où à gauche et fais-le glisser : le personnage suit (8 directions, comme au clavier). Si le pouce s’éloigne trop, le stick le suit.
+- **Moitié droite : attaquer.** Pose un doigt à droite : ton personnage attaque la créature la plus proche, tout seul. Fais glisser ce doigt pour viser toi-même. Tant que le doigt reste posé, l’attaque continue (le laser se charge, puis tire quand tu lèves le doigt). Même un toucher très bref donne un coup.
+- **Les boutons à droite** : **Dash** (il montre sa recharge), **Agir** (il s’allume quand il y a quelque chose à prendre, ouvrir ou acheter), **Pouvoir** (dès qu’un gardien t’en a donné un) et **Arme** (si une arme attend en réserve). En haut : **Sac**, **Pause** et, sur Android, **Plein écran**. Les sorts et pouvoirs de la barre du bas se touchent directement.
+- **Deux doigts en même temps** : on peut courir et attaquer à la fois.
+- **Téléphone tenu en hauteur** : la partie se met en pause et un message demande de tourner l’appareil (un bouton permet de continuer quand même).
+- **Petits écrans** : le menu principal et les fenêtres (pause, choix d’écho, options) tiennent entiers sur un téléphone à l’horizontale. L’interface en jeu est plus compacte. Les bulles d’aide nomment les boutons (« [Agir] Ramasser ») et se placent du côté opposé au personnage pour ne jamais le cacher. L’entraînement explique les gestes.
+- **Réglages** (Options, seulement sur un appareil tactile) : commandes automatiques, toujours affichées ou jamais, et trois tailles. En mode automatique, toucher la souris ou le clavier cache les commandes ; toucher l’écran les fait revenir.
+- **Installer le jeu sur l’écran d’accueil** : sur Android (Chrome, menu ⋮ puis « Ajouter à l’écran d’accueil ») ou sur iPhone (Safari, bouton Partager puis « Sur l’écran d’accueil »). Le jeu s’ouvre alors en plein écran, à l’horizontale, avec sa propre icône (une rosace dessinée pour le jeu).
+- La coop marche aussi au doigt : les commandes tactiles envoient exactement les mêmes actions que le clavier ou la manette.
+
+Sur ordinateur, rien ne change. Deux réglages s’ajoutent (avec leur valeur par défaut) ; tes sauvegardes et tes autres réglages restent intacts. Rien à redéployer sur Render.
+
+## Mise à jour : une coop plus fluide et plus solide
 
 Jouer à deux à distance se ressent moins : ton personnage répond tout de suite, la partie supporte une coupure courte, et on peut se parler.
 
@@ -334,6 +350,7 @@ Voici les touches par défaut. Elles se changent dans **Options, Commandes**, o�
 - I : inventaire ; M : carte ; Échap : pause.
 - Au choix d’un écho : 1 / 2 / 3 pour choisir, R pour relancer.
 - Manette : stick gauche bouger, stick droit viser, RT attaquer, LT pouvoir, A dash, X interagir, Y changer d’arme, LB boule de feu, RB foudre, B terre, R3 pouvoir suivant, L3 carte, Select inventaire, Start pause.
+- Écran tactile : moitié gauche bouger, moitié droite attaquer (visée automatique, ou glisser pour viser), boutons Dash, Agir, Pouvoir, Arme, Sac et Pause.
 
 ## Sauvegardes
 
@@ -347,13 +364,15 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**200 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **9 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+**201 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **10 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles sur un téléphone simulé, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
 Pour le combat : chaque créature au corps à corps prend son élan avant de frapper, et on l’esquive en sortant de la zone, en passant derrière elle, par un dash ou en l’étourdissant ; le givre ralentit l’élan. Chaque nouvelle créature et chaque nouveau gardien a ses contrôles : zone annoncée qui ne blesse pas avant la fin du compte à rebours, géométrie des zones (anneau, bandes, rayon, couronne et sa brèche), phase II, rechargement d’une partie au milieu d’une attaque, état envoyé à l’invité en coop, et dessin de chaque posture. L’équilibrage de la boutique est vérifié par le calcul (moins de 2,75 étages d’avance avec tout, moins d’un étage par relique suprême) et chaque description affichée est comparée à l’effet réellement appliqué.
 
 Pour le contenu : les dix nouveaux échos ont chacun leur contrôle (condition des échos liés, rareté des légendaires mesurée sur des milliers de tirages, effet en jeu, ordre de sauvegarde inchangé, état coop) ; les trois événements aussi (apparition, achats, victoire et échec de l’épreuve, pièges du reliquaire, sauvegarde au milieu, coop) ; les silhouettes et tenues sont dessinées sous les huit angles sans erreur ; la taille du donjon change bien le nombre de salles et de créatures, reste sous la limite de 30 salles de la coop et se reprend depuis une sauvegarde ; les réglages du salon sont testés avec deux vrais navigateurs (l’invité les voit et doit se redéclarer prêt) ; le profil s’additionne d’une expédition à l’autre et une partie coop n’y compte qu’une fois.
+
+Pour l’écran tactile : un téléphone simulé (844 × 390) reçoit de vrais touchers, à un ou deux doigts. Le stick gauche donne les 8 directions et suit le pouce ; poser un doigt à droite vise et frappe la créature la plus proche, le faire glisser vise à la main ; un toucher très bref frappe quand même ; Dash montre sa recharge ; Agir s’allume près d’un objet et le ramasse ; Pouvoir et Arme n’apparaissent que s’ils servent ; Sac et Pause cachent les commandes et relâchent tout ; en hauteur, la partie se met en pause ; les réglages sont enregistrés avec les autres ; la souris ou le clavier reprennent la main. Le menu et la pause tiennent sans défiler, le manifeste d’installation et ses icônes sont valides. Sur ordinateur, les 32 captures restent identiques (seul le code de sauvegarde contient les deux nouveaux réglages).
 
 Pour la coop : la différence d’état est comparée à l’état complet sur des centaines de cas tirés au hasard et sur une vraie partie (l’invité reconstruit exactement l’état de l’hôte) ; une différence abîmée ou hostile est refusée sans rien casser ; le mouvement anticipé suit au millième près celui de l’hôte, dash, murs et rochers compris ; un ancien partenaire reçoit toujours l’état complet. Avec deux vrais navigateurs et un vrai serveur : discussion dans le salon et en jeu (le texte n’est jamais lu comme du HTML), retrait puis retour de l’invité, 250 ms de retard simulé, coupure de l’invité (première tentative ratée, la suivante réussit), coupure de l’hôte, puis toute la suite d’une partie coop (butin, combat, réanimation, gardien, encaissement). Le serveur a 9 tests : jeton secret, discussion, retrait, reprise à temps ou trop tard, ancienne connexion remplacée, anciens clients inchangés.
 
@@ -389,12 +408,14 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/hud.js` | Interface en jeu, fenêtres, comparaison de DPS, résumé de fin |
 | `js/menus.js` | Menus, boutique, sanctuaire, roulette, pause, inventaire, options |
 | `js/controls.js` | Commandes : touches au choix, manette |
+| `js/touch.js` | Commandes tactiles : sticks, boutons, visée automatique, message en hauteur |
 | `js/tutorial.js` | Entraînement de la première partie |
 | `js/input.js` | Clavier, souris, boutons du menu principal |
 | `js/coop-net.js` | Coop : état par différences et mouvement anticipé de l’invité (fonctions testées à part) |
 | `js/coop.js` | Coop en ligne : salon, discussion, reconnexion, partie |
 | `js/backup.js` | Sauvegarde portable : exporter, importer, revenir en arrière |
 | `js/main.js` | Démarrage |
+| `manifest.webmanifest`, `assets/app/` | Installation sur l’écran d’accueil : nom, plein écran à l’horizontale, icônes (rosace dessinée pour le jeu) |
 
 **À chaque livraison**, change la version dans `build.json`, dans `boot.js` (version de secours pour `file://`) et dans `index.html` : un contrôle automatique vérifie qu’elles sont identiques. Sinon les joueurs gardent l’ancienne version en cache.
 
@@ -409,7 +430,7 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 200 contrôles de logique, sans dépendance.
+- `npm run test:logic` : seulement les 201 contrôles de logique, sans dépendance.
 - `npm run screenshots` : 32 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil et discussion du salon).
 - `npm run format` : remet en forme le code avec Prettier.
 

@@ -18,6 +18,18 @@ const { ROOT, chromiumOptions } = require('./harness.cjs');
     await page.goto(pathToFileURL(path.join(ROOT, 'index.html')).href);
     await page.waitForFunction(() => window.ABYSS_SCRIPTS_LOADED === true);
     assert.ok(await page.locator('#mainMenu').isVisible());
+    // Hors ligne, pas de manifeste d'installation (il ne se lit pas depuis un fichier) ; l'icône
+    // de l'onglet, elle, vient bien des fichiers du jeu.
+    assert.equal(await page.locator('link[rel=manifest]').count(), 0);
+    assert.ok(
+      await page.evaluate(async () => {
+        const img = new Image();
+        img.src = document.querySelector('link[rel=icon]').href;
+        await img.decode();
+        return img.naturalWidth === 192;
+      }),
+      'icône locale',
+    );
     // Les polices du jeu s'affichent : le titre n'a pas la largeur de la police de secours.
     const widths = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -37,7 +49,7 @@ const { ROOT, chromiumOptions } = require('./harness.cjs');
     await page.waitForFunction(() => !document.getElementById('hud').classList.contains('hidden'));
     assert.deepEqual(errors, []);
     console.log(
-      'Offline browser checks passed: file:// start without network, game fonts shown, new run.',
+      'Offline browser checks passed: file:// start without network, game fonts shown, local tab icon and no install manifest, new run.',
     );
   } finally {
     if (browser) await browser.close();
