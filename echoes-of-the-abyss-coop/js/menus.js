@@ -251,7 +251,8 @@ function dailyMenu() {
   const date = todayKey(),
     pacts = dailyPacts(date),
     m = loadMeta(),
-    d = m.daily?.date === date ? m.daily : null;
+    d = m.daily?.date === date ? m.daily : null,
+    best = dailyShareOf(m, date);
   showModal(
     `<div class="eyebrow">Expédition du jour</div><h2>${dailyLabel(date)}</h2><p>Un seul donjon pour tout le monde aujourd’hui : mêmes salles, mêmes créatures, mêmes autels. Tu pars à égalité, avec l’épée et l’arc, <b>sans tes achats permanents</b>. Compare ton score avec tes amis.</p><div class="pact-list compact">${pacts
       .map(id => {
@@ -260,8 +261,9 @@ function dailyMenu() {
       })
       .join(
         '',
-      )}</div><div class="stat-grid"><div><small>Meilleur score du jour</small><b>${d ? scoreFmt(d.best) : '—'}</b></div><div><small>Tentatives</small><b>${d?.tries || 0}</b></div><div><small>Score ×</small><b>${fmt(1 + 0.25 * threatOf(pacts))}</b></div></div><div class="custom-actions"><button id="dailyBack">Retour</button><button id="dailyGo" class="btn-primary">Partir dans l’expédition du jour</button></div><small>Commencer remplace ta partie solo sauvegardée.</small>`,
+      )}</div><div class="stat-grid"><div><small>Meilleur score du jour</small><b>${d ? scoreFmt(d.best) : '—'}</b></div><div><small>Tentatives</small><b>${d?.tries || 0}</b></div><div><small>Score ×</small><b>${fmt(1 + 0.25 * threatOf(pacts))}</b></div></div><div class="custom-actions"><button id="dailyBack">Retour</button><button id="dailyGo" class="btn-primary">Partir dans l’expédition du jour</button></div>${best ? shareButtonHtml('Partager mon meilleur score du jour') : ''}<small>Commencer remplace ta partie solo sauvegardée.</small>`,
   );
+  if (best) bindShare(shareText(best));
   $('#dailyBack').onclick = mainMenu;
   $('#dailyGo').onclick = () => startGame({ daily: date });
 }
@@ -625,7 +627,8 @@ function bindCounterTabs() {
     .querySelectorAll('[data-tab]')
     .forEach(b => (b.onclick = () => (b.dataset.tab === 'shop' ? bankShop() : metaMenu())));
 }
-function bankShop(message = '') {
+/** La boutique. share : texte de l'expédition qui vient d'être encaissée, à partager. */
+function bankShop(message = '', share = '') {
   const m = loadMeta(),
     catalog = [...SHOP_ITEMS, ...SHOP_WEAPONS, ...SPELLS];
   showModal(
@@ -638,7 +641,7 @@ function bankShop(message = '') {
       )
       .join(
         '',
-      )}</select>${devMode() ? '<form id="cheatForm" class="cheat-form"><label for="cheatCode">Code de triche · mode développeur <small>Test : ABYSSE10M → +10 millions de pièces d’or (réutilisable)</small></label><div><input id="cheatCode" name="code" type="text" maxlength="30" placeholder="ABYSSE10M" autocomplete="off" spellcheck="false"><button type="submit">Activer le code</button></div></form>' : ''}<p role="status">${message}</p><div class="shop-grid">${catalog
+      )}</select>${devMode() ? '<form id="cheatForm" class="cheat-form"><label for="cheatCode">Code de triche · mode développeur <small>Test : ABYSSE10M → +10 millions de pièces d’or (réutilisable)</small></label><div><input id="cheatCode" name="code" type="text" maxlength="30" placeholder="ABYSSE10M" autocomplete="off" spellcheck="false"><button type="submit">Activer le code</button></div></form>' : ''}<p role="status">${message}</p>${share ? shareButtonHtml() : ''}<div class="shop-grid">${catalog
       .map(it => {
         const owned = m.owned?.includes(it.id),
           afford = (m.bank || 0) >= it.price;
@@ -657,6 +660,7 @@ function bankShop(message = '') {
       bankShop(redeemCheat($('#cheatCode').value));
     };
   $('#shopBack').onclick = mainMenu;
+  if (share) bindShare(share);
   $('#modalCard')
     .querySelectorAll('[data-shop]')
     .forEach(

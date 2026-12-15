@@ -19,6 +19,7 @@
     'js/run.js',
     'js/profile.js',
     'js/codex.js',
+    'js/share.js',
     'js/render-world.js',
     'js/render-creatures.js',
     'js/render-looks.js',

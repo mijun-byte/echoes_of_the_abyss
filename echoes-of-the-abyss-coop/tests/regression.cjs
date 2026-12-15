@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
 );
 
 let count = 0;
@@ -5326,6 +5326,167 @@ test('safety net: sound errors never stop the run, coop offers to leave, the rep
   t.help();
   assert.doesNotMatch(el('#modalCard').innerHTML, /Un problème \?/);
 });
+// ---------- Partager une expédition ----------
+test('share: the text sums up a run; a daily one gives its date, pacts and a link to the same dungeon', () => {
+  fresh();
+  const date = '2026-12-15',
+    pacts = t.dailyPacts(date).map(id => t.PACTS.find(p => p.id === id));
+  const lines = t
+    .shareText({
+      score: 12340,
+      floor: 7,
+      bosses: 2,
+      kills: 143,
+      secs: 872,
+      result: 'death',
+      daily: date,
+      pacts: t.dailyPacts(date),
+    })
+    .split('\n');
+  assert.deepEqual(lines, [
+    `Echoes of the Abyss — expédition du jour, ${t.dailyLabel(date)}`,
+    `${t.scoreFmt(12340)} points · étage 7 · 2 gardiens · 143 créatures · 14 min 32 s`,
+    'Expédition engloutie à l’étage 7.',
+    ...(pacts.length
+      ? ['Pactes : ' + pacts.map(p => `${p.name} ${'◆'.repeat(p.threat)}`).join(' · ')]
+      : []),
+    'Même donjon pour tout le monde aujourd’hui : à toi de faire mieux !',
+  ]);
+  // Une expédition solo encaissée, au singulier, sans pacte.
+  assert.equal(
+    t.shareText({ score: 800, floor: 2, bosses: 1, kills: 1, secs: 65, result: 'cash', pacts: [] }),
+    'Echoes of the Abyss — expédition en solo\n800 points · étage 2 · 1 gardien · 1 créature · 1 min 05 s\nExpédition encaissée : remontée avec le butin.',
+  );
+  assert.match(
+    t.shareText({ score: 40, floor: 1, bosses: 0, kills: 2, secs: 45, result: 'death' }),
+    /\n40 points · étage 1 · 0 gardien · 2 créatures · 45 s\n/,
+  );
+  // Un meilleur score du jour d'avant cette version : le score seul.
+  assert.equal(t.shareText({ score: 500, daily: date, pacts: [] }).split('\n')[1], '500 points');
+  // En ligne, le lien ouvre l'expédition du jour (sans les autres paramètres) ; depuis le disque, aucun lien.
+  Object.assign(sandbox, {
+    URL,
+    location: {
+      href: 'https://exemple.github.io/jeu/index.html?join=ABCDEF1234#salon',
+      protocol: 'https:',
+      search: '?join=ABCDEF1234',
+    },
+  });
+  try {
+    assert.equal(t.shareUrl(date), 'https://exemple.github.io/jeu/index.html?jour');
+    assert.equal(t.shareUrl(null), 'https://exemple.github.io/jeu/index.html');
+    assert.equal(
+      t.shareText({ score: 1, daily: date, pacts: [] }).split('\n').at(-1),
+      'https://exemple.github.io/jeu/index.html?jour',
+    );
+    sandbox.location = { href: 'file:///Users/quelqu-un/jeu/index.html', protocol: 'file:' };
+    assert.equal(t.shareUrl(date), '');
+    assert.doesNotMatch(t.shareText({ score: 1, daily: date, pacts: [] }), /file:|quelqu-un/);
+  } finally {
+    delete sandbox.location;
+    delete sandbox.URL;
+  }
+});
+test('share: the end of a run offers it, the daily best keeps its details, a shared link opens the daily', () => {
+  fresh();
+  t.game.gameOver();
+  assert.match(
+    el('#modalCard').innerHTML,
+    /data-share>Partager le résultat<\/button><p class="share-status" role="status"><\/p>/,
+  );
+  // Expédition du jour : le meilleur résultat garde son détail, pour le partager plus tard.
+  const today = t.todayKey();
+  t.startGame({ daily: today });
+  Object.assign(t.game, { floor: 3 });
+  t.game.stats.kills = 9;
+  t.game.gameOver();
+  assert.match(el('#modalCard').innerHTML, /data-share>Partager le résultat et défier mes amis/);
+  let d = t.loadMeta().daily;
+  assert.equal(d.tries, 1);
+  assert.deepEqual([d.floor, d.bosses, d.kills, d.result], [3, 0, 9, 'death']);
+  assert.ok(d.secs >= 0);
+  const best = d.best;
+  // Un moins bon résultat ne remplace pas le meilleur.
+  t.startGame({ daily: today });
+  t.game.gameOver();
+  d = t.loadMeta().daily;
+  assert.deepEqual([d.tries, d.best, d.floor, d.kills], [2, best, 3, 9]);
+  const shared = t.dailyShareOf(t.loadMeta());
+  assert.deepEqual(
+    [shared.score, shared.floor, shared.kills, shared.result, shared.daily],
+    [best, 3, 9, 'death', today],
+  );
+  assert.deepEqual([...shared.pacts], [...t.dailyPacts(today)]);
+  // L'expédition du jour propose de partager le meilleur score du jour, s'il y en a un.
+  t.dailyMenu();
+  assert.match(el('#modalCard').innerHTML, /data-share>Partager mon meilleur score du jour/);
+  storage.setItem(t.META, JSON.stringify({ daily: { date: '2020-01-01', best: 900, tries: 1 } }));
+  assert.equal(t.dailyShareOf(t.loadMeta()), null);
+  t.dailyMenu();
+  assert.doesNotMatch(el('#modalCard').innerHTML, /data-share/);
+  // Encaissement : la boutique propose de partager l'expédition qui vient de finir.
+  storage.setItem(t.META, JSON.stringify({ profile: { guardians: { 0: 1 } } }));
+  t.startGame();
+  bossRoom(t.game).die();
+  t.game.cashOut();
+  assert.match(el('#modalCard').innerHTML, /encaissés\. Score : .*data-share>Partager le résultat/);
+  t.bankShop('Achat effectué.');
+  assert.doesNotMatch(el('#modalCard').innerHTML, /data-share/);
+  // Un lien partagé (?jour) ouvre l'expédition du jour ; une invitation coop, non.
+  t.mainMenu();
+  el('#modalCard').innerHTML = '';
+  Object.assign(sandbox, { URLSearchParams, location: { search: '?join=ABCDEF1234' } });
+  try {
+    t.shareLanding();
+    assert.equal(el('#modalCard').innerHTML, '');
+    sandbox.location = { search: '?jour' };
+    t.shareLanding();
+    assert.match(el('#modalCard').innerHTML, /Expédition du jour/);
+  } finally {
+    delete sandbox.location;
+    delete sandbox.URLSearchParams;
+  }
+});
+testAsync(
+  'share: the share sheet on touch screens, the copy otherwise, nothing more when closed',
+  async () => {
+    const shared = [],
+      copied = [],
+      status = { textContent: '' };
+    sandbox.navigator = {
+      share: async d => shared.push(d.text),
+      clipboard: { writeText: async text => copied.push(text) },
+    };
+    sandbox.matchMedia = q => ({ matches: q === '(pointer: coarse)' });
+    try {
+      assert.equal(await t.shareRun('texte', status), 'share');
+      assert.deepEqual(shared, ['texte']);
+      assert.equal(status.textContent, 'Résultat partagé.');
+      // Feuille de partage fermée par le joueur : rien de plus.
+      sandbox.navigator.share = async () => {
+        throw Object.assign(new Error('fermée'), { name: 'AbortError' });
+      };
+      assert.equal(await t.shareRun('texte', status), 'cancel');
+      assert.deepEqual(copied, []);
+      // Partage impossible : le texte est copié.
+      sandbox.navigator.share = async () => {
+        throw new Error('refus');
+      };
+      assert.equal(await t.shareRun('texte', status), 'copy');
+      assert.deepEqual(copied, ['texte']);
+      assert.match(status.textContent, /^Résultat copié/);
+      // Sur ordinateur (pointeur précis) : copié directement.
+      sandbox.matchMedia = () => ({ matches: false });
+      sandbox.navigator.share = async () => shared.push('jamais');
+      assert.equal(await t.shareRun('texte 2', status), 'copy');
+      assert.deepEqual(copied, ['texte', 'texte 2']);
+      assert.equal(shared.length, 1);
+    } finally {
+      delete sandbox.navigator;
+      delete sandbox.matchMedia;
+    }
+  },
+);
 test('coop without network says so at once and opens no connection', () => {
   const opened = [],
     keep = ['WebSocket', 'URL', 'location', 'navigator', 'setTimeout', 'setInterval'],

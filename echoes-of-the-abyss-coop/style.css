@@ -1552,6 +1552,30 @@ table.runs i {
   resize: vertical;
 }
 
+/* ---------- Partager une expédition ---------- */
+.card .share-run {
+  display: block;
+  margin: 12px auto 0;
+}
+.card .share-status {
+  min-height: 1.4em;
+  margin: 8px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.card .share-text {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: rgba(5, 10, 18, 0.8);
+  color: var(--text);
+  font: 13px/1.45 var(--ui);
+  resize: vertical;
+}
+
 /* ---------- Bestiaire (Chroniques et profil) ---------- */
 /* Une fiche par créature : portrait dessiné par le jeu, victoires en ambre, dégâts en rubis.
    Les fiches à découvrir restent des silhouettes. --biome est la couleur du biome. */
