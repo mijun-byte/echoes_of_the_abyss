@@ -16,6 +16,8 @@ function coopProfile(raw) {
   return {
     name: String(raw?.name || 'Aventurier').slice(0, 20),
     look: normalizeLook(raw?.look),
+    // Paramètres de l'expédition : seuls ceux de l'hôte comptent.
+    settings: normalizeRunSettings(raw?.settings),
     meta: {
       hp: clamp(Math.floor(Number(m.hp) || 0), 0, 100),
       rare: clamp(Math.floor(Number(m.rare) || 0), 0, 100),
@@ -25,12 +27,18 @@ function coopProfile(raw) {
     },
   };
 }
+/** Préférences coop de cet appareil (pseudo, serveur, réglages d'expédition de l'hôte). */
+function coopPrefs() {
+  try {
+    const prefs = JSON.parse(localStorage.getItem(COOP_PREFS));
+    return prefs && typeof prefs === 'object' && !Array.isArray(prefs) ? prefs : {};
+  } catch {
+    return {};
+  }
+}
 function coopMenu(message = '') {
   if (coop) return;
-  let prefs = {};
-  try {
-    prefs = JSON.parse(localStorage.getItem(COOP_PREFS)) || {};
-  } catch {}
+  const prefs = coopPrefs();
   showModal(
     `<div class="eyebrow">ENSEMBLE DANS LES PROFONDEURS</div><h2>Coop en ligne</h2><p>Deux aventuriers, un donjon. Tes couleurs, accessoires et achats permanents te suivent.<br>Le butin et l’or sont individuels. Maintiens <b>${keyHtml('interact')}</b> près de ton partenaire à terre pour le réanimer.</p><div class="coop-form"><label for="coopName">Ton pseudo</label><input id="coopName" maxlength="20" value="${coopEscape(prefs.name || 'Aventurier')}"><label for="coopServer">Adresse du serveur</label><input id="coopServer" placeholder="wss://ton-serveur.onrender.com/coop" value="${coopEscape(window.ABYSS_COOP_SERVER || prefs.url || '')}"><small>Vous devez utiliser le même serveur. L’adresse sera mémorisée sur cet appareil.</small><button id="coopCreate">Créer un salon privé</button><label for="coopCode">Code reçu de ton pote</label><input id="coopCode" maxlength="10" placeholder="EX. A1B2C3D4E5" autocomplete="off"><button id="coopJoin">Rejoindre le salon</button></div><p id="coopStatus" role="status">${coopEscape(message)}</p><p class="coop-note">Version coop 1 : l’hôte dirige les changements de salle et la décision après un boss. Les expéditions coop ne sont pas reprises après une déconnexion. Les défis cosmétiques se gagnent en solo.</p><button id="coopBack">Retour</button>`,
   );
@@ -60,7 +68,8 @@ function coopSend(m) {
 }
 function coopConnect(mode) {
   const name = $('#coopName').value.trim() || 'Aventurier',
-    code = $('#coopCode').value.trim().toUpperCase();
+    code = $('#coopCode').value.trim().toUpperCase(),
+    prefs = coopPrefs();
   let url;
   try {
     url = new URL($('#coopServer').value.trim());
@@ -80,9 +89,14 @@ function coopConnect(mode) {
     return;
   }
   try {
-    localStorage.setItem(COOP_PREFS, JSON.stringify({ name, url: url.href }));
+    localStorage.setItem(COOP_PREFS, JSON.stringify({ ...prefs, name, url: url.href }));
   } catch {}
-  const localProfile = coopProfile({ name, look: playerLook, meta: loadMeta() });
+  const localProfile = coopProfile({
+    name,
+    look: playerLook,
+    meta: loadMeta(),
+    settings: prefs.run,
+  });
   const c = (coop = {
     socket: new WebSocket(url.href),
     active: false,
@@ -152,6 +166,7 @@ function coopConnect(mode) {
       if (!c.active && $('#modalCard .coop-lobby')) coopLobby();
     }
     if (m.type === 'lobby_state' && !c.active) {
+      const before = c.lobbyPlayers?.[0]?.profile ? JSON.stringify(coopRunSettings(c)) : null;
       c.lobbyPlayers = Array.isArray(m.players)
         ? m.players.map((p, i) => ({
             role: i === 0 ? 'host' : 'guest',
@@ -163,6 +178,14 @@ function coopConnect(mode) {
       c.profiles = c.lobbyPlayers?.every(p => p.profile)
         ? c.lobbyPlayers.map(p => p.profile)
         : null;
+      // L'hôte a changé l'expédition : l'invité doit la revoir avant de se redéclarer prêt.
+      if (c.local === 1 && before && before !== JSON.stringify(coopRunSettings(c))) {
+        c.runNotice = 'L’hôte a changé l’expédition : vérifie les réglages, puis clique sur Prêt.';
+        if (c.ready) {
+          c.ready = false;
+          coopPublishLobbyLook(c.localProfile.look);
+        }
+      }
       if ($('#modalCard .coop-lobby')) coopLobby();
     }
     if (m.type === 'start') coopStart();
@@ -259,10 +282,12 @@ function coopLobby() {
           : c.role === 'host'
             ? 'En attente que ton partenaire se déclare prêt.'
             : 'Tu peux personnaliser ton personnage, puis cliquer sur Prêt.';
+  const runOpen = !!$('#coopRun')?.open;
   showModal(
-    `<div class="coop-lobby"><header class="lobby-header"><div><div class="eyebrow">VOTRE GROUPE · SALON PRIVÉ</div><h2>Le seuil de l’Abîme</h2><p>Préparez vos aventuriers. Descendez ensemble.</p></div><div class="coop-lobby-code"><span>CODE D’INVITATION</span><strong class="coop-code">${c.code}</strong><button id="coopCopy">Copier l’invitation</button></div></header><div class="coop-lobby-details"><span>Joueurs <b>${count} / 2</b></span><span>Mode <b>Coop privée</b></span><span>Progression <b>Infini · Étage 1</b></span></div><div class="coop-lobby-grid">${coopLobbyPlayers(c)}</div><p class="coop-lobby-status" role="status">${status}</p><div class="coop-lobby-actions"><button id="coopCustomize">Personnaliser mon personnage</button>${c.role === 'guest' ? `<button id="coopReady">${c.ready ? 'Annuler Prêt' : 'Prêt'}</button>` : ''}${c.role === 'host' ? `<button id="coopStart" ${canStart ? '' : 'disabled'}>Lancer l’expédition à deux</button>` : ''}<button id="coopLeave" class="button-quiet">Quitter le salon</button></div></div>`,
+    `<div class="coop-lobby"><header class="lobby-header"><div><div class="eyebrow">VOTRE GROUPE · SALON PRIVÉ</div><h2>Le seuil de l’Abîme</h2><p>Préparez vos aventuriers. Descendez ensemble.</p></div><div class="coop-lobby-code"><span>CODE D’INVITATION</span><strong class="coop-code">${c.code}</strong><button id="coopCopy">Copier l’invitation</button></div></header><div class="coop-lobby-details"><span>Joueurs <b>${count} / 2</b></span><span>Mode <b>Coop privée</b></span><span>Progression <b>Infini · Étage 1</b></span></div>${coopRunPanel(c)}<div class="coop-lobby-grid">${coopLobbyPlayers(c)}</div><p class="coop-lobby-status" role="status">${c.runNotice && !c.ready ? c.runNotice : status}</p><div class="coop-lobby-actions"><button id="coopCustomize">Personnaliser mon personnage</button>${c.role === 'guest' ? `<button id="coopReady">${c.ready ? 'Annuler Prêt' : 'Prêt'}</button>` : ''}${c.role === 'host' ? `<button id="coopStart" ${canStart ? '' : 'disabled'}>Lancer l’expédition à deux</button>` : ''}<button id="coopLeave" class="button-quiet">Quitter le salon</button></div></div>`,
   );
   renderCoopLobbyPlayers(c);
+  if (runOpen && $('#coopRun')) $('#coopRun').open = true;
   $('#coopCopy').onclick = async () => {
     const button = $('#coopCopy');
     try {
@@ -277,9 +302,19 @@ function coopLobby() {
     }
   };
   $('#coopCustomize').onclick = customization;
+  // L'hôte règle l'expédition ; chaque changement est transmis à l'invité avec son profil.
+  $('#coopRun')?.addEventListener('change', () => {
+    const box = $('#coopRun');
+    coopSetRunSettings({
+      size: box.querySelector('[name=coopSize]:checked')?.value,
+      map: box.querySelector('[name=coopMap]:checked')?.value,
+      pacts: [...box.querySelectorAll('[data-coop-pact]:checked')].map(i => i.dataset.coopPact),
+    });
+  });
   if ($('#coopReady'))
     $('#coopReady').onclick = () => {
       c.ready = !c.ready;
+      c.runNotice = '';
       coopPublishLobbyLook(playerLook);
       coopLobby();
     };
@@ -291,6 +326,55 @@ function coopLobby() {
       $('#coopStart').textContent = 'Ouverture du passage…';
     };
   $('#coopLeave').onclick = () => coopDisconnect();
+}
+/** Réglages de l'expédition tels que l'hôte les a publiés (ou les miens si je suis l'hôte). */
+function coopRunSettings(c = coop) {
+  const host = c?.local === 0 ? c.localProfile : c?.lobbyPlayers?.[0]?.profile;
+  return normalizeRunSettings(host?.settings);
+}
+function coopRunSummary(s) {
+  const threat = threatOf(s.pacts);
+  return [
+    `Donjon <b>${dungeonSize(s.size).name}</b>`,
+    `Pactes <b>${threat ? 'Menace ' + threat : 'Aucun'}</b>`,
+    `Carte <b>${s.map === 'daily' ? 'Carte du jour' : 'Nouvelle carte'}</b>`,
+  ];
+}
+function coopRunPanel(c) {
+  const s = coopRunSettings(c);
+  if (c.role !== 'host')
+    return `<div class="coop-run readonly" aria-label="Expédition choisie par l’hôte"><span class="coop-run-title">Expédition choisie par l’hôte</span>${coopRunSummary(
+      s,
+    )
+      .map(x => `<span>${x}</span>`)
+      .join(
+        '',
+      )}${s.pacts.length ? `<small>${s.pacts.map(id => PACTS.find(p => p.id === id)?.name).join(' · ')}</small>` : ''}</div>`;
+  const map = (id, label) =>
+    `<label class="size-choice ${s.map === id ? 'on' : ''}"><input type="radio" name="coopMap" value="${id}" ${s.map === id ? 'checked' : ''}><b>${label}</b><small>${id === 'daily' ? 'Le même donjon que toute la journée : idéal pour rejouer à deux.' : 'Un donjon jamais vu.'}</small></label>`;
+  return `<details class="coop-run" id="coopRun"><summary><span class="coop-run-title">Régler l’expédition</span>${coopRunSummary(
+    s,
+  )
+    .map(x => `<span>${x}</span>`)
+    .join(
+      '',
+    )}</summary>${sizePicker(s.size, 'coopSize')}<fieldset class="size-picker"><legend>Carte</legend>${map('random', 'Nouvelle carte')}${map('daily', 'Carte du jour')}</fieldset><fieldset class="coop-pacts"><legend>Pactes (+12 % d’or par point de menace)</legend>${PACTS.map(
+    p =>
+      `<label class="pact ${s.pacts.includes(p.id) ? 'on' : ''}"><input type="checkbox" data-coop-pact="${p.id}" ${s.pacts.includes(p.id) ? 'checked' : ''}><img src="assets/icons/${p.icon}.svg" alt=""><span><b>${p.name}</b><small>${p.desc}</small></span><em>${'◆'.repeat(p.threat)}</em></label>`,
+  ).join('')}</fieldset></details>`;
+}
+/** L'hôte change les réglages : mémorisés sur cet appareil et transmis à l'invité. */
+function coopSetRunSettings(raw) {
+  const c = coop;
+  if (!c || c.active || c.local !== 0) return false;
+  const run = normalizeRunSettings(raw);
+  c.localProfile = coopProfile({ ...c.localProfile, settings: run });
+  try {
+    localStorage.setItem(COOP_PREFS, JSON.stringify({ ...coopPrefs(), run }));
+  } catch {}
+  coopPublishLobbyLook(c.localProfile.look);
+  coopLobby();
+  return true;
 }
 function coopPublishLobbyLook(look = playerLook) {
   const c = coop;
@@ -387,6 +471,15 @@ function coopInput(raw = {}) {
       : [],
   };
 }
+/** Options de Game pour l'expédition coop, d'après les paramètres du salon (ceux de l'hôte). */
+function coopRunOptions(settings) {
+  const s = normalizeRunSettings(settings);
+  return {
+    size: s.size,
+    pacts: s.pacts,
+    seed: s.map === 'daily' ? 'coop-daily:' + todayKey() : null,
+  };
+}
 function coopStart() {
   const c = coop;
   if (!c?.profiles) return;
@@ -400,11 +493,15 @@ function coopStart() {
   if (c.role === 'host') {
     coopBuildMeta = c.profiles[0].meta;
     game = null;
-    game = new Game(1);
+    game = new Game(1, coopRunOptions(c.profiles[0].settings));
     const p0 = game.player;
     coopBuildMeta = c.profiles[1].meta;
     const p1 = new Player();
     coopBuildMeta = null;
+    if (game.pacts.includes('frail')) {
+      p1.maxHp = Math.max(1, Math.round(p1.maxHp * 0.7));
+      p1.hp = p1.maxHp;
+    }
     game.coopPlayers = [p0, p1];
     game.coopPlayers.forEach((p, i) => {
       p.coopId = i;
@@ -665,6 +762,8 @@ function coopSerialize() {
   return {
     runId: game.runId,
     floor: game.floor,
+    size: game.size,
+    pacts: game.pacts,
     players: game.coopPlayers.map(p => ({
       ...p,
       weapon: { ...p.weapon, base: undefined },
@@ -719,6 +818,8 @@ function coopReceive(s) {
   if (!game) game = Object.create(Game.prototype);
   game.runId = s.runId;
   game.floor = s.floor;
+  game.size = dungeonSize(s.size).id;
+  game.pacts = validPacts(s.pacts);
   game.coopPlayers = s.players.map(p => {
     const player = proto(p, Player.prototype);
     player.weapon = hydrateWeapon(p.weapon);

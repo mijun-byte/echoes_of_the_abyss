@@ -82,18 +82,23 @@ function loop(t) {
 class Game {
   constructor(floor = 1, opts = {}) {
     this.daily = opts.daily || null;
-    this.seed = this.daily ? 'daily:' + this.daily : null;
+    // Graine : l'expédition du jour, ou la carte du jour choisie dans un salon coop.
+    this.seed = this.daily ? 'daily:' + this.daily : opts.seed || null;
+    // En coop, l'hôte choisit les pactes dans le salon.
     this.pacts = coop?.active
-      ? []
+      ? validPacts(opts.pacts)
       : this.daily
         ? dailyPacts(this.daily)
         : validPacts(loadMeta().pacts);
+    this.size = dungeonSize(
+      opts.size ?? (this.daily || coop?.active ? 'normal' : loadMeta().dungeonSize),
+    ).id;
     this.hitstop = 0;
     this.flash = 0;
     this.runId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
     this.floor = floor;
     this.rooms = withSeed(this.seed && this.seed + ':map:' + floor, () =>
-      DungeonGenerator.make(floor),
+      DungeonGenerator.make(floor, this.size),
     );
     this.room = this.rooms.get('0,0');
     this.room.visited = true;
@@ -344,7 +349,7 @@ class Game {
       stats = this.stats,
       start = this.start;
     this.rooms = withSeed(this.seed && this.seed + ':map:' + this.floor, () =>
-      DungeonGenerator.make(this.floor),
+      DungeonGenerator.make(this.floor, this.size),
     );
     this.room = this.rooms.get('0,0');
     this.room.visited = true;
@@ -464,6 +469,7 @@ function saveRun() {
       daily: game.daily || null,
       seed: game.seed || null,
       pacts: game.pacts || [],
+      size: game.size || 'normal',
       bossChoice: !!game.bossChoice,
       pendingLevels: (game.pendingLevels || 0) + (game.levelChoice ? 1 : 0),
       floor: game.floor,
@@ -491,6 +497,7 @@ function continueRun() {
   game.daily = s.daily || null;
   game.seed = s.seed || null;
   game.pacts = validPacts(s.pacts);
+  game.size = dungeonSize(s.size).id;
   Object.assign(game.player, s.player);
   game.player.laserCharge = 0;
   game.player.spells = s.player.spells || [];

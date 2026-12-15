@@ -969,7 +969,7 @@ class Enemy {
         (game.stats.weaponKills[this.lastHitWeapon] || 0) + 1;
     }
     checkChallenges();
-    const xp = this.elite ? 32 : this.minion ? 4 : 14;
+    const xp = Math.round((this.elite ? 32 : this.minion ? 4 : 14) * dungeonSize(game.size).xp);
     if (coop?.active) for (const p of game.coopPlayers) coopAs(p, () => p.gainXp(xp));
     else game.player.gainXp(xp);
     burst(this.x, this.y, this.elite ? '#bf67ff' : '#8e3e43', 18);

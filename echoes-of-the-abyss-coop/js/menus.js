@@ -199,12 +199,16 @@ function customization() {
   };
   refresh();
 }
+/** Choix de la taille du donjon (pactes, salon coop). */
+function sizePicker(size, name = 'dungeonSize') {
+  return `<fieldset class="size-picker"><legend>Taille du donjon</legend>${DUNGEON_SIZES.map(s => `<label class="size-choice ${size === s.id ? 'on' : ''}"><input type="radio" name="${name}" value="${s.id}" ${size === s.id ? 'checked' : ''}><b>${s.name}</b><small>${s.desc}</small></label>`).join('')}</fieldset>`;
+}
 function pactsMenu(message = '') {
   const m = loadMeta(),
     active = validPacts(m.pacts),
-    threat = threatOf(active);
+    size = dungeonSize(m.dungeonSize).id;
   showModal(
-    `<div class="eyebrow">Pactes de l’abîme</div><h2>Choisis ta menace</h2><p>Chaque pacte rend les profondeurs plus cruelles. En échange, chaque point de menace ajoute <b>+12% d’or</b>, <b>+1 éclat</b> en fin d’expédition et <b>+25% au score</b>.</p><div class="pact-list">${PACTS.map(p => `<label class="pact ${active.includes(p.id) ? 'on' : ''}"><input type="checkbox" data-pact="${p.id}" ${active.includes(p.id) ? 'checked' : ''}><img src="assets/icons/${p.icon}.svg" alt=""><span><b>${p.name}</b><small>${p.desc}</small></span><em>${'◆'.repeat(p.threat)}</em></label>`).join('')}</div><p class="pact-total" id="pactTotal"></p><p role="status">${message}</p><div class="custom-actions"><button id="pactClear">Tout retirer</button><button id="pactBack">Retour</button><button id="pactSave" class="btn-primary">Enregistrer les pactes</button></div><small>Les pactes s’appliquent aux nouvelles expéditions en solo. L’expédition du jour impose les siens.</small>`,
+    `<div class="eyebrow">Pactes de l’abîme</div><h2>Prépare ton expédition</h2>${sizePicker(size)}<p>Chaque pacte rend les profondeurs plus cruelles. En échange, chaque point de menace ajoute <b>+12% d’or</b>, <b>+1 éclat</b> en fin d’expédition et <b>+25% au score</b>.</p><div class="pact-list">${PACTS.map(p => `<label class="pact ${active.includes(p.id) ? 'on' : ''}"><input type="checkbox" data-pact="${p.id}" ${active.includes(p.id) ? 'checked' : ''}><img src="assets/icons/${p.icon}.svg" alt=""><span><b>${p.name}</b><small>${p.desc}</small></span><em>${'◆'.repeat(p.threat)}</em></label>`).join('')}</div><p class="pact-total" id="pactTotal"></p><p role="status">${message}</p><div class="custom-actions"><button id="pactClear">Tout retirer</button><button id="pactBack">Retour</button><button id="pactSave" class="btn-primary">Enregistrer</button></div><small>Taille et pactes s’appliquent aux nouvelles expéditions en solo. L’expédition du jour impose les siens ; en coop, l’hôte les choisit dans le salon.</small>`,
   );
   const read = () =>
     [...$('#modalCard').querySelectorAll('[data-pact]')]
@@ -217,7 +221,7 @@ function pactsMenu(message = '') {
       ? `Menace ${t} : +${Math.round(t * 12)}% d’or, +${t} éclat${t > 1 ? 's' : ''}, score ×${fmt(1 + 0.25 * t)}`
       : 'Aucun pacte : l’abîme tel quel.';
     $('#modalCard')
-      .querySelectorAll('.pact')
+      .querySelectorAll('.pact, .size-choice')
       .forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
   };
   $('#modalCard').onchange = refresh;
@@ -232,6 +236,9 @@ function pactsMenu(message = '') {
   $('#pactSave').onclick = () => {
     const mm = loadMeta();
     mm.pacts = read();
+    mm.dungeonSize = dungeonSize(
+      $('#modalCard').querySelector('[name=dungeonSize]:checked')?.value,
+    ).id;
     try {
       localStorage.setItem(META, JSON.stringify(mm));
       mainMenu();
@@ -281,8 +288,15 @@ function mainMenu() {
   $('[data-action="continue"]').disabled = !localStorage.getItem(SAVE);
   const sh = $('#shopHint');
   if (sh) sh.textContent = `${money(m.bank)} · ${m.shards || 0} éclats`;
-  const ph = $('#pactHint');
-  if (ph) ph.textContent = threat ? 'Menace ' + threat : '';
+  const ph = $('#pactHint'),
+    size = dungeonSize(m.dungeonSize);
+  if (ph)
+    ph.textContent = [
+      threat ? 'Menace ' + threat : '',
+      size.id !== 'normal' ? size.name + ' donjon' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   const dh = $('#dailyHint');
   if (dh) {
     const d = m.daily?.date === todayKey() ? m.daily : null;

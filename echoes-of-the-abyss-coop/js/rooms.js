@@ -76,6 +76,7 @@ const COOP_FOE_HP = 1.65;
 /** Fait apparaître n créatures de l'étage dans la salle r (la première est une élite si eliteFirst). */
 function spawnFoes(g, r, n, eliteFirst = false) {
   const f = g.floor;
+  n = Math.max(Math.min(n, 2), Math.round(n * dungeonSize(g.size).foes));
   if (g.pacts?.includes('hordes')) n = Math.round(n * 1.4);
   const pool = enemyPool(f),
     eliteChance = Math.min(
@@ -206,13 +207,13 @@ class Room {
   }
 }
 class DungeonGenerator {
-  static make(floor) {
+  static make(floor, size = 'normal') {
     const rooms = new Map(),
       key = (x, y) => x + ',' + y;
     let x = 0,
       y = 0;
     rooms.set(key(x, y), new Room(x, y, 'start'));
-    let target = 9 + Math.min(7, floor);
+    let target = Math.max(5, Math.round((9 + Math.min(7, floor)) * dungeonSize(size).rooms));
     for (let i = 1; i < target; i++) {
       let dirs = [
           [1, 0],

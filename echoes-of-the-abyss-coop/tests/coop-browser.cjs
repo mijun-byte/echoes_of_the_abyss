@@ -108,6 +108,29 @@ const server = createGameServer(
     await guest.locator('#coopReady').click();
     await host.waitForFunction(() => !__test.coop.lobbyPlayers?.some(p => !p.profile || !p.ready));
     assert.ok(await host.locator('#coopStart').isEnabled());
+    // Étape 4 : l'hôte règle l'expédition, l'invité la voit et doit se redéclarer prêt.
+    assert.equal(await guest.locator('#coopRun').count(), 0, 'l’invité ne règle rien');
+    await host.locator('#coopRun summary').click();
+    await host.locator('[name=coopSize][value=small]').check();
+    await host.locator('[data-coop-pact=hordes]').check();
+    await guest.waitForFunction(() =>
+      /Donjon Petit[\s\S]*Menace 1/.test(document.querySelector('.coop-run.readonly')?.innerText),
+    );
+    await guest.waitForFunction(() => __test.coop.ready === false);
+    await host.waitForFunction(() => __test.coop.lobbyPlayers?.[1]?.ready === false);
+    assert.ok(await host.locator('#coopStart').isDisabled(), 'l’invité doit confirmer à nouveau');
+    assert.match(await guest.locator('.coop-lobby-status').innerText(), /L’hôte a changé/);
+    // Retour aux réglages d'origine pour la suite du test.
+    await host.locator('[name=coopSize][value=normal]').check();
+    await host.locator('[data-coop-pact=hordes]').uncheck();
+    await guest.waitForFunction(() =>
+      /Donjon Normal[\s\S]*Pactes Aucun/.test(
+        document.querySelector('.coop-run.readonly')?.innerText,
+      ),
+    );
+    await guest.locator('#coopReady').click();
+    await host.waitForFunction(() => !__test.coop.lobbyPlayers?.some(p => !p.profile || !p.ready));
+    assert.ok(await host.locator('#coopStart').isEnabled());
     assert.ok(
       await host
         .locator('[data-coop-lobby-avatar="0"]')

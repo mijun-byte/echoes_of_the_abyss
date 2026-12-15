@@ -752,6 +752,51 @@ function threatOf(ids) {
 function pactActive(id) {
   return !!game?.pacts?.includes(id);
 }
+/**
+ * Étape 4 : taille du donjon. rooms : salles par étage, foes : créatures par combat,
+ * xp et gold : expérience et or gagnés. Un petit donjon rapporte plus par créature pour que
+ * le personnage reste aussi fort à l'arrivée du gardien ; un grand en rapporte un peu moins.
+ */
+const DUNGEON_SIZES = [
+  {
+    id: 'small',
+    name: 'Petit',
+    desc: 'Un tiers de salles en moins, des combats plus courts. Chaque créature rapporte plus.',
+    rooms: 0.65,
+    foes: 0.85,
+    xp: 1.5,
+    gold: 1.35,
+  },
+  {
+    id: 'normal',
+    name: 'Normal',
+    desc: 'L’abîme tel qu’il a été conçu : de 10 à 16 salles par étage.',
+    rooms: 1,
+    foes: 1,
+    xp: 1,
+    gold: 1,
+  },
+  {
+    id: 'large',
+    name: 'Grand',
+    desc: 'Moitié plus de salles, des combats plus fournis, plus de trésors et d’événements.',
+    rooms: 1.5,
+    foes: 1.12,
+    xp: 0.8,
+    gold: 0.85,
+  },
+];
+function dungeonSize(id) {
+  return DUNGEON_SIZES.find(s => s.id === id) || DUNGEON_SIZES[1];
+}
+/** Paramètres d'une expédition (salon coop) : taille, pactes et carte (nouvelle ou du jour). */
+function normalizeRunSettings(v) {
+  return {
+    size: dungeonSize(v?.size).id,
+    pacts: validPacts(v?.pacts),
+    map: v?.map === 'daily' ? 'daily' : 'random',
+  };
+}
 function pactGold() {
   return 1 + 0.12 * threatOf(game?.pacts);
 }
@@ -1002,9 +1047,10 @@ function applyOwned(p, m) {
 }
 function awardGold(amount) {
   audio('gold');
+  amount *= dungeonSize(game?.size).gold;
   if (coop?.active) {
     for (const p of game.coopPlayers) {
-      const n = Math.round(amount * p.goldMul);
+      const n = Math.round(amount * p.goldMul * pactGold());
       p.gold += n;
       game.stats.gold += n;
     }

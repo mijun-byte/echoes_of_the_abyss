@@ -187,7 +187,11 @@ function updateHud() {
   $('#goldText').textContent = money(p.gold);
   const threat = threatOf(game.pacts);
   $('#floorText').textContent =
-    'Étage ' + game.floor + (threat ? ' · Menace ' + threat : '') + (game.daily ? ' · Jour' : '');
+    'Étage ' +
+    game.floor +
+    (threat ? ' · Menace ' + threat : '') +
+    (game.daily ? ' · Jour' : '') +
+    (game.size && game.size !== 'normal' ? ' · ' + dungeonSize(game.size).name + ' donjon' : '');
   $('#roomText').textContent =
     biomeOf(game.floor).name +
     ' · ' +

@@ -64,6 +64,7 @@ let created = 0;
 const sandbox = {
   document: {
     querySelector: el,
+    querySelectorAll: () => [],
     addEventListener() {},
     createElement: () => el('created-canvas-' + ++created),
   },
@@ -84,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect}`,
 );
 
 let count = 0;
@@ -3881,5 +3882,241 @@ test('appearance: the customization screen picks a silhouette, an outfit, turns 
   const saved = t.loadLook();
   assert.equal(saved.shape, 'knight');
   assert.equal(saved.outfit, 'trim');
+});
+// ---------- Étape 4 : taille du donjon et réglages du salon coop ----------
+test('dungeon size: small, normal and large floors keep their room count in coop limits', () => {
+  const rooms = (size, floor) => {
+    let n = 0;
+    for (let i = 0; i < 25; i++) n += t.DungeonGenerator.make(floor, size).size;
+    return n / 25;
+  };
+  for (const floor of [1, 4, 9]) {
+    const small = rooms('small', floor),
+      normal = rooms('normal', floor),
+      large = rooms('large', floor);
+    assert.ok(small < normal && normal < large, `étage ${floor} : ${small} < ${normal} < ${large}`);
+  }
+  for (let i = 0; i < 40; i++) {
+    const big = t.DungeonGenerator.make(12, 'large'),
+      tiny = t.DungeonGenerator.make(1, 'small');
+    assert.ok(big.size <= 30, 'l’invité refuse plus de 30 salles');
+    assert.ok(tiny.size >= 5);
+    assert.ok([...tiny.values()].some(r => r.type === 'boss'));
+  }
+  assert.equal(t.dungeonSize('enorme').id, 'normal');
+  assert.deepEqual([...t.DUNGEON_SIZES.map(s => s.id)], ['small', 'normal', 'large']);
+});
+test('dungeon size: chosen on the pacts screen, kept by the save, old saves stay normal', () => {
+  fresh();
+  t.pactsMenu();
+  el('#modalCard [name=dungeonSize]:checked').value = 'large';
+  el('#pactSave').onclick();
+  assert.equal(t.loadMeta().dungeonSize, 'large');
+  t.startGame();
+  const g = t.game;
+  assert.equal(g.size, 'large');
+  t.saveRun();
+  const save = JSON.parse(storage.getItem(t.SAVE));
+  assert.equal(save.size, 'large');
+  delete save.size;
+  storage.setItem(t.SAVE, JSON.stringify(save));
+  t.continueRun();
+  assert.equal(t.game.size, 'normal', 'ancienne sauvegarde : donjon normal');
+  save.size = 'small';
+  storage.setItem(t.SAVE, JSON.stringify(save));
+  t.continueRun();
+  assert.equal(t.game.size, 'small');
+  const daily = fresh({ dungeonSize: 'small' });
+  assert.equal(daily.size, 'small');
+  t.startGame({ daily: t.todayKey() });
+  assert.equal(t.game.size, 'normal', 'l’expédition du jour garde sa taille');
+});
+test('dungeon size: fewer foes but more experience and gold each in a small dungeon', () => {
+  const foes = size => {
+    const g = fresh({ dungeonSize: size }),
+      r = combatRooms(g, 1)[0];
+    g.enemies = [];
+    t.spawnFoes(g, r, 10);
+    return g.enemies.length;
+  };
+  assert.equal(foes('normal'), 10);
+  assert.ok(foes('small') < 10);
+  assert.ok(foes('large') > 10);
+  const earn = size => {
+    const g = fresh({ dungeonSize: size }),
+      e = new t.Enemy('slime', 300, 300);
+    g.enemies = [e];
+    g.player.gold = 0;
+    const xp = g.player.xp;
+    t.awardGold(100);
+    const gold = g.player.gold;
+    e.hp = 1;
+    e.hit(999, { coopOwner: 0 });
+    return { gold, xp: g.player.xp - xp };
+  };
+  const small = earn('small'),
+    normal = earn('normal'),
+    large = earn('large');
+  assert.ok(small.gold > normal.gold && normal.gold > large.gold);
+  assert.ok(small.xp > normal.xp && normal.xp > large.xp, JSON.stringify([small, normal, large]));
+});
+test('coop lobby: the host chooses size, pacts and the daily map; the guest sees them', () => {
+  const plain = v => JSON.parse(JSON.stringify(v));
+  assert.deepEqual(
+    plain(t.normalizeRunSettings({ size: 'large', pacts: ['hordes', 'nope'], map: 'x' })),
+    { size: 'large', pacts: ['hordes'], map: 'random' },
+  );
+  const profile = t.coopProfile({ settings: { size: 'tiny', pacts: 'all', map: 'daily' } });
+  assert.deepEqual(plain(profile.settings), { size: 'normal', pacts: [], map: 'daily' });
+  data.clear();
+  const sent = [];
+  t.coop = {
+    role: 'host',
+    local: 0,
+    code: 'ABCDE12345',
+    ready: true,
+    active: false,
+    socket: { readyState: 1, bufferedAmount: 0, send: m => sent.push(JSON.parse(m)) },
+    localProfile: t.coopProfile({ name: 'Aube' }),
+  };
+  assert.ok(t.coopSetRunSettings({ size: 'small', pacts: ['hordes', 'frail'], map: 'daily' }));
+  assert.equal(sent.at(-1).type, 'lobby_update');
+  assert.equal(sent.at(-1).profile.settings.size, 'small');
+  assert.deepEqual([...sent.at(-1).profile.settings.pacts], ['hordes', 'frail']);
+  assert.equal(t.coopPrefs().run.map, 'daily', 'mémorisé sur cet appareil');
+  // L'invité voit les réglages de l'hôte et doit se redéclarer prêt s'ils changent.
+  const host = sent.at(-1).profile,
+    guestSent = [];
+  t.coop = {
+    role: 'guest',
+    local: 1,
+    code: 'ABCDE12345',
+    ready: true,
+    active: false,
+    socket: { readyState: 1, bufferedAmount: 0, send: m => guestSent.push(JSON.parse(m)) },
+    localProfile: t.coopProfile({ name: 'Mina' }),
+    lobbyPlayers: [
+      { role: 'host', profile: t.coopProfile({ ...host, settings: {} }), ready: true },
+      { role: 'guest', profile: t.coopProfile({ name: 'Mina' }), ready: true },
+    ],
+  };
+  assert.equal(t.coopRunSettings().size, 'normal');
+  assert.equal(t.coopSetRunSettings({ size: 'large' }), false, 'seul l’hôte règle l’expédition');
+  t.coop.socket.onmessage = null;
+  const c = t.coop;
+  c.lobbyPlayers[0].profile = t.coopProfile(host);
+  assert.equal(t.coopRunSettings(c).size, 'small');
+  t.coop = null;
+});
+test('coop lobby: a guest who was ready is asked to confirm again after a change', () => {
+  data.clear();
+  const guestSent = [],
+    sockets = [];
+  class FakeSocket {
+    constructor() {
+      this.readyState = 1;
+      this.bufferedAmount = 0;
+      sockets.push(this);
+    }
+    send(m) {
+      guestSent.push(JSON.parse(m));
+    }
+    close() {}
+  }
+  Object.assign(sandbox, {
+    WebSocket: FakeSocket,
+    URL,
+    location: { protocol: 'http:' },
+    setTimeout: () => 0,
+    clearTimeout() {},
+    clearInterval() {},
+  });
+  el('#coopName').value = 'Mina';
+  el('#coopCode').value = 'ABCDE12345';
+  el('#coopServer').value = 'wss://exemple.invalid/coop';
+  t.coopConnect('join');
+  const socket = sockets.at(-1),
+    say = m => socket.onmessage({ data: JSON.stringify(m) }),
+    hostProfile = settings => t.coopProfile({ name: 'Aube', settings }),
+    guestProfile = t.coop.localProfile;
+  say({ type: 'room', role: 'guest', code: 'ABCDE12345' });
+  say({
+    type: 'lobby_state',
+    players: [
+      { profile: hostProfile({}), ready: true },
+      { profile: guestProfile, ready: true },
+    ],
+  });
+  assert.equal(t.coop.ready, true);
+  say({
+    type: 'lobby_state',
+    players: [
+      { profile: hostProfile({ size: 'large', pacts: ['dark'] }), ready: true },
+      { profile: guestProfile, ready: true },
+    ],
+  });
+  assert.equal(t.coop.ready, false, 'l’invité doit revoir les réglages');
+  assert.equal(guestSent.at(-1).ready, false);
+  assert.match(t.coop.runNotice, /L’hôte a changé l’expédition/);
+  t.coop.socket.onclose = t.coop.socket.onerror = null;
+  t.coop = null;
+  for (const k of ['WebSocket', 'URL', 'location', 'setTimeout', 'clearTimeout', 'clearInterval'])
+    delete sandbox[k];
+});
+test('coop: the host builds the run from the lobby settings and the guest receives them', () => {
+  data.clear();
+  storage.setItem(t.META, '{}');
+  const profiles = [
+    t.coopProfile({
+      name: 'Aube',
+      settings: { size: 'large', pacts: ['frail', 'hordes'], map: 'daily' },
+    }),
+    t.coopProfile({ name: 'Mina' }),
+  ];
+  const opts = t.coopRunOptions(profiles[0].settings);
+  assert.equal(opts.seed, 'coop-daily:' + t.todayKey());
+  assert.equal(t.coopRunOptions({ map: 'random' }).seed, null);
+  t.coop = {
+    role: 'host',
+    local: 0,
+    code: 'ABCDE12345',
+    active: false,
+    profiles,
+    lobbyPlayers: profiles.map((profile, i) => ({
+      role: i ? 'guest' : 'host',
+      profile,
+      ready: true,
+    })),
+    socket: { readyState: 0, close() {} },
+    events: [],
+    inputs: [{}, {}],
+  };
+  Object.assign(sandbox, { setInterval: () => 1, clearInterval() {} });
+  el('#gameShell').appendChild = () => {};
+  t.coopStart();
+  const g = t.game;
+  assert.equal(g.size, 'large');
+  assert.deepEqual([...g.pacts], ['hordes', 'frail']);
+  assert.equal(g.seed, 'coop-daily:' + t.todayKey());
+  for (const p of g.coopPlayers) assert.equal(p.maxHp, 70, 'Fragilité : les deux joueurs');
+  const first = [...g.rooms.values()].map(r => r.type + r.gx + ',' + r.gy).join();
+  const state = JSON.parse(JSON.stringify(t.coopSerialize()));
+  assert.equal(state.size, 'large');
+  t.game = null;
+  t.coop.local = 1;
+  t.coop.role = 'guest';
+  t.coopReceive(state);
+  assert.equal(t.game.size, 'large');
+  assert.deepEqual([...t.game.pacts], ['hordes', 'frail']);
+  // La carte du jour en coop est la même pour toute la journée.
+  t.coop.role = 'host';
+  t.coop.local = 0;
+  t.game = null;
+  t.coopStart();
+  assert.equal([...t.game.rooms.values()].map(r => r.type + r.gx + ',' + r.gy).join(), first);
+  t.coop = null;
+  t.game = null;
+  delete sandbox.setInterval;
+  delete sandbox.clearInterval;
 });
 console.log(`${count} regression checks passed.`);
