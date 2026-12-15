@@ -11,9 +11,59 @@ function orbPos(p, i, n) {
   const a = (p.clock || 0) * 2.7 + (i * Math.PI * 2) / n;
   return { x: p.x + Math.cos(a) * 60, y: p.y + Math.sin(a) * 60 };
 }
+/**
+ * Ondes de riposte (Couronne d'épines, Rempart vengeur, Cœur insoumis) : mises en file pendant
+ * le coup reçu, elles partent au début de l'image suivante. Ainsi une créature n'est jamais
+ * vaincue au milieu de sa propre attaque. Chaque onde : { damage, r, kind, color, knock }.
+ */
+function echoRetaliate(p) {
+  const queue = p.retaliate;
+  if (!queue?.length) return;
+  p.retaliate = [];
+  for (const w of queue) {
+    spellEffect({
+      type: 'shock',
+      kind: w.kind,
+      x: p.x,
+      y: p.y,
+      r: w.r,
+      color: w.color,
+      life: 0.45,
+    });
+    for (const e of [...game.enemies])
+      if (!e.dead && dist(p, e) < w.r + e.r)
+        e.hit(w.damage, Math.atan2(e.y - p.y, e.x - p.x), w.knock ?? 120, {
+          coopOwner: p.coopId,
+          element: w.kind,
+        });
+  }
+}
+/** Arc statique : part de e vers les 2 ennemis les plus proches (50% de d), surcharge le feu. */
+function staticArc(p, e, d, a, source) {
+  const near = game.enemies
+    .filter(o => !o.dead && o !== e && dist(o, e) < 220)
+    .sort((x, y) => dist(x, e) - dist(y, e))
+    .slice(0, 2);
+  if (!near.length) return;
+  spellEffect({
+    type: 'lightning',
+    points: [{ x: e.x, y: e.y }, ...near.map(o => ({ x: o.x, y: o.y }))],
+    color: '#9fe6ff',
+    life: 0.3,
+  });
+  for (const o of near) {
+    overload(o, 40 * p.damageMul);
+    if (!o.dead) o.hit(d * 0.5, a, 30, { ...source, crit: false, arc: true, orb: false });
+  }
+}
 function echoTick(p, dt) {
   p.clock = (p.clock || 0) + dt;
   p.momentumT = Math.max(0, (p.momentumT || 0) - dt);
+  echoRetaliate(p);
+  if (p.twinDelay > 0 && (p.twinDelay -= dt) <= 0) {
+    p.twinDelay = 0;
+    if (!p.downed && p.weapon.type !== 'laser') p.strike(true);
+  }
   if (p.bulwark && !p.shield) {
     p.shieldCd = (p.shieldCd ?? 4) - dt;
     if (p.shieldCd <= 0) {
@@ -29,10 +79,11 @@ function echoTick(p, dt) {
       if (e.dead || (e.orbLock || 0) > p.clock) continue;
       if (Math.hypot(e.x - o.x, e.y - o.y) < 11 + e.r) {
         e.orbLock = p.clock + 0.4;
-        e.hit(18 * p.damageMul, Math.atan2(e.y - p.y, e.x - p.x), 70, {
-          ...attackSource(p),
-          orb: true,
-        });
+        const a = Math.atan2(e.y - p.y, e.x - p.x),
+          src = { ...attackSource(p), orb: true };
+        e.hit(18 * p.damageMul, a, 70, src);
+        // Orbes d'orage (Orbes gardiens + Arc statique) : chaque contact lance un arc.
+        if (p.stormOrbs) staticArc(p, e, 18 * p.damageMul, a, src);
       }
     }
     for (const s of game.projectiles)
@@ -49,6 +100,9 @@ function echoTick(p, dt) {
         e.emberDash = key;
         e.hit(30 * p.damageMul, p.dashAngle, 60, { ...attackSource(p), element: 'ember' });
         if (!e.dead) applyBurn(e, 14 * p.damageMul, p.weapon.type);
+        // Braises gelées (Sillage de braises + Écho du givre) : le sillage ralentit aussi.
+        if (!e.dead && p.frostEmber)
+          e.slowLeft = Math.max(e.slowLeft || 0, e instanceof Boss ? 1 : 2);
       }
     }
   }
@@ -56,26 +110,10 @@ function echoTick(p, dt) {
 function echoOnHit(e, d, a, source) {
   const p = game.player;
   if (!p || source?.element === 'burn') return;
-  if (p.frost && !source?.orb && Math.random() < 0.3 * p.frost)
+  const frostChance = 0.3 * (p.frost || 0) * (p.frostEmber && e.burnLeft > 0 ? 2 : 1);
+  if (p.frost && !source?.orb && Math.random() < frostChance)
     e.slowLeft = Math.max(e.slowLeft || 0, e instanceof Boss ? 0.6 : 1.2);
-  if (source?.crit && p.staticArc && !source.arc) {
-    const near = game.enemies
-      .filter(o => !o.dead && o !== e && dist(o, e) < 220)
-      .sort((x, y) => dist(x, e) - dist(y, e))
-      .slice(0, 2);
-    if (near.length) {
-      spellEffect({
-        type: 'lightning',
-        points: [{ x: e.x, y: e.y }, ...near.map(o => ({ x: o.x, y: o.y }))],
-        color: '#9fe6ff',
-        life: 0.3,
-      });
-      for (const o of near) {
-        overload(o, 40 * p.damageMul);
-        if (!o.dead) o.hit(d * 0.5, a, 30, { ...source, crit: false, arc: true });
-      }
-    }
-  }
+  if (source?.crit && p.staticArc && !source.arc) staticArc(p, e, d, a, source);
 }
 function echoOnKill(e) {
   const p = game.player;
@@ -110,13 +148,17 @@ function echoOnKill(e) {
   if (p.nova && (echoOnKill.depth || 0) < 3) {
     echoOnKill.depth = (echoOnKill.depth || 0) + 1;
     try {
-      spellEffect({ type: 'fire', x: e.x, y: e.y, r: 90, color: '#ff7fa8', life: 0.45 });
+      // Moisson funèbre (Faucheur + Nova funèbre) : nova plus large, et chaque ennemi touché soigne.
+      const r = 90 * (p.harvest ? 1.3 : 1);
+      spellEffect({ type: 'fire', x: e.x, y: e.y, r, color: '#ff7fa8', life: 0.45 });
       for (const o of [...game.enemies])
-        if (!o.dead && o !== e && dist(o, e) < 90 + o.r)
+        if (!o.dead && o !== e && dist(o, e) < r + o.r) {
           o.hit(35 * p.damageMul * (1 + p.aoe), Math.atan2(o.y - e.y, o.x - e.x), 160, {
             coopOwner: p.coopId,
             element: 'nova',
           });
+          if (p.harvest) p.heal(p.maxHp * 0.01);
+        }
     } finally {
       echoOnKill.depth--;
     }
@@ -194,6 +236,7 @@ class Projectile {
     if (!insideRoom(this.x, this.y, 8)) {
       if (this.bounces > 0) {
         this.bounces--;
+        this.bounced();
         if (this.x <= 63 || this.x >= W - 63) this.vx = -this.vx;
         if (this.y <= 63 || this.y >= H - 63) this.vy = -this.vy;
         this.x = clamp(this.x, 64, W - 64);
@@ -208,6 +251,7 @@ class Projectile {
     if (ob) {
       if (this.bounces > 0) {
         this.bounces--;
+        this.bounced();
         const nx = this.x - ob.x,
           ny = this.y - ob.y,
           nl = Math.hypot(nx, ny) || 1,
@@ -229,7 +273,11 @@ class Projectile {
           e.lastPierce !== this.pid &&
           Math.hypot(this.x - e.x, this.y - e.y) < this.r + e.r
         ) {
-          e.hit(this.damage, Math.atan2(this.vy, this.vx), 90, this.source);
+          // Givre tranchant : l'onde frappe plus fort un ennemi ralenti, puis le ralentit.
+          const slowed = this.frostWave && e.slowLeft > 0;
+          e.hit(this.damage * (slowed ? 1.5 : 1), Math.atan2(this.vy, this.vx), 90, this.source);
+          if (this.frostWave && !e.dead)
+            e.slowLeft = Math.max(e.slowLeft || 0, e instanceof Boss ? 0.6 : 1.2);
           if (this.pierce > 0) {
             this.pierce--;
             e.lastPierce = this.pid;
@@ -245,6 +293,13 @@ class Projectile {
       game.player.hit(this.damage, this.from);
       this.life = 0;
     }
+  }
+  /** Ricochet perçant : chaque rebond donne une percée et +25% de dégâts. */
+  bounced() {
+    if (!this.bouncePierce) return;
+    this.pierce = (this.pierce || 0) + 1;
+    this.damage *= 1.25;
+    burst(this.x, this.y, '#7df3e1', 4);
   }
   draw() {
     drawProjectile(this);
@@ -399,6 +454,14 @@ class Player {
       burst(this.x, this.y, '#a8e4ff', 18);
       game.texts.push(new FloatText(this.x, this.y - 34, 'Bloqué', '#a8e4ff'));
       audio('block', { x: this.x });
+      // Rempart vengeur (Rempart + Élan) : la bulle éclate et relance l'élan.
+      if (this.vengeful) {
+        this.retaliate = [
+          ...(this.retaliate || []),
+          { damage: 45 * this.damageMul, r: 130, kind: 'vengeful', color: '#9fdcff', knock: 180 },
+        ];
+        this.momentumT = 2.5;
+      }
       return;
     }
     // L'armure retire des points à chaque coup, mais jamais plus de 60 % du coup.
@@ -413,7 +476,27 @@ class Player {
     burst(this.x, this.y, '#c33', 8);
     audio('hurt', { x: this.x });
     game.hitstop = Math.max(game.hitstop || 0, 0.05);
+    // Couronne d'épines : le coup reçu est renvoyé (200%) à tous les ennemis proches.
+    if (this.thorns)
+      this.retaliate = [
+        ...(this.retaliate || []),
+        { damage: d * 2, r: 160, kind: 'thorns', color: '#ff8fa0', knock: 90 },
+      ];
+    // Cœur insoumis : une fois par étage, le coup mortel laisse à 1 PV.
+    if (this.hp <= 0 && this.undying && this.undyingFloor !== game.floor) {
+      this.undyingFloor = game.floor;
+      this.hp = 1;
+      this.inv = 2;
+      this.retaliate = [
+        ...(this.retaliate || []),
+        { damage: 80 * this.damageMul, r: 170, kind: 'undying', color: '#ffd27a', knock: 280 },
+      ];
+      burst(this.x, this.y, '#ffd27a', 30);
+      spellNotice('CŒUR INSOUMIS · l’abîme te rend ton souffle');
+      audio('revive', { x: this.x });
+    }
     if (this.hp <= 0) {
+      this.retaliate = [];
       if (coop?.active) coopDown(this);
       else game.gameOver();
     }
@@ -472,9 +555,19 @@ class Player {
   }
   attack() {
     if (this.cool > 0 || game.paused || this.weapon.type === 'laser') return;
+    this.cool = this.weapon.base.rate / attackSpeed(this);
+    this.strike();
+    // Écho jumeau : une attaque sur quatre se répète un instant plus tard.
+    if (this.twin && (this.twinCount = (this.twinCount || 0) + 1) >= 4) {
+      this.twinCount = 0;
+      this.twinDelay = 0.11;
+    }
+  }
+  /** Le coup lui-même (sans cadence) : mêlée, onde tranchante ou projectiles. twin : répété. */
+  strike(twin = false) {
     const w = this.weapon.base,
       a = this.aim;
-    this.cool = w.rate / attackSpeed(this);
+    if (twin) burst(this.x + Math.cos(a) * 26, this.y + Math.sin(a) * 26, '#7df3e1', 8);
     this.attackAnimMax = w.kind === 'melee' ? Math.min(0.26, Math.max(0.11, w.rate * 0.48)) : 0.13;
     this.attackAnim = this.attackAnimMax;
     if (w.kind === 'melee') {
@@ -498,6 +591,7 @@ class Player {
         life: 0.18,
         max: 0.18,
         heavy: this.weapon.type === 'great' || this.weapon.type === 'axe',
+        twin,
       });
       if (this.echoBlade) {
         const dmg = this.damage(w.damage * this.weapon.bonus) * 0.6,
@@ -517,6 +611,7 @@ class Player {
         s.life = 0.42;
         s.pierce = 4;
         s.wave = true;
+        if (this.frostBlade) s.frostWave = true;
         game.projectiles.push(s);
       }
     } else {
@@ -539,6 +634,7 @@ class Player {
         );
         s.bounces = this.ricochet || 0;
         s.pierce = this.pierce || 0;
+        if (this.ricochetPierce) s.bouncePierce = true;
         game.projectiles.push(s);
       }
       if (w.kind === 'magic')
@@ -572,6 +668,7 @@ class Player {
     this.trailTimer = 0;
     burst(this.x, this.y, '#75d7ff', 14);
     audio('dash', { x: this.x });
+    if (this.stasis) stasisPulse(this);
   }
   draw() {
     drawPlayerFigure(this);
@@ -589,6 +686,29 @@ Player.prototype.swapWeapon = function (fromInventory = false) {
   saveRun();
   return true;
 };
+/** Temps suspendu : ralentit les créatures proches (2 s) et freine leurs tirs de 70%. */
+const STASIS = { r: 200, slow: 2, bossSlow: 1, shotMul: 0.3 };
+function stasisPulse(p) {
+  spellEffect({
+    type: 'shock',
+    kind: 'stasis',
+    x: p.x,
+    y: p.y,
+    r: STASIS.r,
+    color: '#7df3e1',
+    life: 0.6,
+  });
+  for (const e of game.enemies)
+    if (!e.dead && dist(p, e) < STASIS.r + e.r)
+      e.slowLeft = Math.max(e.slowLeft || 0, e instanceof Boss ? STASIS.bossSlow : STASIS.slow);
+  for (const s of game.projectiles)
+    if (s.owner !== 'player' && !s.stasis && s.life > 0 && dist(p, s) < STASIS.r) {
+      s.stasis = true;
+      s.vx *= STASIS.shotMul;
+      s.vy *= STASIS.shotMul;
+      s.life /= STASIS.shotMul;
+    }
+}
 function attackSource(p) {
   return {
     coopOwner: p.coopId,

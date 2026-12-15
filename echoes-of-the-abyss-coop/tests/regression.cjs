@@ -84,7 +84,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY}`,
 );
 
 let count = 0;
@@ -3196,5 +3196,299 @@ test('armor softens every blow but never removes more than 60 % of it', () => {
   const hp2 = p.hp;
   p.hit(1);
   assert.equal(p.hp, hp2 - 1, 'un coup fait toujours au moins 1');
+});
+// ---------- Étape 4 : échos liés et échos légendaires ----------
+const echoId = id => t.echoIndex(id);
+function echoArena(...ids) {
+  const g = meleeArena(),
+    p = g.player;
+  Object.assign(p, { damageMul: 1, crit: 0, lifesteal: 0, armor: 0, need: 1e9 });
+  for (const id of ids) t.applyUpgrade(p, echoId(id));
+  calm(g);
+  return { g, p };
+}
+const sturdy = { maxHp: 1e6, hp: 1e6 };
+test('saved runs keep their echoes: the 22 first echoes keep their place, new ones come after', () => {
+  const ids = [...t.UPGRADES.map(u => u[3]?.id)];
+  assert.deepEqual(
+    [...ids.slice(0, 22)],
+    [
+      ...Array.from({ length: 10 }, (_, i) => 'base' + i),
+      'frost',
+      'reaper',
+      'momentum',
+      'ricochet',
+      'pierce',
+      'ember',
+      'bulwark',
+      'orbs',
+      'arc',
+      'blade',
+      'dash2',
+      'nova',
+    ],
+  );
+  assert.equal(new Set(ids).size, ids.length, 'identifiants uniques');
+  const added = t.UPGRADES.slice(22).map(u => u[3]);
+  assert.equal(added.filter(m => m.req).length, 6, 'six échos liés');
+  assert.equal(added.filter(m => m.rank === 3).length, 4, 'quatre légendaires');
+  assert.equal(t.ECHO_RARITY[3].n, 'Légendaire');
+});
+test('a linked echo is only offered once both of its echoes are taken, then often, and once', () => {
+  const g = fresh(),
+    p = g.player;
+  for (const [i, u] of t.UPGRADES.entries())
+    if (u[3]?.req) {
+      assert.equal(t.upgradeAvailable(p, i), false, u[0] + ' verrouillé au départ');
+      for (const id of u[3].req) assert.ok(echoId(id) >= 0, u[0] + ' lie ' + id);
+    }
+  const link = echoId('frostblade');
+  t.applyUpgrade(p, echoId('blade'));
+  assert.equal(t.upgradeAvailable(p, link), false, 'un seul des deux échos ne suffit pas');
+  t.applyUpgrade(p, echoId('frost'));
+  assert.equal(t.upgradeAvailable(p, link), true);
+  let seen = 0;
+  for (let k = 0; k < 300; k++) if (t.rollUpgrades(p).includes(link)) seen++;
+  assert.ok(seen > 30, 'un écho lié débloqué sort souvent : ' + seen + ' fois sur 300');
+  t.applyUpgrade(p, link);
+  for (let k = 0; k < 100; k++) assert.ok(!t.rollUpgrades(p).includes(link), 'une seule fois');
+});
+test('legendary echoes are rare at level-ups, less rare at altars, and never offered twice', () => {
+  const g = fresh(),
+    p = g.player,
+    legends = t.UPGRADES.map((_, i) => i).filter(i => t.echoMeta(i).rank === 3);
+  const share = mode => {
+    const pool = t.UPGRADES.map((_, i) => i).filter(i => t.upgradeAvailable(p, i));
+    const w = i => t.echoWeight(i, mode),
+      total = pool.reduce((s, i) => s + w(i), 0);
+    return legends.reduce((s, i) => s + w(i), 0) / total;
+  };
+  const level = share('level'),
+    altar = share('altar');
+  assert.ok(level > 0.003 && level < 0.02, 'niveau : ' + level);
+  assert.ok(altar > level && altar < 0.05, 'autel : ' + altar);
+  t.applyUpgrade(p, legends[0]);
+  assert.equal(t.upgradeAvailable(p, legends[0]), false);
+});
+test('echo cards say which two echoes a link combines, and legendary cards stand out', () => {
+  const link = t.echoCard(echoId('stormorbs'), 'data-up="0"', null, 1);
+  assert.ok(link.includes('linked'));
+  assert.ok(link.includes('Lie Orbes gardiens + Arc statique'));
+  const legend = t.echoCard(echoId('twin'), '', null);
+  assert.ok(legend.includes('rank-3') && legend.includes('Légendaire'));
+});
+test('Givre tranchant: echo-blade waves always slow, and hit slowed foes 50% harder', () => {
+  const { g, p } = echoArena('blade', 'frost', 'frostblade');
+  p.weapon = new t.Weapon('sword');
+  p.aim = 0;
+  g.projectiles = [];
+  p.strike();
+  assert.ok(g.projectiles.find(s => s.wave)?.frostWave, 'l’onde porte le givre');
+  const e = creature(g, 'slime', 120, 0, sturdy),
+    wave = pid => {
+      const s = new t.Projectile(p.x + 30, p.y, 0, 560, 100, 'player');
+      Object.assign(s, { pierce: 4, wave: true, frostWave: true, pid });
+      g.projectiles = [s];
+      for (let i = 0; i < 20 && s.life > 0; i++) s.update(1 / 60);
+    };
+  const random = Math.random;
+  Math.random = () => 0.99; // le givre ordinaire ne prend pas : seul le lien ralentit
+  try {
+    wave(1);
+    assert.equal(e.hp, 1e6 - 100, 'première onde : dégâts normaux');
+    assert.ok(e.slowLeft > 1, 'puis la cible est ralentie');
+    wave(2);
+    assert.equal(e.hp, 1e6 - 250, 'deuxième onde sur cible ralentie : +50%');
+  } finally {
+    Math.random = random;
+  }
+});
+test('Braises gelées: the ember dash also slows, and frost takes twice as often on burning foes', () => {
+  const { g, p } = echoArena('ember', 'frost', 'frostember');
+  const e = creature(g, 'slime', 30, 0, sturdy);
+  Object.assign(p, { dashing: 0.16, dashId: 1, dashAngle: 0 });
+  t.echoTick(p, 1 / 60);
+  assert.ok(e.burnLeft > 0, 'brûlé par le sillage');
+  assert.ok(e.slowLeft >= 1.9, 'et ralenti 2 s');
+  p.dashing = 0;
+  const random = Math.random;
+  Math.random = () => 0.5; // au-dessus de 30 %, sous 60 %
+  try {
+    const cold = creature(g, 'slime', 300, 0, sturdy),
+      hot = creature(g, 'slime', -300, 0, sturdy);
+    t.applyBurn(hot, 1);
+    cold.hit(1, 0, 0, {});
+    hot.hit(1, 0, 0, {});
+    assert.ok(!(cold.slowLeft > 0), 'sans feu : 30 %');
+    assert.ok(hot.slowLeft > 0, 'en feu : 60 %');
+  } finally {
+    Math.random = random;
+  }
+});
+test('Orbes d’orage: each orb contact arcs to two nearby foes and overloads the burning', () => {
+  const { g, p } = echoArena('orbs', 'arc', 'stormorbs');
+  const target = creature(g, 'slime', 60, 0, sturdy),
+    a = creature(g, 'slime', 130, 45, sturdy),
+    b = creature(g, 'slime', 130, -45, sturdy),
+    far = creature(g, 'slime', -420, 0, sturdy);
+  t.applyBurn(a, 5);
+  for (let i = 0; i < 120; i++) t.echoTick(p, 1 / 60);
+  assert.ok(target.hp < 1e6, 'l’orbe touche');
+  assert.ok(a.hp < 1e6 && b.hp < 1e6, 'l’arc saute sur les deux voisins');
+  assert.ok(!(a.burnLeft > 0), 'le feu de la cible voisine est consumé en surcharge');
+  assert.equal(far.hp, 1e6);
+});
+test('Ricochet perçant: each bounce adds a pierce and 25% damage', () => {
+  const { g, p } = echoArena('ricochet', 'pierce', 'bouncepierce');
+  p.weapon = new t.Weapon('bow');
+  p.aim = 0;
+  g.projectiles = [];
+  p.strike();
+  assert.ok(g.projectiles.every(s => s.bouncePierce && s.bounces === 1 && s.pierce === 1));
+  const s = new t.Projectile(1150, 300, 0, 600, 20, 'player');
+  Object.assign(s, { bounces: 1, pierce: 0, bouncePierce: true });
+  for (let i = 0; i < 30 && s.bounces > 0; i++) s.update(1 / 60);
+  assert.equal(s.bounces, 0, 'a rebondi');
+  assert.equal(s.pierce, 1);
+  assert.equal(s.damage, 25);
+  assert.ok(s.vx < 0, 'repart dans l’autre sens');
+});
+test('Moisson funèbre: a wider nova that heals for every foe it touches', () => {
+  const { g, p } = echoArena('reaper', 'nova', 'harvest');
+  p.maxHp = 200;
+  p.hp = 50;
+  const victim = creature(g, 'slime', 200, 0, { maxHp: 1, hp: 1 }),
+    edge = creature(g, 'slime', 200 + 112, 0, sturdy); // hors de la nova normale (90 + 14)
+  victim.hit(10, 0, 0, {});
+  assert.ok(victim.dead);
+  assert.ok(edge.hp < 1e6, 'la nova élargie atteint le bord');
+  assert.ok(Math.abs(p.hp - 56) < 1e-6, 'Faucheur 2 % + Moisson 1 % : ' + p.hp);
+});
+test('Rempart vengeur: a blocked blow bursts the bubble and relaunches momentum, a frame later', () => {
+  const { g, p } = echoArena('bulwark', 'momentum', 'vengeful');
+  const near = creature(g, 'slime', 100, 0, sturdy),
+    far = creature(g, 'slime', 320, 0, sturdy);
+  p.shield = true;
+  const hp = p.hp;
+  p.hit(30);
+  assert.equal(p.hp, hp, 'bloqué');
+  assert.equal(near.hp, 1e6, 'rien pendant le coup reçu');
+  assert.ok(p.momentumT > 2, 'élan relancé');
+  t.echoTick(p, 1 / 60);
+  assert.equal(near.hp, 1e6 - 45);
+  assert.equal(far.hp, 1e6);
+});
+test('Cœur insoumis: once per floor, a deadly blow leaves 1 HP, then a shockwave', () => {
+  const { g, p } = echoArena('undying');
+  p.maxHp = 100;
+  p.hp = 10;
+  const near = creature(g, 'slime', 100, 0, sturdy);
+  p.hit(500);
+  assert.equal(p.hp, 1, 'sauvé');
+  assert.ok(p.inv >= 2 - 1e-9 && !g.paused, 'invulnérable 2 s, la partie continue');
+  t.echoTick(p, 1 / 60);
+  assert.equal(near.hp, 1e6 - 80, 'onde de 80');
+  g.floor++;
+  calm(g);
+  p.hit(500);
+  assert.equal(p.hp, 1, 'de nouveau à l’étage suivant');
+  calm(g);
+  p.hit(500);
+  assert.ok(p.hp <= 0 && g.paused, 'pas deux fois sur le même étage');
+});
+test('Écho jumeau: one attack in four strikes a second time, for free', () => {
+  const { g, p } = echoArena('twin');
+  p.weapon = new t.Weapon('sword');
+  let strikes = 0;
+  const strike = p.strike;
+  p.strike = function (twin) {
+    strikes++;
+    return strike.call(this, twin);
+  };
+  g.slashes = [];
+  for (let i = 0; i < 8; i++) {
+    p.cool = 0;
+    p.attack();
+    for (let f = 0; f < 10; f++) t.echoTick(p, 1 / 60);
+  }
+  assert.equal(strikes, 10, '8 attaques, 2 répétées');
+  assert.equal(g.slashes.filter(s => s.twin).length, 2);
+});
+test('Couronne d’épines: blows taken return twice over to nearby foes, never mid-attack', () => {
+  const { g, p } = echoArena('thorns');
+  const near = creature(g, 'slime', 120, 0, sturdy),
+    far = creature(g, 'slime', 400, 0, sturdy);
+  p.hit(20);
+  assert.equal(near.hp, 1e6, 'pas pendant le coup');
+  t.echoTick(p, 1 / 60);
+  assert.equal(near.hp, 1e6 - 40, '200 % du coup reçu');
+  assert.equal(far.hp, 1e6);
+  // Une créature fragile qui frappe ne meurt pas au milieu de sa propre attaque.
+  g.enemies = [];
+  calm(g);
+  const e = brute(g, 'skeleton', { maxHp: 5, hp: 5 }),
+    hp = p.hp;
+  let n = 0;
+  while (p.hp === hp && n++ < 200) e.update(1 / 60);
+  assert.ok(p.hp < hp, 'le squelette a frappé');
+  assert.ok(!e.dead, 'encore debout à la fin de son coup');
+  t.echoTick(p, 1 / 60);
+  assert.ok(e.dead, 'les épines le terrassent à l’image suivante');
+});
+test('Temps suspendu: the dash slows nearby foes for 2 s and brakes their shots by 70%', () => {
+  const { g, p } = echoArena('stasis');
+  const near = creature(g, 'slime', 150, 0, sturdy),
+    far = creature(g, 'slime', 500, 0, sturdy),
+    shot = new t.Projectile(p.x + 100, p.y, Math.PI, 300, 5, 'enemy'),
+    mine = new t.Projectile(p.x + 50, p.y, 0, 600, 5, 'player');
+  g.projectiles = [shot, mine];
+  p.dashCd = 0;
+  p.dash();
+  assert.ok(near.slowLeft >= t.STASIS.slow, 'proche : ralenti');
+  assert.ok(!(far.slowLeft > 0), 'loin : intact');
+  assert.ok(Math.abs(Math.hypot(shot.vx, shot.vy) - 90) < 1e-6, 'tir ennemi freiné');
+  assert.equal(Math.hypot(mine.vx, mine.vy), 600, 'tes tirs gardent leur vitesse');
+  p.dashCd = 0;
+  p.dashing = 0;
+  p.dash();
+  assert.ok(Math.abs(Math.hypot(shot.vx, shot.vy) - 90) < 1e-6, 'un tir n’est freiné qu’une fois');
+});
+test('coop: new echo state travels as plain data, and each riposte is credited to its owner', () => {
+  const g = coopFixture(),
+    [p0, p1] = g.coopPlayers;
+  try {
+    for (const id of ['undying', 'twin', 'thorns', 'stasis']) t.applyUpgrade(p1, echoId(id));
+    p1.retaliate = [{ damage: 5, r: 120, kind: 'thorns', color: '#ff8fa0' }];
+    const data = JSON.parse(JSON.stringify(t.coopStateData()));
+    assert.equal(data.players[1].thorns, 1);
+    assert.equal(data.players[1].retaliate.length, 1);
+    p0.lifesteal = 0;
+    p1.lifesteal = 1;
+    p1.maxHp = 100;
+    p1.hp = 50;
+    const e = new t.Enemy('slime', p1.x + 60, p1.y);
+    Object.assign(e, { spawn: 0 }, sturdy);
+    g.enemies = [e];
+    t.echoTick(p1, 1 / 60);
+    assert.equal(e.hp, 1e6 - 5);
+    assert.equal(p1.hp, 55, 'le vol de vie revient au joueur qui riposte');
+  } finally {
+    t.coop = null;
+  }
+});
+test('echo shockwaves and repeated slashes draw without errors', () => {
+  const g = meleeArena();
+  g.spellEffects = ['thorns', 'stasis', 'undying', 'vengeful'].map(kind => ({
+    type: 'shock',
+    kind,
+    x: 300,
+    y: 300,
+    r: 150,
+    color: '#7df3e1',
+    life: 0.2,
+    max: 0.45,
+  }));
+  t.drawSpellEffects();
+  t.drawSlash({ x: 300, y: 300, a: 0, range: 70, arc: 1.7, life: 0.1, max: 0.18, twin: true });
 });
 console.log(`${count} regression checks passed.`);

@@ -794,6 +794,44 @@ kbd {
 .echo-card.rank-2 {
   box-shadow: inset 0 0 40px color-mix(in srgb, var(--rar) 18%, transparent);
 }
+/* Écho lié : les deux échos qu'il combine, en petit sous son nom. */
+.echo-card .echo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 12px var(--ui);
+  color: color-mix(in srgb, var(--rar) 70%, #f3eadb);
+}
+.echo-card .echo-link img {
+  width: 18px;
+  height: 18px;
+  filter: none;
+  opacity: 0.85;
+}
+.echo-card.linked {
+  border-top-style: double;
+  border-top-width: 5px;
+}
+/* Écho légendaire : cadre d'ambre qui respire lentement. */
+.echo-card.rank-3 {
+  border-color: color-mix(in srgb, var(--rar) 75%, transparent);
+  box-shadow:
+    inset 0 0 48px color-mix(in srgb, var(--rar) 22%, transparent),
+    0 0 18px color-mix(in srgb, var(--rar) 30%, transparent);
+  animation: legend-glow 2.4s ease-in-out infinite;
+}
+@keyframes legend-glow {
+  50% {
+    box-shadow:
+      inset 0 0 60px color-mix(in srgb, var(--rar) 32%, transparent),
+      0 0 30px color-mix(in srgb, var(--rar) 45%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .echo-card.rank-3 {
+    animation: none;
+  }
+}
 .reroll {
   width: auto;
   margin: 16px auto 0;

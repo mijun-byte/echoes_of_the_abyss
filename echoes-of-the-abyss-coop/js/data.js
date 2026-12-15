@@ -431,6 +431,7 @@ const ECHO_RARITY = [
   { n: 'Commun', c: '#b9c6cc' },
   { n: 'Rare', c: '#62b8ff' },
   { n: 'Épique', c: '#c48bff' },
+  { n: 'Légendaire', c: '#ffb33f' },
 ];
 [
   'battle-axe',
@@ -523,24 +524,129 @@ UPGRADES.push(
     { id: 'nova', rank: 2, max: 1, icon: 'fireball', tag: 'Zone' },
   ],
 );
+// Étape 4 : échos liés (ils exigent deux échos précis et en combinent les effets)
+// et échos légendaires (rares, ils changent la façon de jouer). Toujours ajoutés en fin de
+// liste : une expédition sauvegardée retient ses échos par leur position.
+UPGRADES.push(
+  [
+    'Givre tranchant',
+    'Tes ondes tranchantes ralentissent toujours, et infligent +50% aux ennemis ralentis.',
+    p => (p.frostBlade = 1),
+    {
+      id: 'frostblade',
+      rank: 2,
+      max: 1,
+      icon: 'crystal-cluster',
+      tag: 'Lien',
+      req: ['blade', 'frost'],
+    },
+  ],
+  [
+    'Braises gelées',
+    'Ton sillage de braises ralentit aussi les ennemis traversés pendant 2 s, et le givre prend deux fois plus souvent sur un ennemi en feu.',
+    p => (p.frostEmber = 1),
+    { id: 'frostember', rank: 2, max: 1, icon: 'flame', tag: 'Lien', req: ['ember', 'frost'] },
+  ],
+  [
+    'Orbes d’orage',
+    'Chaque contact d’un orbe gardien lance un arc statique sur 2 ennemis proches, qui surcharge les ennemis en feu.',
+    p => (p.stormOrbs = 1),
+    { id: 'stormorbs', rank: 2, max: 1, icon: 'lightning-trio', tag: 'Lien', req: ['orbs', 'arc'] },
+  ],
+  [
+    'Ricochet perçant',
+    'À chaque rebond, tes projectiles gagnent une percée et +25% de dégâts.',
+    p => (p.ricochetPierce = 1),
+    {
+      id: 'bouncepierce',
+      rank: 2,
+      max: 1,
+      icon: 'ray-gun',
+      tag: 'Lien',
+      req: ['ricochet', 'pierce'],
+    },
+  ],
+  [
+    'Moisson funèbre',
+    'La Nova funèbre est 30% plus large, et chaque ennemi qu’elle touche te rend 1% de tes PV maximum.',
+    p => (p.harvest = 1),
+    {
+      id: 'harvest',
+      rank: 2,
+      max: 1,
+      icon: 'skull-crossed-bones',
+      tag: 'Lien',
+      req: ['reaper', 'nova'],
+    },
+  ],
+  [
+    'Rempart vengeur',
+    'Quand ta bulle bloque un coup, elle éclate : 45 dégâts autour de toi, et Élan se déclenche.',
+    p => (p.vengeful = 1),
+    {
+      id: 'vengeful',
+      rank: 2,
+      max: 1,
+      icon: 'round-shield',
+      tag: 'Lien',
+      req: ['bulwark', 'momentum'],
+    },
+  ],
+  [
+    'Cœur insoumis',
+    'Une fois par étage, un coup mortel te laisse à 1 PV : 2 s d’invulnérabilité, et une onde de 80 dégâts repousse tout autour.',
+    p => (p.undying = 1),
+    { id: 'undying', rank: 3, max: 1, icon: 'bleeding-heart', tag: 'Survie' },
+  ],
+  [
+    'Écho jumeau',
+    'Une attaque sur quatre se répète aussitôt, gratuitement (sauf le laser).',
+    p => (p.twin = 1),
+    { id: 'twin', rank: 3, max: 1, icon: 'big-diamond-ring', tag: 'Rythme' },
+  ],
+  [
+    'Couronne d’épines',
+    'Chaque coup reçu renvoie 200% de ses dégâts à tous les ennemis à moins de 160 de distance.',
+    p => (p.thorns = 1),
+    { id: 'thorns', rank: 3, max: 1, icon: 'crown', tag: 'Riposte' },
+  ],
+  [
+    'Temps suspendu',
+    'Ton dash fige le temps alentour : les ennemis proches sont ralentis 2 s et leurs tirs perdent 70% de leur vitesse.',
+    p => (p.stasis = 1),
+    { id: 'stasis', rank: 3, max: 1, icon: 'whirlwind', tag: 'Temps' },
+  ],
+);
 function echoMeta(i) {
   return UPGRADES[i]?.[3] || { rank: 0, icon: 'crystal-cluster', tag: '' };
+}
+function echoIndex(id) {
+  return UPGRADES.findIndex(u => u[3]?.id === id);
 }
 function echoCount(p, i) {
   return (p.echoes || []).filter(n => n === i).length;
 }
+/** Un écho est proposable s'il n'est pas au maximum, et (écho lié) si ses deux échos sont pris. */
 function upgradeAvailable(p, i) {
   const m = echoMeta(i);
-  return !m.max || echoCount(p, i) < m.max;
+  if (m.max && echoCount(p, i) >= m.max) return false;
+  return !m.req || m.req.every(id => echoCount(p, echoIndex(id)) > 0);
+}
+/** Poids d'un écho au tirage : commun, rare, épique, légendaire ; un écho lié débloqué sort souvent. */
+const ECHO_WEIGHTS = { level: [58, 32, 10, 1.5], altar: [0, 72, 28, 4] };
+const LINKED_WEIGHT = { level: 60, altar: 90 };
+function echoWeight(i, mode = 'level') {
+  const m = echoMeta(i);
+  if (m.req) return LINKED_WEIGHT[mode === 'altar' ? 'altar' : 'level'];
+  return (mode === 'altar' ? ECHO_WEIGHTS.altar : ECHO_WEIGHTS.level)[m.rank] || 0;
 }
 function rollUpgrades(p, count = 3, mode = 'level') {
-  const weights = mode === 'altar' ? [0, 72, 28] : [58, 32, 10],
-    pool = UPGRADES.map((_, i) => i).filter(
-      i => upgradeAvailable(p, i) && weights[echoMeta(i).rank] > 0,
+  const pool = UPGRADES.map((_, i) => i).filter(
+      i => upgradeAvailable(p, i) && echoWeight(i, mode) > 0,
     ),
     picks = [];
   while (picks.length < count && pool.length) {
-    const w = pool.map(i => weights[echoMeta(i).rank]);
+    const w = pool.map(i => echoWeight(i, mode));
     let r = Math.random() * w.reduce((a, b) => a + b, 0),
       k = 0;
     while (k < pool.length - 1 && (r -= w[k]) > 0) k++;

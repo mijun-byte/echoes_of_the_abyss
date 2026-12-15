@@ -1,10 +1,16 @@
 /* Echoes of the Abyss — Interface en jeu : HUD, barres de sorts et pouvoirs, fenêtres modales. */
 'use strict';
+/** Ligne « Lie A + B » d'un écho lié, avec les icônes des deux échos qu'il combine. */
+function echoLink(m) {
+  if (!m.req) return '';
+  const parts = m.req.map(id => UPGRADES[echoIndex(id)]).filter(Boolean);
+  return `<span class="echo-link">${parts.map(u => `<img src="assets/icons/${u[3].icon}.svg" alt="">`).join('')}Lie ${parts.map(u => u[0]).join(' + ')}</span>`;
+}
 function echoCard(i, attr, p, hotkey) {
   const u = UPGRADES[i],
     m = echoMeta(i),
     n = p ? echoCount(p, i) : 0;
-  return `<button ${attr} class="echo-card rank-${m.rank}" style="--rar:${ECHO_RARITY[m.rank].c}">${hotkey ? `<kbd class="echo-key" aria-hidden="true">${hotkey}</kbd>` : ''}<img src="assets/icons/${m.icon}.svg" alt=""><span class="echo-rarity">${ECHO_RARITY[m.rank].n}${m.tag ? ' · ' + m.tag : ''}</span><b>${u[0]}</b><small>${u[1]}</small>${n ? `<span class="echo-rank">Rang ${n + 1}</span>` : ''}</button>`;
+  return `<button ${attr} class="echo-card rank-${m.rank}${m.req ? ' linked' : ''}" style="--rar:${ECHO_RARITY[m.rank].c}">${hotkey ? `<kbd class="echo-key" aria-hidden="true">${hotkey}</kbd>` : ''}<img src="assets/icons/${m.icon}.svg" alt=""><span class="echo-rarity">${ECHO_RARITY[m.rank].n}${m.tag ? ' · ' + m.tag : ''}</span><b>${u[0]}</b>${echoLink(m)}<small>${u[1]}</small>${n ? `<span class="echo-rank">Rang ${n + 1}</span>` : ''}</button>`;
 }
 /** Ce qui a vaincu le joueur et les dégâts subis par source, du plus au moins dangereux. */
 function deathRecap(g) {

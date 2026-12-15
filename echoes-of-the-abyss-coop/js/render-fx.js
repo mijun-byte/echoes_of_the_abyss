@@ -99,15 +99,69 @@ function drawSlash(s) {
   }
   X.closePath();
   X.globalAlpha = k;
-  X.fillStyle = s.heavy ? '#ffd08a' : '#e6f7ff';
+  // Coup répété par l'Écho jumeau : même arc, teinté d'écume.
+  X.fillStyle = s.twin ? '#bff9ef' : s.heavy ? '#ffd08a' : '#e6f7ff';
   X.fill();
-  X.globalAlpha = k * 0.4;
-  X.lineWidth = 2;
-  X.strokeStyle = s.heavy ? '#ff9a4a' : '#8fe8ff';
+  X.globalAlpha = k * (s.twin ? 0.75 : 0.4);
+  X.lineWidth = s.twin ? 3 : 2;
+  X.strokeStyle = s.twin ? '#7df3e1' : s.heavy ? '#ff9a4a' : '#8fe8ff';
   X.beginPath();
   X.arc(0, 0, R + 9, a0, a1);
   X.stroke();
   X.restore();
+}
+/**
+ * Ondes des échos (type 'shock') : riposte d'épines, éclat du rempart, souffle du Cœur insoumis,
+ * cadran du Temps suspendu. Un anneau qui s'ouvre, avec un motif propre à chaque écho.
+ */
+const ECHO_SHOCKS = {
+  thorns(fx, R, k) {
+    // Épines : douze pointes qui jaillissent de l'anneau.
+    X.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12 + fx.x * 0.01;
+      X.moveTo(fx.x + Math.cos(a - 0.08) * R * 0.78, fx.y + Math.sin(a - 0.08) * R * 0.78);
+      X.lineTo(
+        fx.x + Math.cos(a) * R * (1.05 + 0.1 * k),
+        fx.y + Math.sin(a) * R * (1.05 + 0.1 * k),
+      );
+      X.lineTo(fx.x + Math.cos(a + 0.08) * R * 0.78, fx.y + Math.sin(a + 0.08) * R * 0.78);
+    }
+    X.fill();
+  },
+  stasis(fx, R, k) {
+    // Cadran : douze graduations et une aiguille figée.
+    X.lineWidth = 2;
+    X.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12;
+      X.moveTo(fx.x + Math.cos(a) * R * 0.86, fx.y + Math.sin(a) * R * 0.86);
+      X.lineTo(fx.x + Math.cos(a) * R * 0.97, fx.y + Math.sin(a) * R * 0.97);
+    }
+    X.moveTo(fx.x, fx.y);
+    X.lineTo(fx.x + R * 0.55 * Math.cos(-1.1), fx.y + R * 0.55 * Math.sin(-1.1));
+    X.stroke();
+  },
+  undying(fx, R, k) {
+    X.globalAlpha = k * 0.35;
+    X.beginPath();
+    X.arc(fx.x, fx.y, R * 0.7, 0, Math.PI * 2);
+    X.fill();
+  },
+};
+function drawEchoShock(fx, k, progress) {
+  const R = fx.r * (0.3 + 0.7 * Math.sqrt(progress));
+  X.globalCompositeOperation = 'lighter';
+  X.globalAlpha = k * 0.5;
+  const s = R * 1.2;
+  X.drawImage(glowSprite(fx.color), fx.x - s, fx.y - s, s * 2, s * 2);
+  X.globalAlpha = k;
+  X.strokeStyle = X.fillStyle = fx.color;
+  X.lineWidth = 3 + 4 * k;
+  X.beginPath();
+  X.arc(fx.x, fx.y, R, 0, Math.PI * 2);
+  X.stroke();
+  ECHO_SHOCKS[fx.kind]?.(fx, R, k);
 }
 function drawSpellEffects() {
   X.save();
@@ -188,6 +242,8 @@ function drawSpellEffects() {
         X.closePath();
         X.fill();
       }
+    } else if (fx.type === 'shock') {
+      drawEchoShock(fx, k, progress);
     } else if (GUARDIAN_EFFECTS[fx.type]) {
       GUARDIAN_EFFECTS[fx.type](fx, k);
     } else {
