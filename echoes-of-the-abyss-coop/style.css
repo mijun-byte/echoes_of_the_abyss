@@ -1136,6 +1136,11 @@ table.runs i {
 .options-list label {
   font-size: 15px;
 }
+/* Les réglages hors son, dans un bloc : à droite du son sur un téléphone à l'horizontale. */
+.options-more {
+  display: grid;
+  gap: 12px;
+}
 .options-list input[type='checkbox'] {
   accent-color: var(--foam);
 }
@@ -3026,5 +3031,65 @@ button.btn-link:hover {
   .rotate-phone {
     animation: none;
     transform: rotate(-90deg);
+  }
+}
+
+/* Options sur un téléphone à l'horizontale : le son à gauche, les autres réglages à droite et
+   les trois boutons sur une ligne, pour que toute la fenêtre tienne sans défiler. */
+@media (max-height: 500px) and (min-width: 640px) {
+  #modalCard:has(> .options-list) {
+    padding-block: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: center;
+  }
+  #modalCard:has(> .options-list) > :not(.custom-actions, #saveOpt) {
+    grid-column: 1 / -1;
+  }
+  #modalCard:has(> .options-list) > .custom-actions {
+    margin-top: 0;
+  }
+  #modalCard:has(> .options-list) > .custom-actions button {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .options-list {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    max-width: none;
+    margin: 4px 0 8px;
+  }
+  .sound-options {
+    gap: 4px;
+    margin: 0;
+    padding: 2px 10px 2px;
+  }
+  .sound-options legend {
+    font-size: 16px;
+  }
+  .volume-row {
+    grid-template-columns: minmax(96px, 118px) 1fr 38px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .card .option-note {
+    margin: 2px 0;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .options-more {
+    gap: 7px;
+  }
+  .options-list label {
+    font-size: 13px;
+  }
+  .options-list select {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  .touch-option {
+    gap: 3px;
   }
 }

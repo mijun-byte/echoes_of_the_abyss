@@ -132,6 +132,14 @@ const hurt = (page, d) =>
     await tap('[data-touch=pause]');
     await tap('[data-p=options]');
     assert.equal(await page.locator('#rumbleOpt').isChecked(), true, 'vibrations proposées');
+    const card = await page.evaluate(() => {
+      const c = document.querySelector('#modalCard'),
+        b = document.querySelector('#saveOpt').getBoundingClientRect();
+      return { sh: c.scrollHeight, ch: c.clientHeight, bottom: b.bottom, vh: innerHeight };
+    });
+    assert.ok(card.sh <= card.ch + 1, `options sans défilement (${card.sh} / ${card.ch})`);
+    assert.ok(card.bottom <= card.vh, 'bouton Enregistrer visible');
+    await shot('telephone-options');
     await tap('#rumbleOpt');
     await tap('#saveOpt');
     await page.waitForFunction(() => !__test.game.paused);
