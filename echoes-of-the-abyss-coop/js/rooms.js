@@ -74,6 +74,11 @@ function makeAltars(p, kind) {
 /** PV des créatures en coop, par rapport au solo. */
 const COOP_FOE_HP = 1.65;
 /** Fait apparaître n créatures de l'étage dans la salle r (la première est une élite si eliteFirst). */
+/** Donne un affixe à une élite (« rapide » la rend aussi plus vive). */
+function giveAffix(e, id) {
+  e.affix = id;
+  if (id === 'swift') e.speed *= 1.4;
+}
 function spawnFoes(g, r, n, eliteFirst = false) {
   const f = g.floor;
   n = Math.max(Math.min(n, 2), Math.round(n * dungeonSize(g.size).foes));
@@ -93,10 +98,8 @@ function spawnFoes(g, r, n, eliteFirst = false) {
         pos.y,
         (eliteFirst && i === 0) || Math.random() < eliteChance,
       );
-    if (e.elite && (g.pacts?.includes('elites') || Math.random() < 0.5)) {
-      e.affix = pick(AFFIXES).id;
-      if (e.affix === 'swift') e.speed *= 1.4;
-    }
+    if (e.elite && (g.pacts?.includes('elites') || Math.random() < 0.5))
+      giveAffix(e, pick(AFFIXES).id);
     // En coop, les créatures ont plus de PV (celles des vagues d'épreuve aussi).
     if (coop?.active && g.coopPlayers) {
       e.maxHp *= COOP_FOE_HP;
