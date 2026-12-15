@@ -2,7 +2,17 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : l’arène d’entraînement
+## Dernière mise à jour : le carnet de l’expédition du jour
+
+L’expédition du jour garde maintenant un **carnet** : chaque jour joué y laisse son meilleur score, son nombre de tentatives et l’étage atteint.
+
+- **Ta série** : le nombre de jours joués à la suite. Elle tient jusqu’au lendemain : si tu as joué hier, joue aujourd’hui pour la prolonger. Ta meilleure série est gardée.
+- **Les 14 derniers jours** : un carré par jour, ambré si tu as joué, plus lumineux pour ton meilleur score ; aujourd’hui est entouré. Passe dessus (ou écoute un lecteur d’écran) pour connaître le score, l’étage et les tentatives.
+- **À la fin d’une expédition du jour**, un badge annonce « 4ᵉ jour de suite » à partir de deux jours, et au menu, la ligne sous « Expédition du jour » rappelle ta série.
+
+Le carnet garde les 366 derniers jours joués, et toute ta série en cours, même plus longue. Il tient dans deux nouveaux champs facultatifs du profil, vides par défaut : les anciennes sauvegardes marchent telles quelles, et le jour déjà joué avant la mise à jour entre dans le carnet. Les expéditions coop, même sur la carte du jour, ne comptent pas. Rien à redéployer sur Render.
+
+## Mise à jour : l’arène d’entraînement
 
 Dans le bestiaire (menu « Chroniques et profil », onglet Bestiaire), chaque fiche déjà découverte a maintenant un bouton **Affronter dans l’arène**. On y affronte une créature ou un gardien dans le décor de son biome, mais avec sa force du premier étage : de quoi apprendre ses attaques sans rien risquer.
 
@@ -473,7 +483,7 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**226 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **17 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, jusqu’à l’écran de fin de chacun, les parties du robot joueur, le jeu gardé sur l’appareil puis ouvert sans réseau, le bestiaire illustré, le filet de sécurité, le partage d’une expédition et l’arène d’entraînement.
+**230 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **18 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, jusqu’à l’écran de fin de chacun, les parties du robot joueur, le jeu gardé sur l’appareil puis ouvert sans réseau, le bestiaire illustré, le filet de sécurité, le partage d’une expédition, l’arène d’entraînement et le carnet de l’expédition du jour.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
@@ -498,6 +508,8 @@ Pour le partage (`tests/share-browser.cjs`) : le texte résume l’expédition (
 Pour la fin d’expédition coop : chaque joueur voit le résumé, sa part du butin et ses propres nouvelles fiches, une seule fois comptées même si la fin arrive plusieurs fois ; si vous tombez ensemble, l’or perdu ; si le stockage est indisponible, rien n’est annoncé ni partagé avant « Réessayer ». Dans la vraie partie à deux navigateurs, l’hôte et l’invité ont chacun leur résumé et leur fiche du gardien vaincu, et l’invité partage le texte d’une expédition à deux, avec le lien du jeu.
 
 Pour l’arène (`tests/arena-browser.cjs`) : seules les fiches déjà vaincues ont le bouton ; une arène inconnue, pas encore gagnée ou demandée en coop est refusée. La créature a la force du premier étage dans le décor de son biome, et chaque créature du jeu peut s’y entraîner, élite et affixe compris. Les vagues grossissent (1, 2, 3, puis 3), avec une élite dès la 4e et un affixe dès la 6e. Rien n’est gagné (or, objets, expérience, défis), la sauvegarde de l’expédition reste identique au caractère près et seul le record change dans le profil. Le duel garde le temps le plus court, montre les PV restants du gardien en cas de défaite et n’ouvre aucun portail. Dans un vrai navigateur : vagues, pause, fin, retour au bestiaire avec le record, duel gagné, puis « Continuer » reprend l’expédition d’avant ; sur téléphone, le bouton se touche et l’arène tient à l’écran.
+
+Pour le carnet de l’expédition du jour (`tests/daily-browser.cjs`) : les jours se comptent au calendrier (changements de mois et d’année, années bissextiles, heure d’été) et une date impossible est refusée. Chaque jour garde son meilleur résultat et toutes ses tentatives. La série grandit d’un jour à la fois, tient jusqu’au lendemain puis se perd ; elle n’est annoncée qu’à la première tentative du jour, à partir de deux jours, à la mort comme à l’encaissement. Une ancienne sauvegarde garde son jour, des données abîmées sont ignorées, une série de plus de 366 jours reste entière et la meilleure série est comptée avant que les vieux jours ne s’effacent. Dans un vrai navigateur : la série attend au menu, l’expédition du jour la prolonge, tout reste après un rechargement ; sur téléphone, les quatorze jours tiennent dans la fenêtre. Les captures de référence sont maintenant identiques d’un passage à l’autre : la lueur des échos légendaires est figée au milieu de son cycle.
 
 Pour la coop : la différence d’état est comparée à l’état complet sur des centaines de cas tirés au hasard et sur une vraie partie (l’invité reconstruit exactement l’état de l’hôte) ; une différence abîmée ou hostile est refusée sans rien casser ; le mouvement anticipé suit au millième près celui de l’hôte, dash, murs et rochers compris ; un ancien partenaire reçoit toujours l’état complet. Avec deux vrais navigateurs et un vrai serveur : discussion dans le salon et en jeu (le texte n’est jamais lu comme du HTML), retrait puis retour de l’invité, 250 ms de retard simulé, coupure de l’invité (première tentative ratée, la suivante réussit), coupure de l’hôte, puis toute la suite d’une partie coop (butin, combat, réanimation, gardien, encaissement). Le serveur a 9 tests : jeton secret, discussion, retrait, reprise à temps ou trop tard, ancienne connexion remplacée, anciens clients inchangés.
 
@@ -527,6 +539,7 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/codex.js` | Bestiaire illustré : fiches, portraits, conseils (`CODEX_TIPS`, `GUARDIAN_TIPS`) |
 | `js/share.js` | Partager une expédition : texte, feuille de partage ou copie, lien `?jour` |
 | `js/arena.js` | L’arène d’entraînement : vagues, duel chronométré, records (`ARENA`) |
+| `js/daily.js` | Carnet de l’expédition du jour : jours joués, séries (`DAILY_LOG`) |
 | `js/render-world.js` | Décor, vitraux, éclairage (calculé au quart de la taille), atmosphère, mini-carte, taille des textes dessinés |
 | `js/render-creatures.js` | `CREATURE_ART`, accessoires, armes tenues |
 | `js/render-looks.js` | Le personnage : silhouettes, tenues, vue qui pivote |
@@ -560,9 +573,9 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 226 contrôles de logique, sans dépendance.
+- `npm run test:logic` : seulement les 230 contrôles de logique, sans dépendance.
 - `ABYSS_AUTOPLAY_FLOORS=20 node tests/autoplay-browser.cjs` : une longue partie du robot joueur (20 étages, puis 10 grands étages avec six pactes), environ dix minutes. `ABYSS_AUTOPLAY_SEED=3` (ou un autre nombre) change le tirage.
-- `npm run screenshots` : 36 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil, discussion du salon, fiches du bestiaire, filet de sécurité, fin d’expédition coop et arène).
+- `npm run screenshots` : 37 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil, discussion du salon, fiches du bestiaire, filet de sécurité, fin d’expédition coop, arène et carnet du jour).
 - `npm run format` : remet en forme le code avec Prettier.
 
 **Ajouter une action au clavier.** Dans `js/controls.js`, ajoute une ligne à `CONTROL_ACTIONS` : identifiant, nom affiché, touche « canonique » et touches par défaut. Le jeu lit toujours `keys[touche canonique]` : les touches choisies par le joueur (et la manette) sont traduites vers elle, ce qui ne change rien pour la coop. `keyName('identifiant')` donne le nom de la touche à afficher.
