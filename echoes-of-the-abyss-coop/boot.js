@@ -42,7 +42,7 @@
   ];
   let status = document.getElementById('bootStatus');
   try {
-    let version = '20261228-chasse';
+    let version = '20261229-fluide';
     if (location.protocol !== 'file:') {
       const response = await fetch('build.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('manifest');
