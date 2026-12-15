@@ -597,6 +597,19 @@ const server = createGameServer(
     });
     await shot('33-bestiaire-fiches');
 
+    // Filet de sécurité : le panneau affiché quand une erreur se répète en pleine partie
+    // (erreur simulée sans la lancer, pour que la page reste sans erreur).
+    await page.evaluate(() => {
+      startGame();
+      saveRun();
+    });
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      safetyNote(new Error("Cannot read properties of undefined (reading 'x')"), 'partie', false);
+      safetyStop();
+    });
+    await shot('34-filet-de-securite');
+
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
       `${shots.length} captures enregistrées dans ${path.relative(ROOT, outDir) || '.'}/`,
