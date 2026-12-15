@@ -2,7 +2,19 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : le jeu marche sans réseau
+## Dernière mise à jour : un bestiaire illustré
+
+Dans **Chroniques et profil**, un troisième onglet, **Bestiaire**, réunit les 17 créatures et les 6 gardiens de l’abîme, rangés par biome.
+
+- **Chaque créature vaincue a sa fiche** : son portrait (le dessin du jeu lui-même), ton nombre de victoires, sa robustesse, sa vitesse et ses dégâts (de 1 à 5 points), et un conseil pour l’affronter. Par exemple, pour la Sentinelle : « Annonce sa charge par un couloir rubis, puis fonce en ligne droite. Sors du couloir. »
+- **Les autres restent des silhouettes**, au nom secret : il faut une première victoire pour ouvrir leur fiche.
+- **Les gardiens** ont aussi la leur : leur biome, les étages où ils attendent, le nom de leur phase II et un conseil.
+- **En fin d’expédition**, l’écran annonce les nouvelles fiches, par exemple : « Bestiaire : 2 nouvelles fiches (Gargouille, Choriste noyé). »
+- Sur téléphone, les fiches se rangent sur deux colonnes.
+
+Les victoires sont comptées créature par créature à partir de cette version. Les gardiens déjà vaincus ont tout de suite leur fiche, car le profil les comptait déjà. Tes sauvegardes et tes réglages ne changent pas : le profil gagne juste une liste de victoires, vide au départ. Rien à redéployer sur Render.
+
+## Mise à jour : le jeu marche sans réseau
 
 Une fois ouvert en ligne, le jeu garde ses fichiers sur l’appareil. Ensuite, il s’ouvre et se joue **même sans réseau** : dans le métro, en avion, ou depuis l’icône de l’écran d’accueil d’un téléphone, avec ses polices, ses images et tes sauvegardes.
 
@@ -404,7 +416,7 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**210 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **13 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, les parties du robot joueur, et le jeu gardé sur l’appareil puis ouvert sans réseau.
+**214 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **14 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, commandes tactiles et confort sur un téléphone simulé, une partie coop complète avec deux navigateurs et un vrai relais WebSocket, les parties du robot joueur, le jeu gardé sur l’appareil puis ouvert sans réseau, et le bestiaire illustré.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
@@ -419,6 +431,8 @@ Pour la fluidité : l’éclairage allégé est comparé à l’ancien sur les 3
 Pour la solidité : le robot joueur (`tests/autoplay-browser.cjs`) joue deux parties à chaque `npm test` (deux étages ; puis un grand étage avec six pactes et toute la boutique achetée), en moins d’une minute. Les nouveaux contrôles de logique vérifient la boutique (malédiction déjà liée remplacée, au même prix ; arme rare quand plus aucune ne convient ; achat réel ; sauvegarde ; coop ; expédition du jour), les chiffres de dégâts additionnés et les plafonds d’effets, le portail et le butin d’un gardien abattu dans un coin, et le recul qui s’arrête au mur, même pour une vesse-de-loup. Les 32 captures restent identiques à celles d’avant.
 
 Pour le jeu sans réseau (`tests/installed-browser.cjs`) : le jeu est ouvert une fois en ligne sur un vrai serveur, puis le serveur s’arrête et le réseau est coupé. Le jeu doit s’ouvrir quand même, avec ses polices et ses images ; une partie démarre ; l’aide et la coop expliquent la situation. Puis une nouvelle version est publiée : de retour en ligne, elle s’affiche aussitôt, remplace la copie gardée (l’ancienne est effacée), et c’est elle qui s’ouvre ensuite sans réseau. Les contrôles de logique vérifient que la coop sans réseau le dit sans rien tenter, que la liste des fichiers gardés couvre tout le jeu (chaque script, chaque image, chaque police, tout ce que demandent la page, le style et le manifeste), que le réseau passe toujours d’abord, et qu’une adresse inconnue ou une autre page n’ouvre jamais une copie à la place.
+
+Pour le bestiaire (`tests/codex-browser.cjs`) : chaque créature a une seule fiche, un nom, un biome et un conseil ; les étages annoncés pour chaque gardien sont bien les siens ; chaque portrait se dessine, connu ou en silhouette. Les victoires sont comptées par créature (ni les pages déchirées, ni les gardiens, comptés à part), gardées dans une partie enregistrée puis ajoutées au profil, et chaque nouvelle fiche n’est annoncée qu’une fois. Dans un vrai navigateur, les portraits connus sont en couleur et les autres en silhouette sombre, au nom secret ; les trois onglets se répondent ; rien ne déborde sur ordinateur ni sur téléphone ; une vraie expédition ouvre une fiche à sa fin.
 
 Pour la coop : la différence d’état est comparée à l’état complet sur des centaines de cas tirés au hasard et sur une vraie partie (l’invité reconstruit exactement l’état de l’hôte) ; une différence abîmée ou hostile est refusée sans rien casser ; le mouvement anticipé suit au millième près celui de l’hôte, dash, murs et rochers compris ; un ancien partenaire reçoit toujours l’état complet. Avec deux vrais navigateurs et un vrai serveur : discussion dans le salon et en jeu (le texte n’est jamais lu comme du HTML), retrait puis retour de l’invité, 250 ms de retard simulé, coupure de l’invité (première tentative ratée, la suivante réussit), coupure de l’hôte, puis toute la suite d’une partie coop (butin, combat, réanimation, gardien, encaissement). Le serveur a 9 tests : jeton secret, discussion, retrait, reprise à temps ou trop tard, ancienne connexion remplacée, anciens clients inchangés.
 
@@ -443,7 +457,8 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/guardians.js` | Attaques des trois gardiens du deuxième cycle (réglages dans `GUARDIAN_TUNING`) |
 | `js/events.js` | Événements de salle : colporteur, épreuve de la cloche, reliquaire piégé (réglages dans `ROOM_EVENTS`) |
 | `js/run.js` | Classe `Game`, boucle principale, sauvegarde, score, encaissement |
-| `js/profile.js` | Statistiques de profil cumulées et leur écran |
+| `js/profile.js` | Statistiques de profil cumulées (dont les victoires par créature) et leur écran |
+| `js/codex.js` | Bestiaire illustré : fiches, portraits, conseils (`CODEX_TIPS`, `GUARDIAN_TIPS`) |
 | `js/render-world.js` | Décor, vitraux, éclairage (calculé au quart de la taille), atmosphère, mini-carte, taille des textes dessinés |
 | `js/render-creatures.js` | `CREATURE_ART`, accessoires, armes tenues |
 | `js/render-looks.js` | Le personnage : silhouettes, tenues, vue qui pivote |
@@ -477,9 +492,9 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 210 contrôles de logique, sans dépendance.
+- `npm run test:logic` : seulement les 214 contrôles de logique, sans dépendance.
 - `ABYSS_AUTOPLAY_FLOORS=20 node tests/autoplay-browser.cjs` : une longue partie du robot joueur (20 étages, puis 10 grands étages avec six pactes), environ dix minutes. `ABYSS_AUTOPLAY_SEED=3` (ou un autre nombre) change le tirage.
-- `npm run screenshots` : 32 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil et discussion du salon).
+- `npm run screenshots` : 33 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil, discussion du salon et fiches du bestiaire).
 - `npm run format` : remet en forme le code avec Prettier.
 
 **Ajouter une action au clavier.** Dans `js/controls.js`, ajoute une ligne à `CONTROL_ACTIONS` : identifiant, nom affiché, touche « canonique » et touches par défaut. Le jeu lit toujours `keys[touche canonique]` : les touches choisies par le joueur (et la manette) sont traduites vers elle, ce qui ne change rien pour la coop. `keyName('identifiant')` donne le nom de la touche à afficher.
