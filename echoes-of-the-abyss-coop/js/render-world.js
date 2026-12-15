@@ -704,27 +704,46 @@ function causticTexture(color) {
   causticTex.set(color, cv);
   return cv;
 }
+/** Les deux couches de reflets : agrandissement, vitesse (pixels par seconde) et opacité. */
+const CAUSTIC_LAYERS = [
+  [1.9, 11, 7, 0.07],
+  [2.6, -8, 5, 0.045],
+];
+const causticTiles = new Map();
+/** Les couches de reflets agrandies une fois pour toutes : dessinées ensuite au pixel près,
+ * sans mise à l'échelle ni filtrage, elles coûtent plus de deux fois moins à chaque image
+ * quand le navigateur dessine sans carte graphique (appareils modestes). */
+function causticPatterns(color) {
+  let pats = causticTiles.get(color);
+  if (pats) return pats;
+  const tex = causticTexture(color);
+  pats = CAUSTIC_LAYERS.map(([s]) => {
+    const n = Math.round(128 * s),
+      cv = makeCanvas(n, n);
+    cv.getContext('2d').drawImage(tex, 0, 0, n, n);
+    return { n, pat: X.createPattern(cv, 'repeat') };
+  });
+  causticTiles.set(color, pats);
+  return pats;
+}
 function drawCaustics(t, b) {
-  const tex = causticTexture(b.accent);
+  const pats = causticPatterns(b.accent);
   X.save();
   X.beginPath();
   X.rect(60, 60, W - 120, H - 120);
   X.clip();
   X.globalCompositeOperation = 'lighter';
-  for (const [s, vx, vy, a] of [
-    [1.9, 11, 7, 0.07],
-    [2.6, -8, 5, 0.045],
-  ]) {
-    const pat = X.createPattern(tex, 'repeat');
-    if (!pat) continue;
+  CAUSTIC_LAYERS.forEach(([, vx, vy, a], k) => {
+    const { n, pat } = pats[k];
+    if (!pat) return;
+    // Un décalage en pixels entiers : le motif glisse d'un pixel à la fois, sans filtrage.
     X.save();
     X.globalAlpha = a;
-    X.translate((t * vx) % (128 * s), (t * vy) % (128 * s));
-    X.scale(s, s);
+    X.translate(Math.round((t * vx) % n), Math.round((t * vy) % n));
     X.fillStyle = pat;
-    X.fillRect(-128, -128, W / s + 256, H / s + 256);
+    X.fillRect(-n, -n, W + 2 * n, H + 2 * n);
     X.restore();
-  }
+  });
   X.restore();
 }
 function drawDoors(r, b, t) {
