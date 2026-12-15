@@ -38,12 +38,16 @@ const server = createGameServer(
     const shot = async name => {
       await page.waitForTimeout(120);
       // Les fondus CSS (apparition des fenêtres) sont terminés : chaque capture est identique.
-      // (Une animation infinie, comme la lueur des échos légendaires, ne peut pas être terminée.)
+      // Une animation infinie (la lueur des échos légendaires) ne finit jamais : elle est figée
+      // au milieu de son cycle, sinon la capture changerait d'un passage à l'autre.
       await page.evaluate(() =>
         document.getAnimations().forEach(a => {
           try {
             a.finish();
-          } catch {}
+          } catch {
+            a.pause();
+            a.currentTime = (a.effect?.getComputedTiming().duration || 0) / 2;
+          }
         }),
       );
       const file = path.join(outDir, name + '.png');
