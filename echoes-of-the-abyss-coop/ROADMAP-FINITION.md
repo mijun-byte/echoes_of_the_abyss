@@ -35,7 +35,7 @@ Les étapes 2 à 6 restent à réaliser. Les couleurs et accessoires sont déjà
 
 - **Mouvement anticipé de l’invité** : fait (mêmes règles que l’hôte, accusé de réception des touches, correction fondue).
 - **État par différences** : fait (image clé toutes les 2 s, 2 à 6 fois moins de données, ancien partenaire servi en état complet).
-- **Reconnexion après une coupure courte** : faite (30 s, jeton secret, pause partagée, ancienne connexion remplacée). Pas de remplacement de l’hôte ni de reprise après rechargement de la page.
+- **Reconnexion après une coupure courte** : faite (30 s, jeton secret, pause partagée, ancienne connexion remplacée). **Reprise après rechargement de la page de l’invité** : faite (billet de retour dans le stockage de session de l’onglet, une minute au plus, serveur inchangé). Pas de remplacement de l’hôte : si sa page se recharge, la partie s’arrête.
 - **Chat et expulsion dans le salon** : faits (chat aussi en jeu avec Entrée). L’étape 3 « salons » est donc complète.
 - Serveur : protocole 2 conservé, fonctions annoncées ; **à redéployer sur Render** pour activer chat, expulsion et reconnexion.
 
