@@ -1393,6 +1393,19 @@ test('daily expedition: the same pacts in every browser, in the usual order, kep
   t.continueRun();
   assert.deepEqual([...t.game.pacts], pacts);
 });
+test('no shuffle by a random comparator: its result depends on the JavaScript engine', () => {
+  // sort(() => Math.random() - 0.5) ne mélange pas pareil d'un navigateur (ou d'une version) à
+  // l'autre : un tirage « pour tout le monde », comme l'expédition du jour, doit tirer autrement.
+  const root = path.join(__dirname, '..');
+  for (const file of gameScripts()) {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const m of src.matchAll(/\.sort\(([^;]{0,160})/g))
+      assert.ok(
+        !/Math\.random|\b(?:i?rnd|pick)\(/.test(m[1].split(/\)\s*[\[.;,]/)[0]),
+        `${file} : ${m[0]}`,
+      );
+  }
+});
 test('daily expedition uses the same dungeon and room contents, without permanent purchases', () => {
   const day = t.todayKey();
   const sig = g => [...g.rooms.values()].map(r => r.gx + ',' + r.gy + r.type).join('|');
