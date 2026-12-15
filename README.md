@@ -17,3 +17,4 @@ Elle n'est jamais fusionnée dans `main` et peut être supprimée sans risque.
 - `amelioration-10/` : carnet de l'expédition du jour (carnet de référence, série qui attend au menu, fin qui annonce le 4ᵉ jour, menu et carnet après la partie, téléphone).
 - `amelioration-11/` : chasse aux bugs (arme échangée contre un mur, avant/après, à la 1ʳᵉ et à la 2ᵉ pression ; butin tombé dans un bassin, avant/après ; pactes du jour de la capture de référence 37, avant/après).
 - `amelioration-12/` : combats plus légers (salle de combat, gardien et menu, avant/après, identiques à l'œil ; zoom sur une scène qui tremble).
+- `amelioration-13/` : retour de l'invité coop après un rechargement de sa page (avant/après, écran d'attente, chez l'hôte).
