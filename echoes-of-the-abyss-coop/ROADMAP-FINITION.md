@@ -31,6 +31,14 @@ Les étapes 2 à 6 restent à réaliser. Les couleurs et accessoires sont déjà
 - Étape 5 (boss et effets) : faite à l’étape 3 du chantier (élans annoncés, trois nouveaux gardiens, phases II).
 - Étape 6 (profil) : **statistiques locales faites** (onglet Profil des Chroniques).
 
+## État de livraison — 17 décembre 2026 (étape 5 du chantier : coop)
+
+- **Mouvement anticipé de l’invité** : fait (mêmes règles que l’hôte, accusé de réception des touches, correction fondue).
+- **État par différences** : fait (image clé toutes les 2 s, 2 à 6 fois moins de données, ancien partenaire servi en état complet).
+- **Reconnexion après une coupure courte** : faite (30 s, jeton secret, pause partagée, ancienne connexion remplacée). Pas de remplacement de l’hôte ni de reprise après rechargement de la page.
+- **Chat et expulsion dans le salon** : faits (chat aussi en jeu avec Entrée). L’étape 3 « salons » est donc complète.
+- Serveur : protocole 2 conservé, fonctions annoncées ; **à redéployer sur Render** pour activer chat, expulsion et reconnexion.
+
 ## Reprendre sans clé USB
 
 Le dépôt contient le code, les images et les tests. Cloner sur le disque interne, puis ouvrir son sous-dossier `echoes-of-the-abyss-coop` dans l’éditeur :

@@ -283,6 +283,7 @@ const server = createGameServer(
     await guest.keyboard.press('Enter');
     await guest.waitForSelector('#coopChatField');
     await guest.keyboard.type('On va dans la salle');
+    await guest.screenshot({ path: path.join(screenshotDir, 'coop-barre-discussion.png') });
     await guest.keyboard.press('Enter');
     await host.waitForFunction(() =>
       /On va dans la salle/.test(document.getElementById('coopChatLive').innerText),
@@ -297,11 +298,28 @@ const server = createGameServer(
       Math.abs((await guest.evaluate(() => __test.game.coopPlayers[1].x)) - still) < 3,
       'écrire ne déplace pas le personnage',
     );
+    await host.screenshot({ path: path.join(screenshotDir, 'coop-discussion-en-jeu.png') });
     console.log('in-game chat');
     // Coupure courte de l'invité : la partie attend, il revient seul, tout reprend.
-    await guest.evaluate(() => __test.coop.socket.close());
-    await guest.waitForFunction(() => !!__test.coop.reconnecting);
-    await host.waitForFunction(() => __test.coop.chat.some(l => /perdu la connexion/.test(l.text)));
+    // Sa première tentative échoue (réseau encore absent), la suivante réussit.
+    await guest.evaluate(() => {
+      window.__RealWebSocket = window.WebSocket;
+      window.WebSocket = class {
+        constructor() {
+          throw new Error('hors ligne');
+        }
+      };
+      __test.coop.socket.close();
+    });
+    await guest.waitForFunction(() => __test.coop.reconnecting?.tries >= 1);
+    await guest.waitForSelector('#coopGiveUp');
+    await host.waitForFunction(() => !!__test.coop.peerLost);
+    await host.waitForSelector('#coopGiveUp');
+    assert.match(await host.locator('#modalCard').innerText(), /perdu la connexion/);
+    assert.match(await guest.locator('#modalCard').innerText(), /Reconnexion au salon/);
+    await guest.screenshot({ path: path.join(screenshotDir, 'coop-reconnexion.png') });
+    await host.screenshot({ path: path.join(screenshotDir, 'coop-partenaire-perdu.png') });
+    await guest.evaluate(() => (window.WebSocket = window.__RealWebSocket));
     await guest.waitForFunction(() => __test.coop && !__test.coop.reconnecting, null, {
       timeout: 8000,
     });

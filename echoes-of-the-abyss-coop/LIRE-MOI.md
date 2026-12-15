@@ -2,7 +2,21 @@
 
 Décompresse entièrement le ZIP, puis ouvre `index.html` dans Edge, Chrome ou Firefox. Garde `boot.js`, `build.json`, `coop-config.js`, `style.css` et les dossiers `js` et `assets` à côté de ce fichier. Aucun logiciel à installer pour jouer.
 
-## Dernière mise à jour : contenu et rejouabilité
+## Dernière mise à jour : une coop plus fluide et plus solide
+
+Jouer à deux à distance se ressent moins : ton personnage répond tout de suite, la partie supporte une coupure courte, et on peut se parler.
+
+- **Ton personnage bouge tout de suite, même chez l’invité.** Avant, l’invité attendait l’aller-retour jusqu’à l’hôte pour voir son personnage avancer. Maintenant son jeu le déplace aussitôt, avec exactement les mêmes règles que l’hôte (vitesse, dash, murs, rochers). Quand la réponse de l’hôte arrive, un petit écart éventuel est rattrapé en douceur, sans saut. Testé avec 250 ms de retard simulé : l’invité bouge immédiatement et les deux positions finissent identiques.
+- **Moins de données envoyées.** L’hôte envoie un état complet toutes les 2 secondes, et entre les deux seulement ce qui a changé : 2 à 6 fois moins de données selon la salle, et l’état arrive 20 fois par seconde au lieu de 15. Si un morceau se perd, l’invité redemande un état complet tout seul.
+- **Une coupure courte ne termine plus la partie.** Si la connexion d’un joueur tombe, la partie se met en pause chez les deux, avec un compte à rebours. Le jeu se reconnecte tout seul pendant 30 secondes, puis tout reprend où vous en étiez. Si le retour échoue, l’expédition s’arrête comme avant, avec un message clair. Recharger la page, en revanche, quitte toujours l’expédition.
+- **Discussion.** Dans le salon, une colonne Discussion à côté des deux aventuriers. En jeu, appuie sur **Entrée** (ou le bouton **Discuter**) : une barre s’ouvre, Entrée envoie, Échap ferme. Les messages s’affichent quelques secondes en bas à gauche. Pendant que tu écris, ton personnage ne bouge pas. Messages de 200 caractères au plus, 5 toutes les 5 secondes.
+- **Retirer un invité du salon.** L’hôte a un bouton **Retirer du salon** sous la carte de l’invité (deux clics pour confirmer). La personne retirée ne peut pas revenir dans ce salon pendant 2 minutes ; l’hôte garde son salon et son code. Et quand un invité quitte le salon de lui-même, l’hôte garde aussi son salon au lieu de tout perdre.
+
+**À faire par le créateur : redéployer le serveur coop sur Render.** La discussion, le retrait et la reconnexion passent par le serveur. Tant qu’il n’est pas mis à jour, le jeu marche exactement comme avant, sans ces trois fonctions (le mouvement immédiat et les envois allégés marchent déjà, ils ne dépendent que du jeu). Un joueur qui a encore l’ancienne version du jeu peut jouer avec un joueur à jour : il reçoit l’état complet, comme avant. Le détail est dans **COOP-DEPLOIEMENT.md**.
+
+Tes sauvegardes, réglages et apparences ne changent pas : aucune nouvelle donnée n’est enregistrée.
+
+## Mise à jour : contenu et rejouabilité
 
 Chaque descente ressemble moins à la précédente : de nouveaux échos qui se combinent, des salles qui racontent quelque chose, un personnage à ton image et des expéditions à ta mesure.
 
@@ -123,7 +137,7 @@ Les anciennes sauvegardes restent compatibles. En coop, les échos, les autels, 
 
 Le bouton **Coop en ligne · 2 joueurs** permet de créer ou rejoindre un salon privé. Le salon affiche les deux personnages, leurs pseudos, leurs apparences, leur rôle, leur arme de départ et leur état prêt/pas prêt. Chaque invité peut ajuster son apparence depuis le salon ; l’autre la voit pendant la modification. L’hôte ne peut lancer que lorsque l’invité est prêt. Chacun garde ses couleurs, accessoires et achats permanents ; l’or et le butin sont individuels. **Maintiens E près d’un partenaire à terre pendant 2 secondes pour le réanimer.**
 
-L’hôte dirige les changements de salle et les décisions après un boss. Les pauses sont partagées et chacun choisit ses améliorations de niveau. La sauvegarde solo reste intacte ; une expédition coop interrompue ne peut pas être reprise.
+L’hôte dirige les changements de salle et les décisions après un boss. Les pauses sont partagées et chacun choisit ses améliorations de niveau. La sauvegarde solo reste intacte. Une coupure de moins de 30 secondes est rattrapée automatiquement ; une expédition coop quittée ou rechargée ne peut pas être reprise. On peut discuter dans le salon et en jeu (touche Entrée), et l’hôte peut retirer l’invité du salon.
 
 **Avant le premier jeu à distance, il faut déployer le serveur fourni.** Suis **COOP-DEPLOIEMENT.md** : fichiers à mettre sur GitHub, paramètres du serveur et adresse à renseigner dans le jeu. GitHub Pages seul ne suffit pas. Les défis cosmétiques et les éclats se gagnent en solo dans cette première version.
 
@@ -333,13 +347,15 @@ Le choix après boss, les montées de niveau en attente, les bonus précis de l�
 
 ## Vérifications
 
-**193 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **9 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
+**200 contrôles automatisés de logique** (DOM et Canvas simulés), le test du serveur coop et **9 scénarios dans un vrai navigateur Chromium** passent : boutique et achats, laser, inventaire, butin, sauvegarde et reprise, défis et accessoires, phase II des gardiens, personnalisation, roulette, son, confort (onglets, échos au clavier, DPS, fin d’expédition, sauvegarde portable, entraînement), commandes et manette, jeu ouvert depuis le disque sans réseau, et une partie coop complète avec deux navigateurs et un vrai relais WebSocket.
 
 Pour le confort : les touches par défaut donnent exactement les mêmes actions qu’avant ; une touche retirée ne fait plus rien ; en coop, l’invité envoie toujours les mêmes informations, même avec des touches changées (le serveur ne change pas) ; la manette est simulée dans le navigateur de test (menus, déplacement, visée, dash, attaque, pause). Le code de sauvegarde porte une somme de contrôle : un code abîmé, étranger ou trop long est refusé sans rien changer, et un code partagé ne peut pas glisser de HTML dans le jeu. Le mannequin d’entraînement n’est jamais enregistré et ne fausse ni les statistiques ni l’ambiance. Les captures de jeu (salle de départ, combat, gardien, phase II, inventaire, pause) restent identiques au pixel près à celles d’avant ces changements.
 
 Pour le combat : chaque créature au corps à corps prend son élan avant de frapper, et on l’esquive en sortant de la zone, en passant derrière elle, par un dash ou en l’étourdissant ; le givre ralentit l’élan. Chaque nouvelle créature et chaque nouveau gardien a ses contrôles : zone annoncée qui ne blesse pas avant la fin du compte à rebours, géométrie des zones (anneau, bandes, rayon, couronne et sa brèche), phase II, rechargement d’une partie au milieu d’une attaque, état envoyé à l’invité en coop, et dessin de chaque posture. L’équilibrage de la boutique est vérifié par le calcul (moins de 2,75 étages d’avance avec tout, moins d’un étage par relique suprême) et chaque description affichée est comparée à l’effet réellement appliqué.
 
 Pour le contenu : les dix nouveaux échos ont chacun leur contrôle (condition des échos liés, rareté des légendaires mesurée sur des milliers de tirages, effet en jeu, ordre de sauvegarde inchangé, état coop) ; les trois événements aussi (apparition, achats, victoire et échec de l’épreuve, pièges du reliquaire, sauvegarde au milieu, coop) ; les silhouettes et tenues sont dessinées sous les huit angles sans erreur ; la taille du donjon change bien le nombre de salles et de créatures, reste sous la limite de 30 salles de la coop et se reprend depuis une sauvegarde ; les réglages du salon sont testés avec deux vrais navigateurs (l’invité les voit et doit se redéclarer prêt) ; le profil s’additionne d’une expédition à l’autre et une partie coop n’y compte qu’une fois.
+
+Pour la coop : la différence d’état est comparée à l’état complet sur des centaines de cas tirés au hasard et sur une vraie partie (l’invité reconstruit exactement l’état de l’hôte) ; une différence abîmée ou hostile est refusée sans rien casser ; le mouvement anticipé suit au millième près celui de l’hôte, dash, murs et rochers compris ; un ancien partenaire reçoit toujours l’état complet. Avec deux vrais navigateurs et un vrai serveur : discussion dans le salon et en jeu (le texte n’est jamais lu comme du HTML), retrait puis retour de l’invité, 250 ms de retard simulé, coupure de l’invité (première tentative ratée, la suivante réussit), coupure de l’hôte, puis toute la suite d’une partie coop (butin, combat, réanimation, gardien, encaissement). Le serveur a 9 tests : jeton secret, discussion, retrait, reprise à temps ou trop tard, ancienne connexion remplacée, anciens clients inchangés.
 
 Pour le son : chaque effet est vérifié audible, sans saturation et bien terminé à la fin prévue ; tous les sons demandés par le jeu existent ; les volumes sont sauvegardés sans effacer les autres réglages ; l’ambiance change avec le biome, le combat et les gardiens ; le son s’arrête quand l’onglet est masqué ; en coop, l’invité entend bien les sons de l’hôte. Le son n’utilise jamais le hasard du jeu : l’expédition du jour reste la même pour tout le monde. Ces contrôles ne remplacent pas une longue session de jeu pour affiner l’équilibrage.
 
@@ -375,7 +391,8 @@ Rien de tout ceci n’est nécessaire pour jouer.
 | `js/controls.js` | Commandes : touches au choix, manette |
 | `js/tutorial.js` | Entraînement de la première partie |
 | `js/input.js` | Clavier, souris, boutons du menu principal |
-| `js/coop.js` | Coop en ligne |
+| `js/coop-net.js` | Coop : état par différences et mouvement anticipé de l’invité (fonctions testées à part) |
+| `js/coop.js` | Coop en ligne : salon, discussion, reconnexion, partie |
 | `js/backup.js` | Sauvegarde portable : exporter, importer, revenir en arrière |
 | `js/main.js` | Démarrage |
 
@@ -392,8 +409,8 @@ npm ci --prefix server
 **Commandes utiles** :
 
 - `npm test` : tous les tests (logique, serveur, navigateur) avec un bilan.
-- `npm run test:logic` : seulement les 193 contrôles de logique, sans dépendance.
-- `npm run screenshots` : 31 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon et profil).
+- `npm run test:logic` : seulement les 200 contrôles de logique, sans dépendance.
+- `npm run screenshots` : 32 captures reproductibles dans `captures/` (menu, boutique, sanctuaire, options, salle de départ, combat, choix d’écho, gardien, phase II, inventaire, pause, bulle d’arme, fin d’expédition, sauvegarde, commandes, entraînement, élans annoncés, bestiaire des trois biomes, les trois nouveaux gardiens, échos liés et légendaires, colporteur, épreuve, reliquaire, silhouettes, taille du donjon, réglages du salon, profil et discussion du salon).
 - `npm run format` : remet en forme le code avec Prettier.
 
 **Ajouter une action au clavier.** Dans `js/controls.js`, ajoute une ligne à `CONTROL_ACTIONS` : identifiant, nom affiché, touche « canonique » et touches par défaut. Le jeu lit toujours `keys[touche canonique]` : les touches choisies par le joueur (et la manette) sont traduites vers elle, ce qui ne change rien pour la coop. `keyName('identifiant')` donne le nom de la touche à afficher.

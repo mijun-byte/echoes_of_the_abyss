@@ -535,6 +535,42 @@ const server = createGameServer(
       profileMenu();
     });
     await shot('31-profil');
+    await page.evaluate(() => {
+      hideModal();
+      coop = {
+        role: 'host',
+        local: 0,
+        code: 'F7E6D5C4B3',
+        ready: true,
+        active: false,
+        features: ['chat', 'kick', 'rejoin'],
+        chat: [],
+        socket: { readyState: 0, send() {}, close() {} },
+        localProfile: coopProfile({
+          name: 'Aube',
+          look: { head: 'gold', body: 'slate', shape: 'knight', outfit: 'trim' },
+        }),
+      };
+      const mina = coopProfile({
+        name: 'Mina',
+        look: { head: 'purple', body: 'red', shape: 'mantle', outfit: 'runes' },
+      });
+      coop.lobbyPlayers = [
+        { role: 'host', profile: coop.localProfile, ready: true },
+        { role: 'guest', profile: mina, ready: true },
+      ];
+      coop.profiles = [coop.localProfile, mina];
+      coopChatNotice(coop, 'Mina a rejoint le salon.');
+      coopChatReceive(coop, { from: 'guest', name: 'Mina', text: 'Coucou ! Je prends la hache.' });
+      coopChatReceive(coop, {
+        from: 'host',
+        name: 'Aube',
+        text: 'Parfait, je garde l’arc. Prête ?',
+      });
+      coopChatReceive(coop, { from: 'guest', name: 'Mina', text: 'Prête. On vise le 5e étage !' });
+      coopLobby();
+    });
+    await shot('32-salon-discussion');
 
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
