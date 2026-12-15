@@ -18,7 +18,7 @@ const server = createGameServer(
   try {
     await new Promise(r => server.listen(0, '127.0.0.1', r));
     const origin = 'http://127.0.0.1:' + server.address().port;
-    relay = createRelay({ origins: origin });
+    relay = createRelay({ origins: origin, kickBanMs: 400 });
     await new Promise(r => relay.server.listen(0, '127.0.0.1', r));
     const ws = 'ws://127.0.0.1:' + relay.server.address().port + '/coop';
     browser = await chromium.launch({
@@ -101,6 +101,56 @@ const server = createGameServer(
     assert.equal(await host.locator('.coop-player-card.connected').count(), 2);
     assert.match(await host.locator('.coop-lobby').innerText(), /Joah[\s\S]*Pote/);
     assert.ok(await host.locator('#coopStart').isDisabled());
+    // Étape 5 : discussion dans le salon, dans les deux sens.
+    await host.waitForFunction(() =>
+      /Pote a rejoint le salon/.test(document.getElementById('coopChatLog').innerText),
+    );
+    await guest.locator('#coopChatInput').fill('Salut <b>Joah</b> !');
+    await guest.locator('#coopChatInput').press('Enter');
+    await host.waitForFunction(() =>
+      /Pote Salut <b>Joah<\/b> !/.test(document.getElementById('coopChatLog').innerText),
+    );
+    assert.equal(await host.locator('#coopChatLog b').count(), 1, 'le texte n’est pas du HTML');
+    await host.locator('#coopChatInput').fill('On descend ?');
+    await host.locator('#coopChatForm button').click();
+    await guest.waitForFunction(() =>
+      /Joah On descend \?/.test(document.getElementById('coopChatLog').innerText),
+    );
+    assert.equal(await guest.locator('#coopChatInput').inputValue(), '');
+    // Un brouillon reste dans la case quand le salon se redessine.
+    await guest.locator('#coopChatInput').fill('brouillon');
+    await host.locator('#coopRun summary').click();
+    await host.locator('[name=coopMap][value=daily]').check();
+    await guest.waitForFunction(() =>
+      /Carte du jour/.test(document.querySelector('.coop-run.readonly')?.innerText),
+    );
+    assert.equal(await guest.locator('#coopChatInput').inputValue(), 'brouillon');
+    await host.locator('[name=coopMap][value=random]').check();
+    await host.locator('#coopRun summary').click(); // referme le panneau des réglages
+    await guest.locator('#coopChatInput').fill('');
+    // L'hôte peut retirer l'invité (confirmation en deux clics) ; il pourra revenir plus tard.
+    await host.locator('[data-coop-kick]').click();
+    assert.match(await host.locator('[data-coop-kick]').innerText(), /Confirmer/);
+    await host.locator('[data-coop-kick]').click();
+    await guest.waitForFunction(() => /retiré du salon/.test(document.body.innerText));
+    await host.waitForFunction(
+      () => document.querySelectorAll('.coop-player-card.connected').length === 1,
+    );
+    assert.match(await host.locator('#coopChatLog').innerText(), /Tu as retiré Pote du salon/);
+    assert.match(
+      await host.locator('.coop-code').innerText(),
+      new RegExp(code),
+      'le salon reste ouvert',
+    );
+    await guest.waitForTimeout(450); // fin de l'interdiction de revenir (réduite pour le test)
+    await guest.locator('#coopName').fill('Pote');
+    await guest.locator('#coopServer').fill(ws);
+    await guest.locator('#coopCode').fill(code);
+    await guest.locator('#coopJoin').click();
+    await host.waitForFunction(
+      () => document.querySelectorAll('.coop-player-card.connected').length === 2,
+    );
+    console.log('lobby chat and kick');
     await guest.locator('#coopCustomize').click();
     await guest.locator('[data-part="head"][data-color="red"]').click();
     await host.waitForFunction(() => __test.coop.lobbyPlayers?.[1]?.profile?.look.head === 'red');
@@ -190,6 +240,96 @@ const server = createGameServer(
     assert.ok(await host.evaluate(x => __test.game.coopPlayers[1].x > x + 20, x2));
     await guest.evaluate(() => window.saveSettings({ bindings: null }));
     console.log('guest movement (default and rebound keys)');
+    // Étape 5 : état par différences et mouvement anticipé, vérifié avec une latence simulée.
+    assert.ok(await guest.evaluate(() => __test.coop.netIn.n > 5 && __test.coop.predict === true));
+    assert.ok(await host.evaluate(() => __test.coop.net.n > 5));
+    await guest.evaluate(() => {
+      const s = __test.coop.socket,
+        send = s.send.bind(s);
+      s.send = m => setTimeout(() => send(m), 250);
+      window.__restoreSend = () => (s.send = send);
+    });
+    await guest.waitForTimeout(300);
+    const lag0 = await guest.evaluate(() => ({
+      auth: __test.game.coopPlayers[1].x,
+      pred: __test.coop.pred.x,
+    }));
+    await guest.keyboard.down('q');
+    await guest.waitForTimeout(140);
+    const lag1 = await guest.evaluate(() => ({
+      auth: __test.game.coopPlayers[1].x,
+      pred: __test.coop.pred.x,
+    }));
+    await guest.keyboard.up('q');
+    assert.ok(
+      lag1.pred < lag0.pred - 15,
+      `l’invité bouge tout de suite (${lag0.pred} → ${lag1.pred})`,
+    );
+    assert.ok(lag1.auth > lag0.auth - 3, 'l’hôte n’a pas encore reçu la touche');
+    await guest.waitForTimeout(900);
+    const lag2 = await guest.evaluate(() => ({
+      auth: __test.game.coopPlayers[1].x,
+      pred: __test.coop.pred.x,
+    }));
+    assert.ok(lag2.auth < lag0.auth - 15, 'l’hôte a fini par appliquer le déplacement');
+    assert.ok(
+      Math.abs(lag2.pred - lag2.auth) < 3,
+      `anticipation et hôte d’accord (${lag2.pred} / ${lag2.auth})`,
+    );
+    await guest.evaluate(() => window.__restoreSend());
+    console.log('delta state and guest prediction under latency');
+    // Discussion en jeu : Entrée ouvre la barre, les touches tapées ne font pas bouger.
+    const still = await guest.evaluate(() => __test.game.coopPlayers[1].x);
+    await guest.keyboard.press('Enter');
+    await guest.waitForSelector('#coopChatField');
+    await guest.keyboard.type('On va dans la salle');
+    await guest.keyboard.press('Enter');
+    await host.waitForFunction(() =>
+      /On va dans la salle/.test(document.getElementById('coopChatLive').innerText),
+    );
+    assert.doesNotMatch(
+      await host.locator('#coopChatLive').innerText(),
+      /retiré/,
+      'en jeu, seulement les messages de la partie',
+    );
+    assert.equal(await guest.locator('#coopChatBar').count(), 0);
+    assert.ok(
+      Math.abs((await guest.evaluate(() => __test.game.coopPlayers[1].x)) - still) < 3,
+      'écrire ne déplace pas le personnage',
+    );
+    console.log('in-game chat');
+    // Coupure courte de l'invité : la partie attend, il revient seul, tout reprend.
+    await guest.evaluate(() => __test.coop.socket.close());
+    await guest.waitForFunction(() => !!__test.coop.reconnecting);
+    await host.waitForFunction(() => __test.coop.chat.some(l => /perdu la connexion/.test(l.text)));
+    await guest.waitForFunction(() => __test.coop && !__test.coop.reconnecting, null, {
+      timeout: 8000,
+    });
+    await host.waitForFunction(() => !__test.coop.peerLost && !__test.game.paused);
+    assert.ok(await host.evaluate(() => __test.coop.chat.some(l => /de retour/.test(l.text))));
+    await resume();
+    const x3 = await guest.evaluate(() => __test.game.player.x);
+    await guest.keyboard.down('d');
+    await guest.waitForTimeout(400);
+    await guest.keyboard.up('d');
+    await host.waitForFunction(x => __test.game.coopPlayers[1].x > x + 20, x3);
+    // Coupure courte de l'hôte : même chose de l'autre côté.
+    await host.evaluate(() => __test.coop.socket.close());
+    await guest.waitForFunction(
+      () => !!__test.coop.peerLost || __test.coop.chat.some(l => /perdu la connexion/.test(l.text)),
+    );
+    await host.waitForFunction(() => __test.coop && !__test.coop.reconnecting, null, {
+      timeout: 8000,
+    });
+    await guest.waitForFunction(() => !__test.coop.peerLost);
+    await resume();
+    const x4 = await guest.evaluate(() => __test.game.player.x);
+    await guest.keyboard.down('q');
+    await guest.waitForTimeout(400);
+    await guest.keyboard.up('q');
+    await host.waitForFunction(x => __test.game.coopPlayers[1].x < x - 20, x4);
+    await guest.waitForFunction(x => __test.game.coopPlayers[1].x < x - 20, x4);
+    console.log('short disconnects: guest then host rejoin');
     await guest.keyboard.press('Tab');
     await guest.waitForFunction(() => __test.game.player.weapon.type === 'sword');
     assert.equal(await host.evaluate(() => __test.game.coopPlayers[1].weapon.type), 'sword');
@@ -320,7 +460,7 @@ const server = createGameServer(
     assert.equal(await guest.evaluate(() => __test.loadMeta().bank), 500 + balances[1]);
     assert.deepEqual(errors, []);
     console.log(
-      'Coop integration passed: two independent profiles, input, combat, personal loot, pause, revival, upgrades, boss phases, individual cashout, disconnect, solo-save preservation and host sounds replayed on the guest.',
+      'Coop integration passed: two independent profiles, lobby chat and kick, delta state, guest prediction under latency, in-game chat, short disconnects with rejoin, input, combat, personal loot, pause, revival, upgrades, boss phases, individual cashout, disconnect, solo-save preservation and host sounds replayed on the guest.',
     );
   } finally {
     if (browser) await browser.close();

@@ -595,7 +595,7 @@ function coopStart() {
   const c = coop;
   if (!c?.profiles) return;
   c.active = true;
-  c.lastFrame = c.lastMessage = c.lastPeer = performance.now();
+  c.lastFrame = c.lastMessage = c.lastPeer = c.startedAt = performance.now();
   hideModal();
   $('#mainMenu').classList.add('hidden');
   $('#hud').classList.remove('hidden');
@@ -1232,7 +1232,9 @@ function coopChatLive(c) {
   const live = document.getElementById?.('coopChatLive');
   if (!live || !c.active) return;
   const now = performance.now(),
-    recent = (c.chat || []).filter(l => now - l.at < COOP_CHAT_LIVE).slice(-5);
+    recent = (c.chat || [])
+      .filter(l => now - l.at < COOP_CHAT_LIVE && l.at >= (c.startedAt || 0))
+      .slice(-5);
   live.innerHTML = coopChatLines(c, recent);
   live.classList.toggle('hidden', !recent.length);
   c.chatLiveUntil = recent.length ? recent[0].at + COOP_CHAT_LIVE : 0;
@@ -1264,9 +1266,11 @@ function coopChatOpen(c) {
   for (const k of Object.keys(keys)) delete keys[k];
   mouse.down = mouse.right = false;
   const field = bar.querySelector('input'),
+    // Retirer la barre fait perdre le focus, ce qui rappelle close : une seule fois suffit.
     close = () => {
+      if (!bar.isConnected || bar.dataset.closing) return;
+      bar.dataset.closing = '1';
       bar.remove();
-      C.focus?.();
     };
   bar.onsubmit = e => {
     e.preventDefault();
@@ -1280,7 +1284,7 @@ function coopChatOpen(c) {
       close();
     }
   };
-  field.onblur = () => bar.isConnected && bar.remove();
+  field.onblur = close;
   field.focus();
   return true;
 }
