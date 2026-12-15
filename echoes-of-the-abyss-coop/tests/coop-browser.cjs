@@ -204,14 +204,17 @@ const server = createGameServer(
       window.__played = [];
       window.playSound = (name, opts) => (window.__played.push(name), play(name, opts));
     });
-    await guest.evaluate(() => {
-      const replay = window.playRemoteSounds;
-      window.__heard = [];
-      window.playRemoteSounds = list => {
-        for (const m of Array.isArray(list) ? list : []) window.__heard.push(m?.n);
-        return replay(list);
-      };
-    });
+    // (à refaire si la page de l'invité se recharge)
+    const listenGuest = () =>
+      guest.evaluate(() => {
+        const replay = window.playRemoteSounds;
+        window.__heard = [];
+        window.playRemoteSounds = list => {
+          for (const m of Array.isArray(list) ? list : []) window.__heard.push(m?.n);
+          return replay(list);
+        };
+      });
+    await listenGuest();
     const heard = name => guest.waitForFunction(n => window.__heard.includes(n), name);
     // Browser focus produces shared pause by design; explicitly clear between test gestures.
     async function resume() {
@@ -348,6 +351,66 @@ const server = createGameServer(
     await host.waitForFunction(x => __test.game.coopPlayers[1].x < x - 20, x4);
     await guest.waitForFunction(x => __test.game.coopPlayers[1].x < x - 20, x4);
     console.log('short disconnects: guest then host rejoin');
+    // La page de l'invité se recharge en pleine partie (F5, ou téléphone qui recharge la page
+    // au retour d'une autre application) : elle revient seule dans la même expédition.
+    // Sa connexion s'ouvre ici avec 1,5 s de retard, le temps de voir l'écran d'attente.
+    await guest.addInitScript(() => {
+      if (!sessionStorage.getItem('__abyssSlowOpen')) return;
+      sessionStorage.removeItem('__abyssSlowOpen');
+      window.WebSocket = class extends window.WebSocket {
+        get onopen() {
+          return super.onopen;
+        }
+        set onopen(fn) {
+          super.onopen = fn && (e => setTimeout(() => fn.call(this, e), 1500));
+        }
+      };
+    });
+    const before = await host.evaluate(() => ({
+      run: __test.game.runId,
+      code: __test.coop.code,
+      back: __test.coop.chat.filter(l => /de retour/.test(l.text)).length,
+    }));
+    await guest.evaluate(() => sessionStorage.setItem('__abyssSlowOpen', '1'));
+    await guest.reload();
+    await guest.waitForFunction(() => /Retour dans l’expédition/.test(document.body.innerText));
+    assert.match(
+      await guest.locator('#modalCard').innerText(),
+      new RegExp('Reconnexion au salon ' + before.code),
+    );
+    assert.equal(await guest.locator('#mainMenu.hidden').count(), 1, 'le menu reste caché');
+    await guest.screenshot({ path: path.join(screenshotDir, 'coop-retour-attente.png') });
+    await guest.waitForFunction(
+      () =>
+        __test.coop?.active && !__test.coop.reconnecting && __test.game?.coopPlayers?.length === 2,
+      null,
+      { timeout: 10000 },
+    );
+    assert.equal(await guest.evaluate(() => __test.coop.role), 'guest');
+    assert.equal(await guest.evaluate(() => __test.game.runId), before.run, 'même expédition');
+    await host.waitForFunction(() => !__test.coop.peerLost);
+    await host.waitForFunction(
+      n => __test.coop.chat.filter(l => /de retour/.test(l.text)).length > n,
+      null,
+      before.back,
+    );
+    await listenGuest();
+    await resume();
+    await guest.waitForFunction(() => !document.querySelector('#modal:not(.hidden) #coopGiveUp'));
+    const x5 = await guest.evaluate(() => __test.game.player.x);
+    await guest.keyboard.down('d');
+    await guest.waitForTimeout(400);
+    await guest.keyboard.up('d');
+    await host.waitForFunction(x => __test.game.coopPlayers[1].x > x + 20, x5);
+    await guest.waitForFunction(x => __test.game.coopPlayers[1].x > x + 20, x5);
+    assert.equal(
+      await guest.evaluate(() => localStorage.getItem(__test.SAVE)),
+      'solo-guest-must-survive',
+      'la sauvegarde solo de l’invité ne bouge pas',
+    );
+    await guest.screenshot({ path: path.join(screenshotDir, 'coop-retour-invite.png') });
+    await host.screenshot({ path: path.join(screenshotDir, 'coop-retour-hote.png') });
+    console.log('guest page reload: back in the same run');
     await guest.keyboard.press('Tab');
     await guest.waitForFunction(() => __test.game.player.weapon.type === 'sword');
     assert.equal(await host.evaluate(() => __test.game.coopPlayers[1].weapon.type), 'sword');
@@ -517,7 +580,7 @@ const server = createGameServer(
     assert.equal(await guest.evaluate(() => __test.loadMeta().bank), 500 + balances[1]);
     assert.deepEqual(errors, []);
     console.log(
-      'Coop integration passed: two independent profiles, lobby chat and kick, delta state, guest prediction under latency, in-game chat, short disconnects with rejoin, input, combat, personal loot, pause, revival, upgrades, boss phases, individual cashout, end summary with the new cards of each player and share, disconnect, solo-save preservation and host sounds replayed on the guest.',
+      'Coop integration passed: two independent profiles, lobby chat and kick, delta state, guest prediction under latency, in-game chat, short disconnects with rejoin, guest page reload, input, combat, personal loot, pause, revival, upgrades, boss phases, individual cashout, end summary with the new cards of each player and share, disconnect, solo-save preservation and host sounds replayed on the guest.',
     );
   } finally {
     if (browser) await browser.close();
