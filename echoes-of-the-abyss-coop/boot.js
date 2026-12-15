@@ -18,6 +18,7 @@
     'js/run.js',
     'js/render-world.js',
     'js/render-creatures.js',
+    'js/render-looks.js',
     'js/render-bestiary.js',
     'js/render-guardians.js',
     'js/render-events.js',

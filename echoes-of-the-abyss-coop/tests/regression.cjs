@@ -84,7 +84,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure}`,
 );
 
 let count = 0;
@@ -3802,5 +3802,84 @@ test('room events draw: merchant, wares, bell, banner, reliquary rings, turning 
   for (const room of g.rooms.values()) room.seen = true;
   t.drawMinimap();
   g.draw();
+});
+// ---------- Étape 4 : silhouettes, tenues et aperçu qui pivote ----------
+test('appearance: four silhouettes and five outfits, older saved looks get the defaults', () => {
+  assert.deepEqual([...t.PLAYER_SHAPES.map(s => s.id)], ['hood', 'diver', 'knight', 'mantle']);
+  assert.equal(t.PLAYER_OUTFITS.length, 5);
+  fresh();
+  storage.setItem(t.APPEARANCE, JSON.stringify({ head: 'red', body: 'blue', hat: 'cap' }));
+  const old = t.loadLook();
+  assert.equal(old.shape, 'hood', 'ancienne sauvegarde : capuchon');
+  assert.equal(old.outfit, 'plain');
+  assert.equal(old.hat, 'cap');
+  const odd = t.normalizeLook({ shape: 'dragon', outfit: 'cape' });
+  assert.equal(odd.shape, 'hood');
+  assert.equal(odd.outfit, 'plain');
+  assert.ok(t.saveLook({ head: 'gold', body: 'slate', shape: 'diver', outfit: 'scales' }));
+  const saved = JSON.parse(storage.getItem(t.APPEARANCE));
+  assert.equal(saved.shape, 'diver');
+  assert.equal(saved.outfit, 'scales');
+  assert.equal(t.coopProfile({ look: saved }).look.shape, 'diver', 'transmis au salon');
+  assert.equal(t.coopProfile({ look: { shape: '<script>' } }).look.shape, 'hood');
+});
+test('appearance: the random look only uses real options and unlocked accessories', () => {
+  fresh();
+  for (let i = 0; i < 80; i++) {
+    const look = t.randomLook();
+    assert.deepEqual({ ...t.normalizeLook(look) }, { ...look });
+    for (const slot of ['hat', 'face'])
+      if (look[slot]) assert.ok(t.unlockedAccessory(look[slot]), look[slot]);
+  }
+});
+test('appearance: the character turns from the front to the back, mirrored on the left', () => {
+  const front = t.lookView(0),
+    side = t.lookView(Math.PI / 2),
+    back = t.lookView(Math.PI),
+    left = t.lookView(-Math.PI / 2),
+    wrapped = t.lookView((6 * Math.PI) / 4);
+  assert.ok(!front.back && front.mirror === 1 && Math.abs(front.fx) < 1e-9);
+  assert.ok(side.fx > 4 && side.width < 0.85, 'de profil : visage de côté, corps plus étroit');
+  assert.ok(back.back, 'de dos');
+  assert.equal(left.mirror, -1, 'à gauche : en miroir');
+  assert.equal(wrapped.mirror, -1, '270° : profil gauche');
+  assert.ok(Math.abs(t.playerTurn(Math.PI / 2)) < 1e-9, 'visée vers le bas : de face');
+  assert.ok(t.lookView(t.playerTurn(-Math.PI / 2)).back, 'visée vers le haut : de dos');
+  const g = fresh();
+  for (const shape of t.PLAYER_SHAPES)
+    for (const outfit of t.PLAYER_OUTFITS)
+      for (let k = 0; k < 8; k++)
+        t.drawCreature(
+          'player',
+          100,
+          100,
+          46,
+          0,
+          null,
+          { shape: shape.id, outfit: outfit.id, hat: 'cap', face: 'round' },
+          undefined,
+          { turn: (k * Math.PI) / 4 },
+        );
+  g.player.aim = -Math.PI / 2;
+  t.drawPlayerFigure(g.player);
+});
+test('appearance: the customization screen picks a silhouette, an outfit, turns and saves', () => {
+  fresh();
+  t.saveLook({ head: 'mint', body: 'mint' });
+  t.customization();
+  const card = el('#modalCard'),
+    click = dataset => card.onclick({ target: { closest: () => ({ dataset }) } });
+  click({ shape: 'mantle' });
+  click({ outfit: 'sash' });
+  click({ turn: '1' });
+  click({ turn: '1' });
+  assert.equal(el('#turnLabel').textContent, 'Profil droit');
+  el('#lookRandom').onclick();
+  click({ shape: 'knight' });
+  click({ outfit: 'trim' });
+  el('#lookSave').onclick();
+  const saved = t.loadLook();
+  assert.equal(saved.shape, 'knight');
+  assert.equal(saved.outfit, 'trim');
 });
 console.log(`${count} regression checks passed.`);

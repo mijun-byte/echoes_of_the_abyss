@@ -1450,6 +1450,58 @@ table.runs i {
 .color-choice[aria-pressed='true'] .color-check {
   display: block;
 }
+/* Silhouettes et tenues : de petites vignettes du personnage. */
+.look-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.look-row.outfits {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.look-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 2px 7px;
+  font-size: 12px;
+  line-height: 1.15;
+  background: #081521;
+  border-color: #2a4250;
+}
+.look-choice canvas {
+  width: 56px;
+  height: 56px;
+}
+.look-choice[aria-pressed='true'] {
+  border: 2px solid var(--foam);
+  background: #12303a;
+  padding: 3px 1px 6px;
+}
+.turn-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.turn-buttons button {
+  width: 40px;
+  margin: 0;
+  padding: 4px 0;
+  font-size: 18px;
+}
+.turn-buttons span {
+  font-size: 12px;
+  color: #b8c6cc;
+}
+#characterPreview {
+  cursor: grab;
+  touch-action: none;
+}
 .custom-actions #lookSave {
   background: linear-gradient(180deg, #f6c56f, #d99a3a);
   color: #1a0f04;

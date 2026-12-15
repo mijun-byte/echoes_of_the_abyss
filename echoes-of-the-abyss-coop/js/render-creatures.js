@@ -1,7 +1,9 @@
 /* Echoes of the Abyss — Rendu des créatures : CREATURE_ART, joueur, accessoires et armes tenues. */
 'use strict';
-function drawAccessories(ctx, look) {
+/** Accessoires (chapeau, lunettes). v : vue du personnage ; de dos, les lunettes sont cachées. */
+function drawAccessories(ctx, look, v = null) {
   ctx.save();
+  if (v) ctx.translate(v.fx * 0.3, 0);
   ctx.shadowBlur = 0;
   ctx.lineWidth = 1.3;
   ctx.strokeStyle = '#162431';
@@ -117,6 +119,12 @@ function drawAccessories(ctx, look) {
     ctx.ellipse(0, -35, 12, 3, 0, 0, 7);
     ctx.stroke();
   }
+  if (v?.back) {
+    ctx.restore();
+    return;
+  }
+  // Les lunettes suivent le visage quand le personnage tourne la tête.
+  if (v) ctx.translate(v.fx * 0.7, 0);
   if (face === 'round') {
     ctx.strokeStyle = '#f1d69b';
     ctx.lineWidth = 1.4;
@@ -177,71 +185,8 @@ function rad(c, x0, y0, r0, x1, y1, r1, stops) {
 }
 const CREATURE_ART = {
   player(c, t, col, o) {
-    const sway = Math.sin(t) * 1.6,
-      body = o.body,
-      head = o.head;
-    c.fillStyle = lin(c, 0, -14, 0, 20, [
-      [0, tone(body, 0.62)],
-      [1, tone(body, 0.26)],
-    ]);
-    c.strokeStyle = INK;
-    c.lineWidth = 2.2;
-    c.lineJoin = 'round';
-    c.beginPath();
-    c.moveTo(-10, -11);
-    c.quadraticCurveTo(-15, 2, -17 + sway * 0.4, 18);
-    c.lineTo(-9, 15);
-    c.lineTo(-3, 19);
-    c.lineTo(3, 16);
-    c.lineTo(9, 19);
-    c.lineTo(17 + sway * 0.4, 17);
-    c.quadraticCurveTo(15, 2, 10, -11);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.strokeStyle = body;
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.moveTo(-15.5 + sway * 0.4, 14);
-    c.quadraticCurveTo(-13, 2, -9, -9);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(-9, 15.5);
-    c.lineTo(-3, 18.5);
-    c.lineTo(3, 15.5);
-    c.lineTo(9, 18.5);
-    c.stroke();
-    c.fillStyle = tone(body, 0.38);
-    c.fillRect(-9, 3, 18, 3);
-    eyeGlow(c, 8, 9, 2.4, '#ffd38a');
-    c.fillStyle = lin(c, 0, -27, 0, 3, [
-      [0, tone(head, 0.78)],
-      [1, tone(head, 0.34)],
-    ]);
-    c.strokeStyle = INK;
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.moveTo(-12, -5);
-    c.quadraticCurveTo(-13, -19, 0, -26);
-    c.quadraticCurveTo(13, -19, 12, -5);
-    c.quadraticCurveTo(10, 2, 0, 3);
-    c.quadraticCurveTo(-10, 2, -12, -5);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.strokeStyle = head;
-    c.lineWidth = 1.3;
-    c.beginPath();
-    c.moveTo(-10, -7);
-    c.quadraticCurveTo(-11, -18, 0, -24);
-    c.stroke();
-    c.fillStyle = '#03060a';
-    c.beginPath();
-    c.ellipse(0, -6, 7.5, 6.2, 0, 0, Math.PI * 2);
-    c.fill();
-    eyeGlow(c, -3.2, -6.5, 1.7, head);
-    eyeGlow(c, 3.2, -6.5, 1.7, head);
-    drawAccessories(c, o.look);
+    // Silhouette, tenue et orientation : js/render-looks.js.
+    drawPlayerLook(c, t, o);
   },
   slime(c, t, col) {
     const sq = Math.sin(t) * 0.08;
@@ -976,7 +921,7 @@ function drawCreature(type, x, y, size, t, tint, appearance = playerLook, ctx = 
     ctx.fill();
   }
   if (opts.face === -1) ctx.scale(-1, 1);
-  art(ctx, t || 0, col, { head, body, look, phase: opts.phase, e: opts.e });
+  art(ctx, t || 0, col, { head, body, look, phase: opts.phase, e: opts.e, turn: opts.turn });
   ctx.restore();
 }
 function enemySize(e) {
@@ -1201,8 +1146,9 @@ function drawPlayerFigure(p) {
   X.rotate(tilt);
   X.scale(st, 1 / st);
   X.globalAlpha = p.inv > 0 && Math.floor(p.inv * 15) % 2 ? 0.45 : 1;
+  // Le personnage se tourne vers sa visée (de dos quand il vise vers le haut).
   drawCreature('player', 0, 0, 46, p.walkT, null, p.look || playerLook, X, {
-    face: Math.cos(p.aim || 0) < 0 ? -1 : 1,
+    turn: playerTurn(p.aim ?? Math.PI / 2),
   });
   X.restore();
   X.globalAlpha = 1;

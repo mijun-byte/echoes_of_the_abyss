@@ -27,6 +27,33 @@ function renderAccessoryPreviews() {
     drawCreature('player', 40, 51, 53, 0, null, { head: 'mint', body: 'mint', [a.slot]: id }, ctx);
   });
 }
+const TURN_LABELS = [
+  'De face',
+  'Trois quarts droit',
+  'Profil droit',
+  'Trois quarts dos',
+  'De dos',
+  'Trois quarts dos',
+  'Profil gauche',
+  'Trois quarts gauche',
+];
+const lookShape = id => PLAYER_SHAPES.find(s => s.id === id) || PLAYER_SHAPES[0];
+const lookOutfit = id => PLAYER_OUTFITS.find(o => o.id === id) || PLAYER_OUTFITS[0];
+/** Une apparence tirée au hasard : couleurs, silhouette, tenue, et parfois un accessoire débloqué. */
+function randomLook() {
+  const any = list => list[Math.floor(Math.random() * list.length)],
+    look = {
+      head: any(CHARACTER_COLORS).id,
+      body: any(CHARACTER_COLORS).id,
+      shape: any(PLAYER_SHAPES).id,
+      outfit: any(PLAYER_OUTFITS).id,
+    };
+  for (const slot of ['hat', 'face']) {
+    const owned = ACCESSORIES.filter(a => a.slot === slot && unlockedAccessory(a.id));
+    if (owned.length && Math.random() < 0.5) look[slot] = any(owned).id;
+  }
+  return look;
+}
 function customization() {
   if (game) game.paused = true;
   let draft = { ...playerLook };
@@ -36,8 +63,17 @@ function customization() {
       c =>
         `<button type="button" class="color-choice" data-part="${part}" data-color="${c.id}" aria-label="${part === 'head' ? 'Tête' : 'Corps'} : ${c.name}" aria-pressed="${draft[part] === c.id}"><span class="color-dot" style="background:${c.hex}"></span><span>${c.name}</span><span class="color-check" aria-hidden="true">✓</span></button>`,
     ).join('');
+  // Étape 4 : silhouettes, tenues, aperçu qui pivote (8 vues) et tirage au hasard.
+  let turnStep = 0;
+  const looksRow = (kind, list) =>
+    list
+      .map(
+        x =>
+          `<button type="button" class="look-choice" data-${kind}="${x.id}" aria-pressed="${draft[kind] === x.id}"><canvas width="72" height="72" data-preview-${kind}="${x.id}" aria-hidden="true"></canvas><span>${x.name}</span></button>`,
+      )
+      .join('');
   showModal(
-    `<div class="eyebrow">TON PERSONNAGE · TES COULEURS</div><h2>Personnalisation</h2><p>La même silhouette, 100 combinaisons. Choisis séparément la tête et le corps.</p><div class="custom-layout"><div class="custom-preview"><canvas id="characterPreview" width="280" height="300" aria-label="Aperçu du personnage"></canvas><p id="lookSummary"></p><small>Apparence gratuite · Aucun effet sur les statistiques</small></div><div class="custom-palettes"><h3 id="headHeading">Couleur de la tête</h3><div class="color-grid" role="group" aria-labelledby="headHeading">${palette('head')}</div><h3 id="bodyHeading">Couleur du corps</h3><div class="color-grid" role="group" aria-labelledby="bodyHeading">${palette('body')}</div></div></div><div class="accessory-picker"><h3>Accessoires</h3><p>Casquette et lunettes rondes offertes. Les autres se gagnent dans Défis & accessoires.</p>${[
+    `<div class="eyebrow">TON PERSONNAGE</div><h2>Personnalisation</h2><p>Quatre silhouettes, cinq tenues et cent combinaisons de couleurs. Fais pivoter l’aperçu pour voir ton personnage sous tous ses angles.</p><div class="custom-layout"><div class="custom-preview"><canvas id="characterPreview" width="280" height="300" aria-label="Aperçu du personnage : glisse pour le faire pivoter"></canvas><div class="turn-buttons"><button type="button" data-turn="-1" aria-label="Tourner vers la gauche">⟲</button><span id="turnLabel" aria-live="polite">De face</span><button type="button" data-turn="1" aria-label="Tourner vers la droite">⟳</button></div><p id="lookSummary"></p><small>Apparence gratuite · Aucun effet sur les statistiques</small></div><div class="custom-palettes"><h3 id="shapeHeading">Silhouette</h3><div class="look-row shapes" role="group" aria-labelledby="shapeHeading">${looksRow('shape', PLAYER_SHAPES)}</div><h3 id="outfitHeading">Tenue</h3><div class="look-row outfits" role="group" aria-labelledby="outfitHeading">${looksRow('outfit', PLAYER_OUTFITS)}</div><h3 id="headHeading">Couleur de la tête</h3><div class="color-grid" role="group" aria-labelledby="headHeading">${palette('head')}</div><h3 id="bodyHeading">Couleur du corps</h3><div class="color-grid" role="group" aria-labelledby="bodyHeading">${palette('body')}</div></div></div><div class="accessory-picker"><h3>Accessoires</h3><p>Casquette et lunettes rondes offertes. Les autres se gagnent dans Défis & accessoires.</p>${[
       'hat',
       'face',
     ]
@@ -54,14 +90,36 @@ function customization() {
       )
       .join(
         '',
-      )}</div><p id="lookStatus" role="status"></p><div class="custom-actions"><button id="lookReset">Apparence d’origine</button><button id="lookCancel">Annuler</button><button id="lookSave">Enregistrer l’apparence</button></div>`,
+      )}</div><p id="lookStatus" role="status"></p><div class="custom-actions"><button id="lookRandom">Au hasard</button><button id="lookReset">Apparence d’origine</button><button id="lookCancel">Annuler</button><button id="lookSave">Enregistrer l’apparence</button></div>`,
   );
+  const card = $('#modalCard');
   function refresh() {
-    $('#modalCard')
+    draft = { ...draft, ...normalizeLook(draft) };
+    card
       .querySelectorAll('[data-color]')
       .forEach(b =>
         b.setAttribute('aria-pressed', String(draft[b.dataset.part] === b.dataset.color)),
       );
+    for (const kind of ['shape', 'outfit']) {
+      card
+        .querySelectorAll(`[data-${kind}]`)
+        .forEach(b => b.setAttribute('aria-pressed', String(draft[kind] === b.dataset[kind])));
+      // Petits aperçus : chaque silhouette (ou tenue) avec les couleurs choisies.
+      card.querySelectorAll(`[data-preview-${kind}]`).forEach(cv => {
+        const c = cv.getContext('2d');
+        c.clearRect(0, 0, cv.width, cv.height);
+        drawCreature(
+          'player',
+          36,
+          42,
+          62,
+          0,
+          null,
+          { ...draft, [kind]: cv.dataset[`preview${kind[0].toUpperCase()}${kind.slice(1)}`] },
+          c,
+        );
+      });
+    }
     const canvas = $('#characterPreview'),
       ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -72,15 +130,43 @@ function customization() {
     ctx.beginPath();
     ctx.ellipse(140, 251, 90, 17, 0, 0, Math.PI * 2);
     ctx.stroke();
-    drawCreature('player', 140, 155, 152, 0, null, draft, ctx);
+    drawCreature('player', 140, 155, 152, 0, null, draft, ctx, { turn: previewTurn() });
+    $('#turnLabel').textContent = TURN_LABELS[((Math.round(turnStep) % 8) + 8) % 8];
     $('#lookSummary').textContent =
-      `Tête : ${lookColor(draft.head).name} · Corps : ${lookColor(draft.body).name}`;
+      `${lookShape(draft.shape).name} · ${lookOutfit(draft.outfit).name} · Tête : ${lookColor(draft.head).name} · Corps : ${lookColor(draft.body).name}`;
     if (lobbyEdit) coopPublishLobbyLook(draft);
   }
-  $('#modalCard').onclick = e => {
-    const b = e.target.closest('[data-color]');
+  const previewTurn = () => (turnStep * Math.PI) / 4;
+  card.onclick = e => {
+    const b = e.target.closest('[data-color], [data-shape], [data-outfit], [data-turn]');
     if (!b) return;
-    draft[b.dataset.part] = b.dataset.color;
+    if (b.dataset.turn) turnStep = Math.round(turnStep) + Number(b.dataset.turn);
+    else if (b.dataset.color) draft[b.dataset.part] = b.dataset.color;
+    else if (b.dataset.shape) draft.shape = b.dataset.shape;
+    else draft.outfit = b.dataset.outfit;
+    refresh();
+  };
+  // Glisser sur l'aperçu le fait pivoter ; au lâcher, il se cale sur la vue la plus proche.
+  const preview = $('#characterPreview');
+  let dragX = null;
+  preview.onpointerdown = e => {
+    dragX = e.clientX;
+    preview.setPointerCapture?.(e.pointerId);
+  };
+  preview.onpointermove = e => {
+    if (dragX === null) return;
+    turnStep += (e.clientX - dragX) / 40;
+    dragX = e.clientX;
+    refresh();
+  };
+  preview.onpointerup = preview.onpointercancel = () => {
+    dragX = null;
+    turnStep = Math.round(turnStep);
+    refresh();
+  };
+  $('#lookRandom').onclick = () => {
+    draft = randomLook();
+    for (const slot of ['hat', 'face']) $('#accessory-' + slot).value = draft[slot] || 'none';
     refresh();
   };
   const close = () => {

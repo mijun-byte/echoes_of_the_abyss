@@ -125,10 +125,26 @@ const CHARACTER_COLORS = [
   { id: 'orange', name: 'Orange', hex: '#f3a66c' },
   { id: 'slate', name: 'Ardoise', hex: '#8795ac' },
 ];
+/** Étape 4 : silhouettes et tenues du personnage (gratuites, sans effet en jeu). */
+const PLAYER_SHAPES = [
+  { id: 'hood', name: 'Capuchon' },
+  { id: 'diver', name: 'Scaphandrier' },
+  { id: 'knight', name: 'Chevalier noyé' },
+  { id: 'mantle', name: 'Grand manteau' },
+];
+const PLAYER_OUTFITS = [
+  { id: 'plain', name: 'Unie' },
+  { id: 'sash', name: 'Écharpe' },
+  { id: 'trim', name: 'Liseré doré' },
+  { id: 'scales', name: 'Écailles' },
+  { id: 'runes', name: 'Runes d’écume' },
+];
 function normalizeLook(value) {
   return {
     head: CHARACTER_COLORS.some(c => c.id === value?.head) ? value.head : 'mint',
     body: CHARACTER_COLORS.some(c => c.id === value?.body) ? value.body : 'mint',
+    shape: PLAYER_SHAPES.some(s => s.id === value?.shape) ? value.shape : 'hood',
+    outfit: PLAYER_OUTFITS.some(o => o.id === value?.outfit) ? value.outfit : 'plain',
     ...Object.fromEntries(
       ['hat', 'face']
         .filter(slot => ACCESSORIES.some(a => a.slot === slot && a.id === value?.[slot]))
