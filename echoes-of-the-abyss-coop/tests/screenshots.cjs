@@ -635,6 +635,24 @@ const server = createGameServer(
     });
     await shot('35-fin-coop');
 
+    // L'arène, ouverte depuis la fiche de la gargouille : sa troisième vague.
+    await page.evaluate(() => {
+      hideModal();
+      coop = null;
+      const m = loadMeta();
+      m.profile = { ...m.profile, creatures: { gargoyle: 6 } };
+      localStorage.setItem(META, JSON.stringify(m));
+      startArena('creature:gargoyle');
+      const g = game;
+      g.player.inv = 1e9;
+      Object.assign(g.arena, { wave: 2, cleared: 2, next: 0.01 });
+      for (let i = 0; i < 2; i++) g.update(1 / 60);
+      for (const e of g.enemies) Object.assign(e, { spawn: 0, dormant: false });
+      for (let i = 0; i < 40; i++) g.update(1 / 60);
+    });
+    await frames();
+    await shot('36-arene');
+
     if (errors.length) throw new Error('Erreurs dans la page : ' + errors.join(' | '));
     console.log(
       `${shots.length} captures enregistrées dans ${path.relative(ROOT, outDir) || '.'}/`,
