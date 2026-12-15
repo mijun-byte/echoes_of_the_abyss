@@ -1552,6 +1552,39 @@ table.runs i {
   resize: vertical;
 }
 
+/* ---------- Arène ---------- */
+.eyebrow .eyebrow-name {
+  text-transform: none; /* un nom propre garde ses majuscules */
+}
+.codex-card .codex-arena {
+  display: block;
+  min-height: 40px; /* assez grand pour le doigt, sur téléphone aussi */
+  margin-top: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--foam, #7df3e1);
+  border-color: rgba(125, 243, 225, 0.42);
+}
+.codex-card .codex-arena:hover,
+.codex-card .codex-arena:focus-visible {
+  border-color: #7df3e1;
+}
+.codex-card .codex-arena-best {
+  display: block;
+  margin-top: 4px;
+}
+.card .arena-badges {
+  margin: 4px auto 10px;
+  text-align: center;
+}
+.card .arena-note {
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  text-wrap: balance; /* deux lignes égales plutôt qu'un mot seul */
+}
+
 /* ---------- Partager une expédition ---------- */
 .card .share-run {
   display: block;

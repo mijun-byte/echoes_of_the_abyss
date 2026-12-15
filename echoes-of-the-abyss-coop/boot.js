@@ -20,6 +20,7 @@
     'js/profile.js',
     'js/codex.js',
     'js/share.js',
+    'js/arena.js',
     'js/render-world.js',
     'js/render-creatures.js',
     'js/render-looks.js',

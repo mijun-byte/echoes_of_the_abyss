@@ -102,25 +102,33 @@ const MAX_PARTICLES = 2400,
   MAX_TEXTS = 160;
 class Game {
   constructor(floor = 1, opts = {}) {
-    this.daily = opts.daily || null;
+    // Arène (js/arena.js) : une salle close, sans pactes, que rien n'enregistre.
+    this.arena = opts.arena
+      ? { ...opts.arena, wave: 0, cleared: 0, next: ARENA.first, time: 0, start: 0, over: false }
+      : null;
+    this.daily = this.arena ? null : opts.daily || null;
     // Graine : l'expédition du jour, ou la carte du jour choisie dans un salon coop.
     this.seed = this.daily ? 'daily:' + this.daily : opts.seed || null;
     // En coop, l'hôte choisit les pactes dans le salon.
-    this.pacts = coop?.active
-      ? validPacts(opts.pacts)
-      : this.daily
-        ? dailyPacts(this.daily)
-        : validPacts(loadMeta().pacts);
+    this.pacts = this.arena
+      ? []
+      : coop?.active
+        ? validPacts(opts.pacts)
+        : this.daily
+          ? dailyPacts(this.daily)
+          : validPacts(loadMeta().pacts);
     this.size = dungeonSize(
-      opts.size ?? (this.daily || coop?.active ? 'normal' : loadMeta().dungeonSize),
+      opts.size ?? (this.daily || this.arena || coop?.active ? 'normal' : loadMeta().dungeonSize),
     ).id;
     this.hitstop = 0;
     this.flash = 0;
     this.runId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
     this.floor = floor;
-    this.rooms = withSeed(this.seed && this.seed + ':map:' + floor, () =>
-      DungeonGenerator.make(floor, this.size),
-    );
+    this.rooms = this.arena
+      ? arenaRooms()
+      : withSeed(this.seed && this.seed + ':map:' + floor, () =>
+          DungeonGenerator.make(floor, this.size),
+        );
     this.room = this.rooms.get('0,0');
     this.room.visited = true;
     this.player = new Player();
@@ -180,6 +188,7 @@ class Game {
     saveRun();
   }
   checkClear() {
+    if (this.arena) return arenaCheckClear(this);
     // Pendant l'épreuve de la cloche, c'est roomEventsTick qui ouvre les portes.
     if (this.room.trial?.state === 'running') return;
     if (this.enemies.every(e => e.dead)) {
@@ -282,6 +291,7 @@ class Game {
     this.handleDoors();
     this.handleInteraction();
     if (this.tutorial) tutorialFrame(this);
+    if (this.arena) arenaFrame(this, dt);
     this.shake *= 0.88;
     updateHud();
   }
@@ -398,6 +408,7 @@ class Game {
   }
   /** Écran de fin : ce qui t'a vaincu et les dégâts subis par type d'ennemi. */
   gameOver() {
+    if (this.arena) return arenaLost(this);
     this.paused = true;
     audio('player-death');
     const secs = Math.floor((performance.now() - this.start) / 1000),
@@ -486,7 +497,8 @@ Game.prototype.grantSoul = function (k) {
 };
 function saveRun() {
   // game.broken : partie arrêtée par le filet de sécurité, la dernière sauvegarde reste intacte.
-  if (coop?.active || !game || game.player.hp <= 0 || game.broken) return;
+  // game.arena : l'arène n'enregistre jamais rien (la partie en cours reste celle d'avant).
+  if (coop?.active || !game || game.player.hp <= 0 || game.broken || game.arena) return;
   const p = { ...game.player, weapon: { ...game.player.weapon } };
   const serialDrop = d => ({ ...d, item: d.item ? d.item[0] : undefined });
   const rooms = [...game.rooms.entries()].map(([key, r]) => [
@@ -592,7 +604,8 @@ Game.prototype.openBossChoice = function () {
   $('#bossBank').onclick = () => this.cashOut();
 };
 Game.prototype.cashOut = function () {
-  if (game !== this || !this.bossChoice || !this.room.portal || !this.room.cleared) return;
+  if (game !== this || this.arena || !this.bossChoice || !this.room.portal || !this.room.cleared)
+    return;
   const m = loadMeta();
   if (m.settledRuns?.includes(this.runId)) {
     localStorage.removeItem(SAVE);

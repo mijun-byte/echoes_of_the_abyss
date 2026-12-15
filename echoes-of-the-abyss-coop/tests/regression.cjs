@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,startArena,arenaTarget,arenaRecords,arenaHudText,pauseMenu,spellNotice,get Math(){return Math},shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
 );
 
 let count = 0;
@@ -5386,6 +5386,226 @@ test('share: the text sums up a run; a daily one gives its date, pacts and a lin
     delete sandbox.location;
     delete sandbox.URL;
   }
+});
+/** Fait avancer la partie de « secs » secondes, image par image. */
+function advance(g, secs) {
+  for (let i = 0; i < Math.round(secs * 60) && !g.paused; i++) g.update(1 / 60);
+}
+/** Le hasard du jeu fixé le temps de fn (0 : toute chance tirée réussit). */
+function withRandom(value, fn) {
+  const random = t.Math.random;
+  t.Math.random = () => value;
+  try {
+    return fn();
+  } finally {
+    t.Math.random = random;
+  }
+}
+/** Le joueur tombe pour de vrai (par Player.hit), sans protection. */
+function fall(g) {
+  Object.assign(g.player, { inv: 0, ward: 0, dashing: 0, shield: false, dodge: 0 });
+  g.player.hit(1e9, 'trap');
+}
+test('arena: opens from the card of what was defeated, in its biome, at floor-1 strength', () => {
+  const far = t.codexCreatures().find(type => t.codexHome(type) === 2);
+  fresh({ profile: { creatures: { slime: 3, [far]: 1 }, guardians: { 2: 1 } } });
+  // Les cibles : une créature du bestiaire, ou l'un des gardiens ; rien d'autre.
+  for (const id of ['creature:nope', 'creature:', 'guardian:9', 'guardian:-1', 'guardian:1.5', 'x'])
+    assert.equal(t.arenaTarget(id), null, id);
+  assert.equal(t.arenaTarget(undefined), null);
+  for (const type of t.codexCreatures())
+    assert.equal(t.arenaTarget('creature:' + type).floor, t.codexHome(type) + 1, type);
+  t.GUARDIAN_NAMES.forEach((name, i) => {
+    const target = t.arenaTarget('guardian:' + i);
+    assert.equal(target.name, name);
+    assert.equal(t.guardianKind(target.floor), i, 'le gardien de son premier étage');
+  });
+  // Le bestiaire : un bouton sur les fiches déjà vaincues, et seulement elles.
+  t.mainMenu();
+  t.codexMenu();
+  const html = el('#modalCard').innerHTML;
+  for (const id of ['creature:slime', 'creature:' + far, 'guardian:2'])
+    assert.ok(html.includes(`data-arena="${id}">Affronter dans l’arène</button>`), id);
+  assert.equal((html.match(/data-arena=/g) || []).length, 3);
+  assert.equal(t.startArena('creature:bat'), false, 'pas d’arène pour une créature inconnue');
+  assert.equal(t.startArena('guardian:0'), false, 'ni pour un gardien jamais vaincu');
+  t.coop = { active: false, role: 'host' };
+  assert.equal(t.startArena('creature:slime'), false, 'ni pendant un salon coop');
+  t.codexMenu();
+  assert.ok(!el('#modalCard').innerHTML.includes('data-arena='), 'pas de bouton en coop');
+  t.coop = null;
+  // L'arène d'une créature du troisième biome : son décor, une salle close, sa force de l'étage 1.
+  assert.equal(t.startArena('creature:' + far), true);
+  const g = t.game;
+  assert.equal(g.floor, 3);
+  assert.equal(g.rooms.size, 1, 'une seule salle, sans porte');
+  assert.ok(g.room.locked && !g.room.obstacles.length);
+  assert.deepEqual([...g.pacts], []);
+  assert.equal(g.daily, null);
+  g.player.inv = 1e9;
+  assert.equal(t.arenaHudText(g), 'Prépare-toi…');
+  advance(g, 1.3);
+  assert.equal(g.enemies.length, 1, 'une créature dans la première vague');
+  const e = g.enemies[0];
+  g.floor = 1;
+  const weak = new t.Enemy(far, 0, 0);
+  g.floor = 3;
+  const home = new t.Enemy(far, 0, 0);
+  assert.equal(e.type, far);
+  assert.equal(e.maxHp, weak.maxHp, 'la force de l’étage 1');
+  assert.equal(e.damage, weak.damage);
+  assert.ok(e.maxHp < home.maxHp, 'plus faible qu’à son étage');
+  assert.equal(el('#floorText').textContent, 'Arène · ' + t.ENEMY_NAMES[far]);
+  assert.equal(el('#enemyText').textContent, 'Vague 1 · 1 restante');
+});
+test('arena: waves grow, nothing is earned or counted, the saved expedition stays untouched', () => {
+  fresh({ bank: 777, profile: { creatures: { slime: 3 } }, achievements: [] });
+  const save = storage.getItem(t.SAVE),
+    meta = JSON.parse(storage.getItem(t.META));
+  assert.ok(save, 'une expédition est enregistrée');
+  t.startArena('creature:slime');
+  const g = t.game,
+    p = g.player;
+  p.inv = 1e9;
+  const sizes = [];
+  for (let wave = 1; wave <= 6; wave++) {
+    advance(g, wave === 1 ? 1.3 : 1.9);
+    const foes = g.enemies.filter(e => !e.dead);
+    sizes.push(foes.length);
+    assert.equal(!!foes[0].elite, wave >= 4, `élite à la vague ${wave}`);
+    assert.equal(!!foes[0].affix, wave >= 6, `affixe à la vague ${wave}`);
+    assert.ok(foes.slice(1).every(e => !e.elite));
+    // Hasard à 0 : hors de l'arène, chaque victoire donnerait de l'or et un objet.
+    if (wave < 6) withRandom(0, () => foes.forEach(e => e.die()));
+  }
+  assert.deepEqual(sizes, [1, 2, 3, 3, 3, 3]);
+  assert.equal(t.arenaHudText(g), 'Vague 6 · 3 restantes');
+  assert.equal(g.arena.cleared, 5);
+  t.saveRun();
+  assert.equal(storage.getItem(t.SAVE), save, 'l’arène n’enregistre jamais rien');
+  assert.equal(p.level, 1, 'pas d’expérience');
+  assert.equal(p.xp, 0);
+  assert.equal(p.gold, 0, 'pas d’or');
+  assert.equal(g.drops.length, 0, 'pas d’objet');
+  // Le joueur tombe : la fin de l'arène, un record, et rien d'autre ne change.
+  fall(g);
+  const html = el('#modalCard').innerHTML;
+  assert.match(html, /<h2>L’arène a eu raison de toi<\/h2>/);
+  assert.match(html, /<span class="badge">Nouveau record<\/span>/);
+  assert.ok(html.includes('<small>Vagues vaincues</small><b>5</b>'));
+  assert.ok(html.includes('<small>Record</small><b>5 vagues</b>'));
+  assert.ok(html.includes('L’arène ne compte pas'));
+  assert.equal(storage.getItem(t.SAVE), save, 'la partie enregistrée est intacte');
+  const after = JSON.parse(storage.getItem(t.META));
+  assert.deepEqual({ ...after.arena }, { 'creature:slime': 5 });
+  delete after.arena;
+  assert.deepEqual(after, meta, 'ni banque, ni chroniques, ni profil, ni bestiaire, ni défis');
+  // Recommencer : une nouvelle arène, pas une expédition. Moins bien : pas de record.
+  el('#modalCard [data-arena-go=again]').onclick();
+  assert.notEqual(t.game, g);
+  assert.equal(t.game.arena.id, 'creature:slime');
+  assert.equal(t.game.arena.wave, 0);
+  advance(t.game, 1.3);
+  t.game.enemies.forEach(e => e.die());
+  fall(t.game);
+  assert.ok(!el('#modalCard').innerHTML.includes('Nouveau record'));
+  assert.equal(t.arenaRecords()['creature:slime'], 5);
+  // Retour au bestiaire, par le menu principal : « Continuer » reprend l'expédition d'avant.
+  el('#modalCard [data-arena-go=codex]').onclick();
+  assert.equal(t.game, null);
+  assert.match(el('#modalCard').innerHTML, /Les créatures de l’abîme/);
+  assert.ok(el('#modalCard').innerHTML.includes('Record de l’arène : 5 vagues'));
+  assert.equal(storage.getItem(t.SAVE), save);
+});
+test('arena: a guardian duel is timed, keeps the fastest win and unlocks nothing', () => {
+  // Le gardien de l'étage 5 : dans une vraie expédition, cet étage débloquerait « Explorateur ».
+  fresh({ profile: { guardians: { 4: 1 } }, achievements: [] });
+  const save = storage.getItem(t.SAVE),
+    duel = (secs, clean = true) => {
+      assert.equal(t.startArena('guardian:4'), true);
+      const g = t.game;
+      g.player.inv = 1e9;
+      advance(g, 1.3);
+      const b = g.boss;
+      assert.ok(b instanceof t.Boss);
+      assert.equal(b.kind, 4);
+      assert.equal(g.floor, 5);
+      assert.equal(b.maxHp, 505, 'la force de l’étage 1');
+      assert.equal(t.arenaHudText(g), 'Duel · 0 s');
+      g.arena.time = g.arena.start + secs;
+      b.damageTaken = clean ? 0 : 10;
+      b.hit(1e9, 0);
+      b.phaseShift = 0;
+      b.hit(1e9, 0);
+      assert.ok(b.dead && g.paused);
+      return g;
+    };
+  let g = duel(72.4);
+  let html = el('#modalCard').innerHTML;
+  assert.match(html, /<h2>Victoire dans l’arène<\/h2>/);
+  assert.ok(html.includes('<small>Temps du duel</small><b>1 min 12 s</b>'));
+  assert.match(html, /Nouveau record/);
+  assert.match(html, /Sans une égratignure/);
+  assert.equal(g.room.portal, undefined, 'pas de portail');
+  assert.ok(!g.bossChoice && !g.drops.length, 'ni récompense, ni butin');
+  assert.equal(g.player.souls.filter(Boolean).length, 0, 'pas de pouvoir de biome');
+  assert.deepEqual([...(t.loadMeta().achievements || [])], [], 'aucun défi débloqué');
+  assert.equal(t.arenaRecords()['guardian:4'], 72);
+  // Plus lent : pas de record. Plus rapide : nouveau record.
+  duel(90, false);
+  html = el('#modalCard').innerHTML;
+  assert.ok(!html.includes('Nouveau record') && !html.includes('égratignure'));
+  assert.ok(html.includes('<small>Record</small><b>1 min 12 s</b>'));
+  duel(50);
+  assert.equal(t.arenaRecords()['guardian:4'], 50);
+  // Battu par le gardien : ce qu'il lui restait de PV, et le record ne bouge pas.
+  t.startArena('guardian:4');
+  g = t.game;
+  advance(g, 1.3);
+  g.boss.hp = g.boss.maxHp * 0.42;
+  fall(g);
+  html = el('#modalCard').innerHTML;
+  assert.ok(html.includes('<small>PV du gardien</small><b>42 %</b>'));
+  assert.equal(t.arenaRecords()['guardian:4'], 50);
+  assert.equal(storage.getItem(t.SAVE), save);
+  assert.equal(t.profileOf().runs, 0, 'aucune expédition comptée');
+});
+test('arena: every creature of the bestiary can be practised, with an elite and its affix', () => {
+  const all = t.codexCreatures();
+  fresh({ profile: { creatures: Object.fromEntries(all.map(c => [c, 1])) } });
+  for (const type of all) {
+    assert.equal(t.startArena('creature:' + type), true, type);
+    const g = t.game;
+    g.player.inv = 1e9;
+    g.arena.wave = 5;
+    g.arena.next = 0.01;
+    advance(g, 3);
+    const foes = g.enemies.filter(e => e.type === type && !e.dead);
+    assert.ok(foes.length >= 3, type);
+    assert.ok(foes[0].elite && foes[0].affix, type);
+    assert.ok(Number.isFinite(g.player.hp), type);
+  }
+});
+test('arena: pause offers to restart or leave the arena, never a new expedition', () => {
+  fresh({ profile: { creatures: { slime: 1 } } });
+  const save = storage.getItem(t.SAVE);
+  t.startArena('creature:slime');
+  t.pauseMenu();
+  let html = el('#modalCard').innerHTML;
+  assert.match(html, /data-p="restart">Recommencer l’arène</);
+  assert.match(html, /data-p="leave">Quitter l’arène</);
+  assert.ok(!html.includes('Défis') && t.game.paused);
+  el('#modalCard [data-p=resume]').onclick();
+  assert.equal(t.game.paused, false);
+  const first = t.game;
+  t.pauseMenu();
+  el('#modalCard [data-p=restart]').onclick();
+  assert.ok(t.game !== first && t.game.arena, 'une nouvelle arène');
+  t.pauseMenu();
+  el('#modalCard [data-p=leave]').onclick();
+  assert.equal(t.game, null);
+  assert.match(el('#modalCard').innerHTML, /Les créatures de l’abîme/);
+  assert.equal(storage.getItem(t.SAVE), save, 'l’expédition enregistrée attend toujours');
 });
 test('coop end: each player gets the solo summary, their own new cards and a share', () => {
   const g = coopFixture(),

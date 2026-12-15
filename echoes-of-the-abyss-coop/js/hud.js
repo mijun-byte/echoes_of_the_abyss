@@ -186,12 +186,13 @@ function updateHud() {
   $('#levelText').textContent = 'Niv. ' + p.level;
   $('#goldText').textContent = money(p.gold);
   const threat = threatOf(game.pacts);
-  $('#floorText').textContent =
-    'Étage ' +
-    game.floor +
-    (threat ? ' · Menace ' + threat : '') +
-    (game.daily ? ' · Jour' : '') +
-    (game.size && game.size !== 'normal' ? ' · ' + dungeonSize(game.size).name + ' donjon' : '');
+  $('#floorText').textContent = game.arena
+    ? 'Arène · ' + game.arena.name
+    : 'Étage ' +
+      game.floor +
+      (threat ? ' · Menace ' + threat : '') +
+      (game.daily ? ' · Jour' : '') +
+      (game.size && game.size !== 'normal' ? ' · ' + dungeonSize(game.size).name + ' donjon' : '');
   $('#roomText').textContent =
     biomeOf(game.floor).name +
     ' · ' +
@@ -207,12 +208,15 @@ function updateHud() {
       fountain: 'Fontaine',
       challenge: 'Épreuve',
       vault: 'Reliquaire piégé',
+      arena: 'Arène',
     }[game.room.type] || 'Crypte') +
     (game.room.merchant && !game.room.merchant.gone ? ' · Colporteur' : '');
   let n = game.enemies.filter(e => !e.dead && !e.training).length;
-  $('#enemyText').textContent = game.room.locked
-    ? `${n} ennemi${n > 1 ? 's' : ''} restant${n > 1 ? 's' : ''}`
-    : '';
+  $('#enemyText').textContent = game.arena
+    ? arenaHudText(game)
+    : game.room.locked
+      ? `${n} ennemi${n > 1 ? 's' : ''} restant${n > 1 ? 's' : ''}`
+      : '';
   $('#weaponText').textContent =
     p.weapon.name + (p.weapon.type === 'axe' ? ' · Déplacement −25%' : '');
   $('#chargeHud').classList.toggle('hidden', p.weapon.type !== 'laser');

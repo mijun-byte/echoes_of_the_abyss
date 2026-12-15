@@ -1002,16 +1002,16 @@ class Enemy {
     checkChallenges();
     const xp = Math.round((this.elite ? 32 : this.minion ? 4 : 14) * dungeonSize(game.size).xp);
     if (coop?.active) for (const p of game.coopPlayers) coopAs(p, () => p.gainXp(xp));
-    else game.player.gainXp(xp);
+    else if (!game.arena) game.player.gainXp(xp); // l'arène ne rapporte rien
     burst(this.x, this.y, this.elite ? '#bf67ff' : '#8e3e43', 18);
     if (!(this instanceof Boss)) audio(this.elite ? 'death-elite' : 'death', { x: this.x });
     // Les créatures invoquées ne rapportent ni or ni objet : pas de récolte sans fin.
-    if (!this.minion && Math.random() < 0.55) {
+    if (!this.minion && !game.arena && Math.random() < 0.55) {
       let n = irnd(2, 8) * (this.elite ? 3 : 1);
       awardGold(n * 30 * difficulty(game.floor).gold);
     }
     // Un objet tombe toujours à portée de main, même d'une créature repoussée contre un mur.
-    if (!this.minion && Math.random() < (this.elite ? 0.18 : 0.055))
+    if (!this.minion && !game.arena && Math.random() < (this.elite ? 0.18 : 0.055))
       game.drops.push(makeDrop(clamp(this.x, 90, W - 90), clamp(this.y, 90, H - 90)));
     if (game.player.kills % game.player.explodeEvery === 0) {
       for (const e of game.enemies)
@@ -1438,6 +1438,8 @@ class Boss extends Enemy {
   die() {
     if (this.dead) return;
     super.die();
+    // Dans l'arène : ni pouvoir, ni butin, ni portail ; le duel est gagné.
+    if (game.arena) return arenaWon(game, this);
     // Chaque biome donne son pouvoir, quel que soit le cycle du gardien.
     game.grantSoul(this.kind % 3);
     game.stats.bosses++;

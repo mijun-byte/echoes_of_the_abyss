@@ -108,21 +108,21 @@ function codexPipsHtml(label, value, max, cls) {
   const n = codexPips(value, max);
   return `<div class="codex-stat ${cls}"><dt>${label}</dt><dd aria-label="${n} sur 5">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</dd></div>`;
 }
-function codexCard(type, p) {
+function codexCard(type, p, records = {}) {
   const kills = p.creatures[type] || 0,
     also = codexAlso(type).map(codexBiomeShort);
   if (!kills)
     return `<article class="codex-card unknown"><canvas class="codex-portrait" data-codex="${type}" width="160" height="160" aria-hidden="true"></canvas><div><h4>???</h4><p>Fiche à découvrir : remporte une victoire contre cette créature.</p></div></article>`;
   const max = i => Math.max(...Object.values(ENEMY).map(s => s[i])),
     [hp, speed, damage] = ENEMY[type];
-  return `<article class="codex-card"><canvas class="codex-portrait" data-codex="${type}" width="160" height="160" aria-hidden="true"></canvas><div><h4>${ENEMY_NAMES[type]}</h4><b class="codex-kills">${scoreFmt(kills)} victoire${kills > 1 ? 's' : ''}</b><dl class="codex-stats">${codexPipsHtml('PV', hp, max(0), 'hp')}${codexPipsHtml('Vitesse', speed, max(1), 'speed')}${codexPipsHtml('Dégâts', damage, max(2), 'damage')}</dl><p>${CODEX_TIPS[type] || ''}</p>${also.length ? `<small>Aussi : ${also.join(', ')}</small>` : ''}</div></article>`;
+  return `<article class="codex-card"><canvas class="codex-portrait" data-codex="${type}" width="160" height="160" aria-hidden="true"></canvas><div><h4>${ENEMY_NAMES[type]}</h4><b class="codex-kills">${scoreFmt(kills)} victoire${kills > 1 ? 's' : ''}</b><dl class="codex-stats">${codexPipsHtml('PV', hp, max(0), 'hp')}${codexPipsHtml('Vitesse', speed, max(1), 'speed')}${codexPipsHtml('Dégâts', damage, max(2), 'damage')}</dl><p>${CODEX_TIPS[type] || ''}</p>${also.length ? `<small>Aussi : ${also.join(', ')}</small>` : ''}${codexArenaButton(`creature:${type}`, records)}</div></article>`;
 }
-function codexGuardianCard(i, p) {
+function codexGuardianCard(i, p, records = {}) {
   const wins = p.guardians[i] || 0,
     floors = `Étages ${codexGuardianFloors(i).join(', ')}…`;
   if (!wins)
     return `<article class="codex-card guardian unknown" style="--biome:${ART_BIOMES[i % 3].accent}"><canvas class="codex-portrait" data-codex="boss${i}" width="160" height="160" aria-hidden="true"></canvas><div><h4>???</h4><p>Gardien ${codexOfBiome(i % 3)}. ${floors}</p></div></article>`;
-  return `<article class="codex-card guardian" style="--biome:${ART_BIOMES[i % 3].accent}"><canvas class="codex-portrait" data-codex="boss${i}" width="160" height="160" aria-hidden="true"></canvas><div><h4>${GUARDIAN_NAMES[i]}</h4><b class="codex-kills">${scoreFmt(wins)} victoire${wins > 1 ? 's' : ''}</b><p class="codex-floors">${codexBiomeShort(i % 3)} · ${floors}<br>Phase II : <em>${GUARDIAN_PHASES[i]}</em></p><p>${GUARDIAN_TIPS[i]}</p></div></article>`;
+  return `<article class="codex-card guardian" style="--biome:${ART_BIOMES[i % 3].accent}"><canvas class="codex-portrait" data-codex="boss${i}" width="160" height="160" aria-hidden="true"></canvas><div><h4>${GUARDIAN_NAMES[i]}</h4><b class="codex-kills">${scoreFmt(wins)} victoire${wins > 1 ? 's' : ''}</b><p class="codex-floors">${codexBiomeShort(i % 3)} · ${floors}<br>Phase II : <em>${GUARDIAN_PHASES[i]}</em></p><p>${GUARDIAN_TIPS[i]}</p>${codexArenaButton(`guardian:${i}`, records)}</div></article>`;
 }
 /** Dessine un portrait : la créature telle qu'en jeu, ou sa silhouette si elle reste à découvrir. */
 function drawCodexPortrait(cv) {
@@ -169,6 +169,7 @@ function drawCodexPortrait(cv) {
 }
 function codexMenu() {
   const p = profileOf(),
+    records = arenaRecords(),
     types = codexCreatures(),
     met = types.filter(t => p.creatures[t]).length,
     guardians = GUARDIAN_NAMES.filter((_, i) => p.guardians[i]).length,
@@ -176,7 +177,7 @@ function codexMenu() {
       (b, i) =>
         `<section class="codex-biome" style="--biome:${b.accent}"><h3>${b.name}</h3><div class="codex-grid">${types
           .filter(t => codexHome(t) === i)
-          .map(t => codexCard(t, p))
+          .map(t => codexCard(t, p, records))
           .join('')}</div></section>`,
     ),
     note =
@@ -184,9 +185,13 @@ function codexMenu() {
         ? '<p class="codex-note">Les victoires d’avant cette mise à jour ne sont pas comptées créature par créature : chaque fiche s’ouvre à ta prochaine victoire contre elle.</p>'
         : '';
   showModal(
-    `${chronicleTabs('bestiary')}<div class="eyebrow">Bestiaire</div><h2>Les créatures de l’abîme</h2><p class="codex-progress"><b>${met}</b> / ${types.length} créatures · <b>${guardians}</b> / ${GUARDIAN_NAMES.length} gardiens</p>${note}<div class="codex">${sections.join('')}<section class="codex-biome guardians"><h3>Les gardiens</h3><div class="codex-grid">${GUARDIAN_NAMES.map((_, i) => codexGuardianCard(i, p)).join('')}</div></section></div><button id="codexBack">Retour</button>`,
+    `${chronicleTabs('bestiary')}<div class="eyebrow">Bestiaire</div><h2>Les créatures de l’abîme</h2><p class="codex-progress"><b>${met}</b> / ${types.length} créatures · <b>${guardians}</b> / ${GUARDIAN_NAMES.length} gardiens</p>${note}<div class="codex">${sections.join('')}<section class="codex-biome guardians"><h3>Les gardiens</h3><div class="codex-grid">${GUARDIAN_NAMES.map((_, i) => codexGuardianCard(i, p, records)).join('')}</div></section></div><button id="codexBack">Retour</button>`,
   );
   bindChronicleTabs();
   $('#modalCard').querySelectorAll('canvas[data-codex]').forEach(drawCodexPortrait);
+  // L'arène (js/arena.js) : affronter, sans risque, ce qu'on a déjà vaincu.
+  $('#modalCard')
+    .querySelectorAll('[data-arena]')
+    .forEach(b => (b.onclick = () => startArena(b.dataset.arena)));
   $('#codexBack').onclick = mainMenu;
 }

@@ -91,7 +91,7 @@ function challengeProgress(id) {
 }
 function checkChallenges() {
   if (coop?.active) return;
-  if (!game) return;
+  if (!game || game.arena) return; // l'arène ne débloque rien
   const m = loadMeta(),
     owned = m.achievements || [],
     won = CHALLENGES.filter(c => !owned.includes(c.id) && challengeProgress(c.id) >= c.goal);

@@ -684,6 +684,7 @@ function bankShop(message = '', share = '') {
 }
 function pauseMenu() {
   if (!game) return;
+  if (game.arena) return arenaPause();
   saveRun();
   game.paused = true;
   showModal(
