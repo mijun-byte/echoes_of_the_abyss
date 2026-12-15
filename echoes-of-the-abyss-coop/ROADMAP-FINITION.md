@@ -52,6 +52,7 @@ Les étapes 2 à 6 restent à réaliser. Les couleurs et accessoires sont déjà
 - **Fin d’expédition coop** : chaque joueur a le même résumé qu’en solo (étage, ennemis, gardiens, durée, dégâts, sa part du butin), ses nouvelles fiches du bestiaire, ses échos et le partage du résultat.
 - **Arène d’entraînement** : depuis le bestiaire, affronter une créature (vagues sans fin) ou un gardien (duel chronométré) déjà vaincus, à la force du premier étage ; seuls les records sont gardés, rien d’autre ne compte.
 - **Carnet de l’expédition du jour** : les 14 derniers jours, la série de jours joués à la suite (annoncée en fin de partie et au menu) et la meilleure série.
+- **Chasse aux bugs** : 64 longues parties du robot (410 étages) ; corrigés : pactes du jour différents selon le navigateur, arme échangée tombée sur une autre contre un mur, butin tombé dans un bassin hors de portée.
 
 ## Reprendre sans clé USB
 
