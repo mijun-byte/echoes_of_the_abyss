@@ -2,10 +2,17 @@
 const http = require('node:http'),
   crypto = require('node:crypto');
 const { WebSocketServer, WebSocket } = require('ws');
+// Fonctions en plus du protocole 2, annoncées dans /health et dans le message « room » :
+// chat, expulsion depuis le salon, reconnexion après une coupure courte. Un client qui ne les
+// annonce pas (ancienne version) garde exactement l'ancien comportement.
+const FEATURES = ['chat', 'kick', 'rejoin'];
+const CHAT = { max: 200, burst: 5, window: 5000 };
 function createRelay({
   origins = process.env.ALLOWED_ORIGINS ||
     'https://mijun-byte.github.io,http://localhost:8080,http://127.0.0.1:8080',
   maxRooms = 100,
+  graceMs = 30000, // temps laissé à un joueur coupé pour revenir dans une partie lancée
+  kickBanMs = 120000, // un joueur retiré ne peut pas revenir dans ce salon pendant ce temps
 } = {}) {
   const allowed = new Set(
       origins
@@ -18,7 +25,11 @@ function createRelay({
     res.setHeader('Content-Type', 'application/json');
     res.writeHead(req.url === '/health' ? 200 : 404);
     res.end(
-      JSON.stringify(req.url === '/health' ? { ok: true, protocol: 2 } : { error: 'Not found' }),
+      JSON.stringify(
+        req.url === '/health'
+          ? { ok: true, protocol: 2, features: FEATURES }
+          : { error: 'Not found' },
+      ),
     );
   });
   const wss = new WebSocketServer({
@@ -49,21 +60,49 @@ function createRelay({
     const state = lobbyState(room);
     for (const peer of room.peers) send(peer, state);
   };
-  function leave(s) {
-    const room = rooms.get(s.code);
+  const token = () => crypto.randomBytes(16).toString('hex');
+  // Ferme le salon : chaque joueur encore là reçoit le message (compris par toutes les versions).
+  function endRoom(code, message, except = null) {
+    const room = rooms.get(code);
     if (!room) return;
-    rooms.delete(s.code);
+    rooms.delete(code);
+    clearTimeout(room.graceTimer);
     for (const peer of room.peers) {
       peer.code = null;
-      if (peer !== s) {
-        send(peer, {
-          type: 'ended',
-          message: 'Ton partenaire a quitté le salon. L’expédition coop est terminée.',
-        });
+      if (peer !== except) {
+        send(peer, { type: 'ended', message });
         peer.close(1000);
       }
     }
+  }
+  function leave(s) {
+    const code = s.code,
+      room = rooms.get(code);
+    if (!room || !room.peers.includes(s)) return;
     s.code = null;
+    const quit = 'Ton partenaire a quitté le salon. L’expédition coop est terminée.';
+    // Dans le salon, l'invité qui part libère sa place : l'hôte garde son salon et son code.
+    if (!room.started && s.role === 'guest') {
+      room.peers = room.peers.filter(p => p !== s);
+      broadcastLobby(room);
+      return;
+    }
+    // Partie lancée : un client récent a quelques secondes pour revenir (même jeton).
+    if (room.started && s.caps?.includes('rejoin') && !room.lost) {
+      room.peers = room.peers.filter(p => p !== s);
+      const other = room.peers[0];
+      if (!other) return endRoom(code, quit);
+      room.lost = { role: s.role, token: s.token, profile: s.profile, caps: s.caps };
+      send(other, { type: 'peer_lost', grace: Math.round(graceMs / 1000) });
+      room.graceTimer = setTimeout(
+        () =>
+          endRoom(code, 'Ton partenaire n’est pas revenu à temps. L’expédition coop est terminée.'),
+        graceMs,
+      );
+      room.graceTimer.unref?.();
+      return;
+    }
+    endRoom(code, quit, s);
   }
   server.on('upgrade', (req, socket, head) => {
     if (
@@ -77,7 +116,14 @@ function createRelay({
     }
     wss.handleUpgrade(req, socket, head, s => wss.emit('connection', s, req));
   });
-  wss.on('connection', s => {
+  wss.on('connection', (s, req) => {
+    s.ip =
+      String(req?.headers?.['x-forwarded-for'] || '')
+        .split(',')[0]
+        .trim() ||
+      req?.socket?.remoteAddress ||
+      '';
+    s.chat = [];
     s.alive = true;
     s.created = Date.now();
     s.window = Date.now();
@@ -108,6 +154,8 @@ function createRelay({
           return fail(s, 'Versions incompatibles : actualisez tous les deux le jeu.');
         if (!m.profile || JSON.stringify(m.profile).length > 4096)
           return fail(s, 'Profil invalide.');
+        s.caps = Array.isArray(m.caps) ? FEATURES.filter(f => m.caps.includes(f)) : [];
+        s.token = token();
         if (m.type === 'create') {
           if (rooms.size >= maxRooms) return fail(s, 'Serveur complet, réessaie plus tard.');
           let code;
@@ -118,30 +166,95 @@ function createRelay({
           s.role = 'host';
           s.profile = m.profile;
           s.ready = true;
-          const room = { peers: [s], started: false };
+          const room = { peers: [s], started: false, kicked: new Map() };
           rooms.set(code, room);
-          send(s, { type: 'room', role: 'host', code });
+          send(s, { type: 'room', role: 'host', code, token: s.token, features: FEATURES });
           broadcastLobby(room);
         } else {
           const code = typeof m.code === 'string' ? m.code.toUpperCase().trim() : '';
           const room = rooms.get(code);
           if (!room || room.started || room.peers.length !== 1)
             return fail(s, 'Salon introuvable, complet ou déjà lancé.');
+          if ((room.kicked.get(s.ip) || 0) > Date.now())
+            return fail(
+              s,
+              'L’hôte t’a retiré de ce salon. Attends deux minutes ou demande un nouveau code.',
+            );
           s.code = code;
           s.role = 'guest';
           s.profile = m.profile;
           s.ready = false;
           room.peers.push(s);
-          send(s, { type: 'room', role: 'guest', code });
+          send(s, { type: 'room', role: 'guest', code, token: s.token, features: FEATURES });
           broadcastLobby(room);
           for (const peer of room.peers)
             send(peer, { type: 'ready', profiles: room.peers.map(p => p.profile) });
         }
         return;
       }
+      // Retour d'un joueur coupé : même salon, même rôle, prouvé par son jeton.
+      if (m.type === 'rejoin') {
+        if (s.code) return fail(s, 'Tu es déjà dans un salon.');
+        if (++s.joinTries > 12) return s.close(1008);
+        const code = typeof m.code === 'string' ? m.code.toUpperCase().trim() : '',
+          room = rooms.get(code),
+          lost = room?.lost;
+        if (
+          !lost ||
+          typeof m.token !== 'string' ||
+          m.token.length !== lost.token.length ||
+          !crypto.timingSafeEqual(Buffer.from(m.token), Buffer.from(lost.token))
+        )
+          return fail(s, 'Impossible de reprendre : la partie est terminée.');
+        clearTimeout(room.graceTimer);
+        room.lost = null;
+        Object.assign(s, {
+          code,
+          role: lost.role,
+          token: lost.token,
+          profile: lost.profile,
+          caps: lost.caps,
+          ready: true,
+        });
+        room.peers.push(s);
+        room.peers.sort((a, b) => (a.role === 'host' ? -1 : 1) - (b.role === 'host' ? -1 : 1));
+        send(s, { type: 'rejoined', role: s.role, code });
+        for (const peer of room.peers) if (peer !== s) send(peer, { type: 'peer_back' });
+        return;
+      }
       const room = rooms.get(s.code);
       if (!room) return;
       const other = room.peers.find(p => p !== s);
+      if (m.type === 'chat') {
+        const now = Date.now();
+        s.chat = s.chat.filter(t => now - t < CHAT.window);
+        if (s.chat.length >= CHAT.burst)
+          return send(s, { type: 'chat_refused', message: 'Doucement : attends un instant.' });
+        const text = String(m.text ?? '')
+          .replace(/[\u0000-\u001f\u007f]/g, ' ')
+          .trim()
+          .slice(0, CHAT.max);
+        if (!text) return;
+        s.chat.push(now);
+        const name = String(s.profile?.name || (s.role === 'host' ? 'Hôte' : 'Invité')).slice(
+          0,
+          20,
+        );
+        for (const peer of room.peers)
+          send(peer, { type: 'chat', from: s.role, name, text, at: now });
+        return;
+      }
+      if (m.type === 'kick' && s.role === 'host' && !room.started) {
+        const guest = room.peers.find(p => p.role === 'guest');
+        if (!guest) return;
+        room.kicked.set(guest.ip, Date.now() + kickBanMs);
+        room.peers = room.peers.filter(p => p !== guest);
+        guest.code = null;
+        send(guest, { type: 'ended', message: 'L’hôte t’a retiré du salon.' });
+        guest.close(1000);
+        broadcastLobby(room);
+        return;
+      }
       if (m.type === 'lobby_update' && !room.started) {
         if (m.profile && JSON.stringify(m.profile).length <= 4096) s.profile = m.profile;
         if (s.role === 'guest' && typeof m.ready === 'boolean') s.ready = m.ready;
