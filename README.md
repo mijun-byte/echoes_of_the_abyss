@@ -10,3 +10,4 @@ Elle n'est jamais fusionnée dans `main` et peut être supprimée sans risque.
 - `amelioration-3/` : robot joueur (mêlée de fin de partie avant et après les chiffres de dégâts additionnés ; menu, combat, gardien et colporteur inchangés).
 - `amelioration-4/` : jeu sans réseau (menu, aide avec la rubrique « Sans réseau », coop qui dit qu'il faut Internet, partie lancée ; tout est pris serveur arrêté et réseau coupé).
 - `amelioration-5/` : bestiaire illustré (fiches des créatures, gardiens et silhouettes, téléphone, fin d'expédition qui annonce les nouvelles fiches).
+- `amelioration-6/` : filet de sécurité (panneau en pleine partie, téléphone, copie refusée, sauvegarde illisible, rubrique de l'aide).
