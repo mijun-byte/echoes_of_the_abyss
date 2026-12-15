@@ -1384,6 +1384,44 @@ function coopDrawLabels() {
     X.restore();
   }
 }
+/** Le résumé d'une expédition coop terminée, pour le partage (pas de score en coop). */
+function coopShareOf(g, end) {
+  const s = g.stats || {};
+  return {
+    coop: true,
+    floor: end.floor,
+    bosses: s.bosses,
+    kills: s.kills,
+    secs: Math.floor(s.time || 0),
+    result: end.cash ? 'cash' : 'death',
+    pacts: g.pacts,
+  };
+}
+/** Fin d'une expédition coop : le même résumé qu'en solo, avec la part et les fiches de chacun. */
+function coopEndHtml(end, ok) {
+  const c = coop,
+    s = game.stats || {},
+    me = game.coopPlayers?.[c.local] || game.player,
+    news = game.coopNews?.id === end.id ? game.coopNews.names : [],
+    echoes = [...new Set((me?.echoes || []).filter(i => echoMeta(i).rank > 0))],
+    cell = (label, value) => `<div><small>${label}</small><b>${value}</b></div>`;
+  const cells = [
+    cell('Étage atteint', end.floor),
+    cell('Ennemis vaincus', scoreFmt(s.kills || 0)),
+    cell('Gardiens', s.bosses || 0),
+    cell('Durée', shareDuration(Math.floor(s.time || 0))),
+    cell('Dégâts infligés', scoreFmt(Math.floor(s.damage || 0))),
+    end.cash
+      ? cell('Ta part du butin', money(end.gold[c.local]))
+      : cell('Or perdu', money(me?.gold)),
+  ];
+  const message = end.cash
+    ? ok
+      ? 'Ta part est ajoutée à ta banque.'
+      : 'Stockage indisponible : clique sur Réessayer avant de quitter.'
+    : 'L’or de cette expédition est perdu. Tes achats et ta sauvegarde solo sont conservés.';
+  return `<div class="eyebrow">Expédition coop</div><h2>${end.cash ? 'Expédition encaissée' : 'Vous êtes tombés ensemble'}</h2><div class="stat-grid">${cells.join('')}</div>${news.length ? `<p class="codex-news">${codexNewsText(news)}</p>` : ''}<p class="coop-end-note">${message}</p>${echoes.length ? `<div class="death-recap"><h3>Tes échos</h3><div class="echo-chips">${echoChips(echoes)}</div></div>` : ''}<div class="custom-actions">${ok ? '<button id="coopEndBack" class="btn-primary">Retour au menu</button>' : '<button id="coopRetryBank" class="btn-primary">Réessayer l’encaissement</button>'}</div>${ok ? shareButtonHtml() : ''}`;
+}
 function coopUI() {
   const c = coop,
     p = game.player,
@@ -1424,15 +1462,16 @@ function coopUI() {
   }
   if (end) {
     const ok = coopBank(end);
-    showModal(
-      `<h2>${end.cash ? 'Expédition encaissée' : 'Vous êtes tombés ensemble'}</h2><p>Étage ${end.floor} · ${game.stats.kills} ennemis vaincus</p><p>${end.cash ? (ok ? money(end.gold[c.local]) + ' ajoutées à ta banque.' : 'Stockage indisponible : clique sur Réessayer avant de quitter.') : 'L’or de cette expédition est perdu. Tes achats et ta sauvegarde solo sont conservés.'}</p>${!ok ? '<button id="coopRetryBank">Réessayer l’encaissement</button>' : '<button id="coopEndBack">Retour au menu</button>'}`,
-    );
+    showModal(coopEndHtml(end, ok));
     if (!ok)
       $('#coopRetryBank').onclick = () => {
         c.uiKey = '';
         coopUI();
       };
-    else $('#coopEndBack').onclick = () => coopDisconnect();
+    else {
+      $('#coopEndBack').onclick = () => coopDisconnect();
+      bindShare(shareText(coopShareOf(game, end)));
+    }
     return;
   }
   if (p.choices) {

@@ -1,6 +1,6 @@
 /* Echoes of the Abyss — Partager une expédition.
- * À la fin d'une expédition solo, et depuis l'expédition du jour, un texte court résume la
- * descente : score, étage, gardiens, créatures, durée, pactes. Pour l'expédition du jour, il
+ * À la fin d'une expédition (solo ou coop), et depuis l'expédition du jour, un texte court
+ * résume la descente : score (pas en coop), étage, gardiens, créatures, durée, pactes. Pour l'expédition du jour, il
  * invite à faire mieux sur le même donjon, avec un lien (?jour) qui ouvre directement
  * l'expédition du jour. Sur écran tactile, la feuille de partage du système ; sinon le texte
  * est copié, ou affiché et sélectionné si la copie est refusée. */
@@ -20,21 +20,22 @@ const shareDuration = secs =>
   secs < 60 ? `${secs} s` : `${Math.floor(secs / 60)} min ${String(secs % 60).padStart(2, '0')} s`;
 /**
  * Le texte à partager. r : { score, floor, bosses, kills, secs, result ('death' ou 'cash'),
- * daily (date de l'expédition du jour ou null), pacts }. Les valeurs absentes sont omises.
+ * daily (date de l'expédition du jour ou null), coop (vrai pour une expédition à deux), pacts }.
+ * Les valeurs absentes sont omises.
  */
 function shareText(r) {
   const known = n => Number.isFinite(n) && n >= 0,
     pacts = (r.pacts || []).map(id => PACTS.find(p => p.id === id)).filter(Boolean),
     url = shareUrl(r.daily);
   const facts = [
-    `${scoreFmt(r.score)} points`,
+    known(r.score) ? `${scoreFmt(r.score)} points` : '',
     known(r.floor) ? `étage ${r.floor}` : '',
     known(r.bosses) ? sharePlural(r.bosses, 'gardien') : '',
     known(r.kills) ? sharePlural(r.kills, 'créature') : '',
     known(r.secs) ? shareDuration(r.secs) : '',
   ].filter(Boolean);
   return [
-    `Echoes of the Abyss — ${r.daily ? `expédition du jour, ${dailyLabel(r.daily)}` : 'expédition en solo'}`,
+    `Echoes of the Abyss — ${r.daily ? `expédition du jour, ${dailyLabel(r.daily)}` : r.coop ? 'expédition en coop, à deux' : 'expédition en solo'}`,
     facts.join(' · '),
     r.result === 'cash'
       ? 'Expédition encaissée : remontée avec le butin.'

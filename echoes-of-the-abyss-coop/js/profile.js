@@ -80,7 +80,10 @@ function profileAdd(m, g, result, opts = {}) {
   m.profile = p;
   return p;
 }
-/** Expédition coop terminée : comptée une seule fois par joueur, même si l'état arrive plusieurs fois. */
+/**
+ * Expédition coop terminée : comptée une seule fois par joueur, même si l'état arrive plusieurs fois.
+ * Les nouvelles fiches du bestiaire de ce joueur restent dans g.coopNews pour l'écran de fin.
+ */
 function profileRecordCoop(g, local) {
   const end = g?.coopEnd;
   if (!end?.id) return false;
@@ -91,6 +94,7 @@ function profileRecordCoop(g, local) {
   m.profile.coopIds = [...p.coopIds, end.id].slice(-20);
   try {
     localStorage.setItem(META, JSON.stringify(m));
+    g.coopNews = { id: end.id, names: codexNews(p, m.profile) };
     return true;
   } catch {
     return false;

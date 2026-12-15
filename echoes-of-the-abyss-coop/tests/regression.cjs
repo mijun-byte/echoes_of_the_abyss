@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
 );
 
 let count = 0;
@@ -5386,6 +5386,114 @@ test('share: the text sums up a run; a daily one gives its date, pacts and a lin
     delete sandbox.location;
     delete sandbox.URL;
   }
+});
+test('coop end: each player gets the solo summary, their own new cards and a share', () => {
+  const g = coopFixture(),
+    set = storage.setItem,
+    cell = (label, value) => `<small>${label}</small><b>${value}</b>`,
+    hordes = t.PACTS.find(p => p.id === 'hordes');
+  let ranked = -1;
+  for (let i = 0; i < 400 && ranked < 0; i++) if (t.echoMeta(i).rank > 0) ranked = i;
+  storage.setItem(t.META, '{}');
+  Object.assign(g.stats, {
+    kills: 12,
+    bosses: 1,
+    time: 754.6,
+    damage: 4321.7,
+    creatures: { slime: 2, gargoyle: 1 },
+    guardians: { 0: 1 },
+  });
+  g.pacts = ['hordes'];
+  g.runId = 'run-coop-end';
+  g.coopPlayers[0].gold = 340;
+  g.coopPlayers[1].gold = 120;
+  g.coopPlayers[0].echoes = [ranked];
+  t.coopFinish(true);
+  t.coopUI();
+  let html = el('#modalCard').innerHTML;
+  assert.match(
+    html,
+    /^<div class="eyebrow">Expédition coop<\/div><h2>Expédition encaissée<\/h2><div class="stat-grid">/,
+  );
+  for (const [label, value] of [
+    ['Étage atteint', 1],
+    ['Ennemis vaincus', 12],
+    ['Gardiens', 1],
+    ['Durée', '12 min 34 s'],
+    ['Dégâts infligés', t.scoreFmt(4321)],
+    ['Ta part du butin', '340 PO'],
+  ])
+    assert.ok(html.includes(cell(label, value)), label);
+  assert.ok(
+    html.includes(
+      '<p class="codex-news">Bestiaire : 3 nouvelles fiches (Gelée des profondeurs, Gargouille, Chevalier Corrompu).</p>',
+    ),
+    'les nouvelles fiches de l’hôte',
+  );
+  assert.ok(html.includes('<p class="coop-end-note">Ta part est ajoutée à ta banque.</p>'));
+  assert.ok(html.includes('<h3>Tes échos</h3>'), 'ses échos rares');
+  assert.match(html, /<button id="coopEndBack" class="btn-primary">Retour au menu<\/button>/);
+  assert.match(html, /data-share>Partager le résultat</);
+  assert.deepEqual(t.shareText(t.coopShareOf(g, g.coopEnd)).split('\n'), [
+    'Echoes of the Abyss — expédition en coop, à deux',
+    'étage 1 · 1 gardien · 12 créatures · 12 min 34 s',
+    'Expédition encaissée : remontée avec le butin.',
+    `Pactes : ${hordes.name} ${'◆'.repeat(hordes.threat)}`,
+  ]);
+  // L'invité, avec son propre profil : il connaît déjà les gelées, il a sa part, pas d'échos.
+  storage.setItem(t.META, JSON.stringify({ profile: { creatures: { slime: 4 } } }));
+  t.coop.local = 1;
+  assert.equal(t.profileRecordCoop(g, 1), true);
+  t.coop.uiKey = '';
+  t.coopUI();
+  html = el('#modalCard').innerHTML;
+  assert.ok(html.includes('Bestiaire : 2 nouvelles fiches (Gargouille, Chevalier Corrompu).'));
+  assert.ok(html.includes(cell('Ta part du butin', '120 PO')));
+  assert.ok(!html.includes('Tes échos'));
+  // La même fin reçue encore : rien n'est recompté, l'annonce reste.
+  assert.equal(t.profileRecordCoop(g, 1), false);
+  t.coop.uiKey = '';
+  t.coopUI();
+  assert.ok(el('#modalCard').innerHTML.includes('Bestiaire : 2 nouvelles fiches'));
+  // Tombés ensemble : l'or perdu de chacun, rien de neuf, et le partage dit où.
+  const fall = coopFixture();
+  storage.setItem(t.META, '{}');
+  fall.runId = 'run-coop-fall';
+  fall.floor = 3;
+  fall.coopPlayers[0].gold = 75;
+  t.coopFinish(false);
+  t.coopUI();
+  html = el('#modalCard').innerHTML;
+  assert.match(html, /<h2>Vous êtes tombés ensemble<\/h2>/);
+  assert.ok(html.includes(cell('Or perdu', '75 PO')));
+  assert.ok(!html.includes('codex-news'), 'rien de neuf, rien d’annoncé');
+  assert.match(html, /data-share/);
+  assert.match(
+    t.shareText(t.coopShareOf(fall, fall.coopEnd)),
+    /\nExpédition engloutie à l’étage 3\.$/,
+  );
+  // Stockage indisponible : rien n'est compté, donc rien d'annoncé ni de partagé ; « Réessayer ».
+  const full = coopFixture();
+  storage.setItem(t.META, '{}');
+  full.runId = 'run-coop-full';
+  full.stats.creatures = { slime: 1 };
+  full.coopNews = { id: 'une-fin-precedente', names: ['Gargouille'] };
+  storage.setItem = () => {
+    throw Error('quota');
+  };
+  try {
+    t.coopFinish(true);
+    t.coopUI();
+    html = el('#modalCard').innerHTML;
+  } finally {
+    storage.setItem = set;
+  }
+  assert.match(html, /<button id="coopRetryBank" class="btn-primary">/);
+  assert.ok(
+    !html.includes('data-share') && !html.includes('codex-news'),
+    'ni partage, ni annonce (pas même celle d’une fin précédente)',
+  );
+  t.coop = null;
 });
 test('share: the end of a run offers it, the daily best keeps its details, a shared link opens the daily', () => {
   fresh();
