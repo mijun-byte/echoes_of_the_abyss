@@ -1674,6 +1674,64 @@ test('screen shake moves the whole frame by whole pixels', () => {
   );
   assert.ok(shakes.every(([, x, y]) => Math.abs(x) <= 7 && Math.abs(y) <= 7));
 });
+test('screen shake, sparks and the dash trail keep the same pace at 30, 60, 120 and 144 images per second', () => {
+  // Un écran à 120 ou 144 Hz dessine deux ou trois fois plus d'images qu'à 60 : ce qui
+  // s'atténuait d'un pourcentage fixe à chaque image s'éteignait d'autant plus vite, et le dash
+  // laissait d'autant plus d'étincelles. À 60 images par seconde, rien ne change.
+  const rates = [30, 60, 120, 144];
+  // Le tremblement : après une demi-seconde, il en reste la même part (0,88 par 60ᵉ de seconde).
+  for (const hz of rates) {
+    const g = fresh();
+    g.enemies = [];
+    g.shake = 10;
+    for (let i = 0; i < hz / 2; i++) g.update(1 / hz);
+    assert.ok(
+      Math.abs(g.shake / (10 * 0.88 ** 30) - 1) < 1e-9,
+      `${hz} Hz : tremblement ${g.shake}`,
+    );
+  }
+  // En coop, l'hôte (qui calcule la partie) fait de même.
+  try {
+    for (const hz of rates) {
+      const g = coopFixture();
+      g.enemies = [];
+      g.shake = 10;
+      for (let i = 0; i < hz / 2; i++) t.coopHostTick(1 / hz, t.coopInput({}));
+      assert.ok(
+        Math.abs(g.shake / (10 * 0.88 ** 30) - 1) < 1e-9,
+        `coop, ${hz} Hz : tremblement ${g.shake}`,
+      );
+    }
+  } finally {
+    t.coop = null;
+  }
+  // Une étincelle lancée à 100 pixels par seconde va aussi loin, à 4 % près (23,4 pixels à 60 ;
+  // avant, 43 % de plus à 30 images par seconde et 42 % de moins à 120).
+  for (const hz of rates) {
+    const p = new t.Particle(0, 0, '#fff', 1, 3);
+    p.vx = 100;
+    p.vy = 0;
+    for (let i = 0; i < hz / 2; i++) p.update(1 / hz);
+    assert.ok(Math.abs(p.x / 23.44 - 1) < 0.04, `${hz} Hz : étincelle à ${p.x.toFixed(2)} pixels`);
+  }
+  // Dix secondes de dash laissent environ 470 étincelles (47 par seconde), à toute cadence.
+  for (const hz of rates) {
+    const g = fresh();
+    g.enemies = [];
+    const pl = g.player;
+    let n = 0;
+    t.withSeed('dash ' + hz, () => {
+      for (let i = 0; i < hz * 10; i++) {
+        Object.assign(pl, { x: 640, y: 360, dashing: 0.16, dashAngle: i });
+        const before = g.particles.length;
+        pl.update(1 / hz);
+        n += g.particles.slice(before).filter(q => q.c === '#6ccfff').length;
+        g.particles.length = 0;
+      }
+    });
+    assert.ok(Math.abs(n / 470 - 1) < 0.1, `${hz} Hz : ${n} étincelles`);
+  }
+});
 test('pillars block walkers and shots, pools only block walkers', () => {
   const g = fresh();
   g.room.obstacles = [

@@ -888,7 +888,7 @@ function coopHostTick(dt, input) {
   coopPersonalLoot();
   game.player = game.coopPlayers[0];
   if (!game.player.downed && game.coopPlayers.every(p => !p.downed)) game.handleDoors();
-  game.shake *= 0.88;
+  game.shake *= Math.pow(0.88, dt * 60);
   coopPauseState();
 }
 function coopSerialize() {

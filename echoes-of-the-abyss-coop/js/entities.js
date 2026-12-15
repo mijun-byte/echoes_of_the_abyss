@@ -179,8 +179,10 @@ class Particle {
     this.life -= dt;
     this.x += this.vx * dt;
     this.y += this.vy * dt;
-    this.vx *= 0.94;
-    this.vy *= 0.94;
+    // Le même freinage à toutes les cadences d'écran (comme avant à 60 images par seconde).
+    const f = Math.pow(0.94, dt * 60);
+    this.vx *= f;
+    this.vy *= f;
   }
   draw() {
     X.globalAlpha = clamp(this.life / this.max, 0, 1);
@@ -567,10 +569,12 @@ class Player {
         game.trails.push({ x: this.x, y: this.y, life: 0.24, max: 0.24 });
         this.trailTimer = 0.035;
       }
-      if (Math.random() < 0.78)
-        game.particles.push(
-          new Particle(this.x - rnd(-5, 5), this.y - rnd(-5, 5), '#6ccfff', 0.28, irnd(3, 6)),
-        );
+      // Environ 47 étincelles par seconde de dash, quelle que soit la cadence de l'écran.
+      for (let k = 47 * dt; k > 0; k--)
+        if (Math.random() < k)
+          game.particles.push(
+            new Particle(this.x - rnd(-5, 5), this.y - rnd(-5, 5), '#6ccfff', 0.28, irnd(3, 6)),
+          );
     }
     if (this.weapon.type === 'laser') this.updateLaser(dt);
     else if (mouse.down) this.attack();

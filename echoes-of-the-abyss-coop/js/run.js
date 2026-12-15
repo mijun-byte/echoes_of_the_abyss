@@ -298,7 +298,9 @@ class Game {
     this.handleInteraction();
     if (this.tutorial) tutorialFrame(this);
     if (this.arena) arenaFrame(this, dt);
-    this.shake *= 0.88;
+    // Le tremblement s'atténue au même rythme sur tous les écrans (60, 120 ou 144 images par
+    // seconde) : comme avant à 60, au lieu de s'éteindre deux fois plus vite à 120.
+    this.shake *= Math.pow(0.88, dt * 60);
     updateHud();
   }
   handleDoors() {
