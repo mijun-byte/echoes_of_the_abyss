@@ -85,7 +85,7 @@ const sandbox = {
 vm.createContext(sandbox);
 const t = loadGame(
   sandbox,
-  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,startArena,arenaTarget,arenaRecords,arenaHudText,pauseMenu,spellNotice,get Math(){return Math},X,drawCaustics,biomeOf,collectLights,drawLighting,get glowCx(){return glowCx},reachableSpot,withSeed,rnd,equipDrop,blockedAt,validPacts,get Date(){return Date},dayShift,validDay,dailyLog,dailyStreak,dailyBestStreak,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
+  `{Player,coopProfile,coopInput,coopDown,coopNearest,coopBank,coopPersonalLoot,get coop(){return coop},set coop(c){coop=c},settleRoulette,rouletteMultiplier,rouletteColor,startGame,continueRun,saveRun,loadMeta,mainMenu,bankShop,inventory,difficulty,Enemy,Boss,Weapon,pickup,CURSES,ALL_PASSIVES,makeCurseDrop,applyBurn,overload,statusTick,enemySpeed,CHALLENGES,ACCESSORIES,checkChallenges,unlockedAccessory,APPEARANCE,CHARACTER_COLORS,normalizeLook,loadLook,saveLook,drawCreature,get look(){return playerLook},SHOP_ITEMS,SHOP_WEAPONS,ITEM_ART,WEAPONS,money,chooseStartingWeapon,movementSpeed,laserChargeTime,showModal,makeDrop,keys,SPELLS,redeemCheat,mouse,Fireball,SAVE,META,SETTINGS,UPGRADES,rollUpgrades,applyUpgrade,echoMeta,PACTS,threatOf,dailyPacts,todayKey,moveEntity,hitsObstacle,Projectile,recordRun,runScore,AFFIXES,enemyPool,makeObstacles,get game(){return game},set game(v){game=v},SOUND,SFX,renderSound,SPELL_SOUNDS,SOUND_MAX_VOICES,AMBIENCES,audio,playSound,playRemoteSounds,soundMessage,soundFrame,desiredAmbience,unlockSound,soundVisibility,volumeGain,volumeSetting,applyVolumes,settings,saveSettings,SETTINGS_DEFAULTS,options,coopStateData,resetSettingsCache(){settingsCache=null},weaponNumbers,weaponDps,dpsComparison,damageSource,damageSourceName,recordDamageTaken,deathRecap,echoChips,counterTabs,metaMenu,ENEMY_NAMES,GUARDIAN_NAMES,ENEMY,exportSaveCode,parseSaveCode,applySaveData,backupUndo,backupSnapshot,backupChecksum,backupToBase64,backupSummary,BACKUP_KEYS,BACKUP_UNDO,APPEARANCE,COOP_PREFS,controlKey,controlPress,controlRelease,controlReset,controlBindings,bindKey,keyName,keyHtml,CONTROL_ACTIONS,tutorialWanted,endTutorial,TUTORIAL_STEPS,MELEE_STYLES,meleeStyle,meleeTrigger,inStrikeZone,BESTIARY,CREATURE_ACTS,SUMMONED_ONLY,BESTIARY_SIZE,CREATURE_COLORS,drawEnemy,drawEnemyIntent,drawHazard,GUARDIAN_PHASES,GUARDIAN_COLORS,GUARDIAN_ART,GUARDIAN_TUNING,guardianKind,CREATURE_ART,drawBoss,drawBossIntent,drawSpellEffects,echoIndex,echoWeight,upgradeAvailable,echoCard,echoTick,STASIS,drawSlash,ECHO_RARITY,ROOM_EVENTS,MERCHANT_WARES,placeMerchant,maybeMerchant,buyWare,nearestWare,roomEventInteract,roomEventPrompt,roomEventsTick,startTrial,vaultHazards,trapCycle,drawRoomEventFloor,roomEventProps,drawTrialBanner,roomEventLights,drawSpikeTrap,drawRoomGlyph,DungeonGenerator,floorPrice,COOP_FOE_HP,drawMinimap,PLAYER_SHAPES,PLAYER_OUTFITS,lookView,playerTurn,randomLook,customization,drawPlayerFigure,DUNGEON_SIZES,dungeonSize,normalizeRunSettings,pactsMenu,coopRunOptions,coopSetRunSettings,coopRunSettings,coopLobby,coopStart,coopSerialize,coopReceive,awardGold,spawnFoes,coopPrefs,coopConnect,profileOf,profileAdd,profileRecordCoop,profileMenu,recordsMenu,coopFinish,PROFILE_COUNTERS,netNormalize,netDiff,netPatch,netEncode,netDecode,netTrim,predDir,predStep,predReplay,predReconcile,predFrame,predStart,coopGuestInput,coopGuestState,coopHostTick,coopSendState,coopMessage,coopChatReceive,coopChatNotice,coopChatSend,coopNetwork,COOP_NET,COOP_GRACE,NET_KEY_EVERY,PRED_SNAP,coopWatch,TOUCH,TOUCH_DEAD,TOUCH_SIZES,touchStickKeys,touchTarget,touchMode,touchWanted,touchLabel,touchFrame,RUMBLE,rumble,rumbleFrame,rumbleOptionHtml,updateCanvasTextScale,get canvasTextScale(){return canvasTextScale},cfont,refreshShopCurses,shopPrice,isCurse,damageText,FloatText,Particle,MAX_PARTICLES,MAX_TEXTS,codexMenu,codexCreatures,codexHome,codexAlso,codexNews,codexNewsText,codexPips,codexGuardianFloors,drawCodexPortrait,CODEX_TIPS,GUARDIAN_TIPS,BIOME_POOLS,recordRun,SAFETY,SAFETY_LIMIT,SAFETY_WINDOW,safely,safetyNote,safetyFail,safetyStop,safeContinue,safetyReport,loop,help,shareText,shareUrl,shareOfRun,coopUI,coopShareOf,startArena,arenaTarget,arenaRecords,arenaHudText,pauseMenu,spellNotice,get Math(){return Math},coopResumeLanding,coopResumeSave,coopResumeTicket,coopResumeClear,coopDisconnect,X,drawCaustics,biomeOf,collectLights,drawLighting,get glowCx(){return glowCx},reachableSpot,withSeed,rnd,equipDrop,blockedAt,validPacts,get Date(){return Date},dayShift,validDay,dailyLog,dailyStreak,dailyBestStreak,shareRun,dailyShareOf,shareLanding,dailyMenu,dailyLabel,scoreFmt,copyOrSelect}`,
 );
 
 let count = 0;
@@ -4988,6 +4988,255 @@ test('coop: a run survives a short cut — pause, rejoin with the token, then a 
     'clearInterval',
   ])
     delete sandbox[k];
+});
+test('coop: a reloaded guest page goes back into its game with the return ticket kept in the tab', () => {
+  data.clear();
+  storage.setItem(t.META, '{}');
+  let clock = 1000;
+  const realPerf = sandbox.performance,
+    sockets = [],
+    timers = [],
+    session = new Map(),
+    KEY = 'echoesCoopResumeV1',
+    ticket = () => JSON.parse(session.get(KEY) || 'null');
+  sandbox.performance = { now: () => clock };
+  class FakeSocket {
+    constructor(url) {
+      this.url = url;
+      this.readyState = 1;
+      this.bufferedAmount = 0;
+      this.sent = [];
+      sockets.push(this);
+    }
+    send(m) {
+      this.sent.push(JSON.parse(m));
+    }
+    close() {
+      this.readyState = 3;
+    }
+  }
+  Object.assign(sandbox, {
+    WebSocket: FakeSocket,
+    URL,
+    URLSearchParams,
+    location: { protocol: 'http:', search: '' },
+    setTimeout: (fn, ms) => timers.push({ fn, ms }),
+    clearTimeout() {},
+    setInterval: () => 1,
+    clearInterval() {},
+    // Le stockage de session de l'onglet : il survit au rechargement de la page, pas la mémoire.
+    sessionStorage: {
+      getItem: k => session.get(k) ?? null,
+      setItem: (k, v) => session.set(k, String(v)),
+      removeItem: k => session.delete(k),
+    },
+  });
+  el('#gameShell').appendChild = () => {};
+  el('#coopPanel').remove = () => {};
+  el('#modalCard').appendChild = () => {};
+  el('#coopName').value = 'Mina';
+  el('#coopCode').value = 'abcde12345';
+  el('#coopServer').value = 'wss://exemple.invalid/coop';
+  const say = (socket, m) => socket.onmessage({ data: JSON.stringify(m) }),
+    token = 'f'.repeat(32);
+  try {
+    // Mina rejoint le salon d'Aube, puis la partie commence.
+    t.coopConnect('join');
+    const first = sockets.at(-1);
+    first.onopen();
+    say(first, {
+      type: 'room',
+      role: 'guest',
+      code: 'ABCDE12345',
+      token,
+      features: ['chat', 'kick', 'rejoin'],
+    });
+    const aube = t.coopProfile({ name: 'Aube', net: 3 });
+    say(first, { type: 'ready', profiles: [aube, t.coop.localProfile] });
+    say(first, { type: 'start' });
+    const c = t.coop;
+    assert.equal(c.active, true);
+    // Le billet est gardé dès le début de la partie, mais la page est là : pas de retour.
+    assert.equal(ticket().gone, false);
+    assert.equal(t.coopResumeLanding(), false, 'une partie tourne déjà dans cette page');
+    // Des touches ont été envoyées, puis la page s'en va (rechargement) : le billet le note.
+    c.seq = 4321;
+    t.coopResumeSave(c, true);
+    assert.deepEqual(
+      (({ v, url, code, token, features, seq, gone }) => ({
+        v,
+        url,
+        code,
+        token,
+        features,
+        seq,
+        gone,
+      }))(ticket()),
+      {
+        v: 1,
+        url: 'wss://exemple.invalid/coop',
+        code: 'ABCDE12345',
+        token,
+        features: ['chat', 'kick', 'rejoin'],
+        seq: 4321,
+        gone: true,
+      },
+    );
+    assert.deepEqual(
+      ticket().profiles.map(p => p.name),
+      ['Aube', 'Mina'],
+    );
+    // La page rechargée repart de zéro en mémoire ; seul le stockage de session est resté.
+    t.coop = null;
+    t.game = null;
+    clock += 1500;
+    assert.equal(t.coopResumeLanding(), true);
+    const d = t.coop,
+      back = sockets.at(-1);
+    assert.notEqual(d, c);
+    assert.equal(back.url, 'wss://exemple.invalid/coop');
+    assert.equal(d.role, 'guest');
+    assert.equal(d.local, 1);
+    assert.equal(d.active, true, 'la partie reprend sa place à l’écran');
+    assert.ok(d.reconnecting, 'en attente du serveur');
+    assert.equal(t.game, null, 'la partie viendra de l’hôte');
+    assert.ok(d.seq > 4321, 'les touches reprennent plus loin que les dernières envoyées');
+    assert.equal(ticket().gone, false, 'la nouvelle page garde son billet');
+    back.onopen();
+    assert.deepEqual(json(back.sent.at(-1)), {
+      type: 'rejoin',
+      protocol: 2,
+      code: 'ABCDE12345',
+      token,
+    });
+    say(back, { type: 'rejoined', role: 'guest', code: 'ABCDE12345' });
+    assert.equal(d.reconnecting, null);
+    // Premier envoi : il demande un état complet, avec des touches numérotées plus loin.
+    const input = t.coopGuestInput(d, true);
+    assert.ok(input.seq > 4321);
+    assert.deepEqual(json(input.events), ['keyframe']);
+    // Quitter l'expédition efface le billet : un nouveau rechargement ne ramène plus.
+    t.coopResumeSave(d, true);
+    assert.ok(session.has(KEY));
+    t.coopDisconnect('Tu as quitté l’expédition coop.');
+    assert.equal(t.coop, null);
+    assert.equal(session.has(KEY), false);
+    // Un hôte n'a pas de billet (sa page calcule la partie) ; une partie finie non plus.
+    t.coopResumeSave({ ...d, role: 'host', local: 0 }, true);
+    assert.equal(session.has(KEY), false);
+    t.game = { coopEnd: { cash: false } };
+    t.coopResumeSave(d, true);
+    assert.equal(session.has(KEY), false);
+    t.game = null;
+    // Un billet trop vieux, venu d'une page encore ouverte, abîmé ou étranger ne mène nulle
+    // part, et il est jeté.
+    const valid = {
+      v: 1,
+      url: 'wss://exemple.invalid/coop',
+      code: 'ABCDE12345',
+      token,
+      features: ['chat', 'kick', 'rejoin'],
+      profiles: [aube, aube],
+      localProfile: aube,
+      seq: 9,
+      at: Date.now() - 5000,
+      gone: true,
+    };
+    session.set(KEY, JSON.stringify(valid));
+    assert.ok(t.coopResumeTicket(), 'le billet de référence est valable');
+    for (const [why, patch] of [
+      ['trop vieux (plus d’une minute)', { at: Date.now() - 61000 }],
+      ['venu du futur', { at: Date.now() + 60000 }],
+      ['page encore ouverte', { gone: false }],
+      ['adresse qui n’est pas un serveur coop', { url: 'https://exemple.invalid/coop' }],
+      ['code abîmé', { code: 'abc' }],
+      ['jeton abîmé', { token: '<img src=x>' }],
+      ['serveur sans reprise', { features: ['chat', 'kick'] }],
+      ['un seul joueur', { profiles: [aube] }],
+      ['autre version du billet', { v: 2 }],
+    ]) {
+      session.set(KEY, JSON.stringify({ ...valid, ...patch }));
+      const n = sockets.length;
+      assert.equal(t.coopResumeLanding(), false, why);
+      assert.equal(t.coop, null, why);
+      assert.equal(sockets.length, n, `${why} : aucune connexion`);
+      assert.equal(session.has(KEY), false, `${why} : billet jeté`);
+    }
+    session.set(KEY, '{abîmé');
+    assert.equal(t.coopResumeLanding(), false);
+    // Sur l'écran d'attente, « Quitter l'expédition » abandonne pour de bon.
+    session.set(KEY, JSON.stringify(valid));
+    assert.equal(t.coopResumeLanding(), true);
+    const waiting = sockets.at(-1);
+    assert.ok(session.has(KEY), 'billet gardé pendant l’attente');
+    el('#coopGiveUp').onclick();
+    assert.equal(t.coop, null);
+    assert.equal(waiting.readyState, 3, 'connexion fermée');
+    assert.equal(session.has(KEY), false, 'plus de retour après avoir quitté');
+    // Sans stockage de session (ou s'il est refusé), rien ne casse : la partie continue.
+    delete sandbox.sessionStorage;
+    t.coopResumeSave(c, true);
+    assert.equal(t.coopResumeLanding(), false);
+    // Stockage plein ou refusé à l'écriture (ancienne navigation privée de Safari)…
+    sandbox.sessionStorage = {
+      getItem: () => null,
+      setItem() {
+        throw new Error('plein');
+      },
+      removeItem() {},
+    };
+    t.coopResumeSave(c, true);
+    assert.equal(t.coopResumeLanding(), false);
+    delete sandbox.sessionStorage;
+    // … ou refusé dès qu'on y touche (cookies bloqués dans Chrome) : défini dans la page même,
+    // car le bac à sable ignore un accesseur ajouté du dehors.
+    vm.runInContext(
+      'Object.defineProperty(globalThis, "sessionStorage", { configurable: true, get() { throw new Error("refusé"); } })',
+      sandbox,
+    );
+    t.coopResumeSave(c, true);
+    t.coopResumeClear();
+    assert.equal(t.coopResumeLanding(), false);
+    vm.runInContext('delete globalThis.sessionStorage', sandbox);
+  } finally {
+    delete sandbox.sessionStorage;
+    sandbox.performance = realPerf;
+    t.coop = null;
+    t.game = null;
+    for (const k of [
+      'WebSocket',
+      'URL',
+      'URLSearchParams',
+      'location',
+      'setTimeout',
+      'clearTimeout',
+      'setInterval',
+      'clearInterval',
+    ])
+      delete sandbox[k];
+  }
+});
+test('coop: when the partner comes back, the host counts its keys again from the first one', () => {
+  coopFixture();
+  try {
+    const c = t.coop;
+    c.chat = [];
+    c.lastSeq = 5000;
+    c.peerLost = { until: 0 };
+    // Sans remise à zéro, l'hôte ignorerait les touches d'une page rechargée (numéros plus bas).
+    t.coopMessage(c, { type: 'peer_back' });
+    assert.equal(c.peerLost, null);
+    assert.equal(c.lastSeq, -1);
+    t.coopMessage(c, { type: 'input', data: { seq: 1, keys: { d: true } } });
+    assert.equal(c.lastSeq, 1);
+    assert.equal(c.inputs[1].keys.d, true);
+    // Une touche plus ancienne que la dernière reçue reste ignorée, comme avant.
+    t.coopMessage(c, { type: 'input', data: { seq: 1, keys: { q: true } } });
+    assert.equal(c.inputs[1].keys.q, false);
+    assert.equal(c.inputs[1].keys.d, true);
+  } finally {
+    t.coop = null;
+  }
 });
 test('coop chat: messages are escaped, kept short and capped; sending needs a live link', () => {
   sandbox.document.getElementById = id => el('#' + id);

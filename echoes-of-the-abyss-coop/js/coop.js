@@ -210,6 +210,8 @@ function coopMessage(c, m) {
     const waited = !!c.peerLost;
     c.peerLost = null;
     c.lastPeer = performance.now();
+    // Un invité dont la page s'est rechargée numérote de nouveau ses touches : on les accepte.
+    if (c.role === 'host') c.lastSeq = -1;
     coopNetReset(c);
     c.uiKey = '';
     if (waited) coopToast('Ton partenaire est de retour : la partie reprend.');
@@ -518,6 +520,7 @@ function coopDisconnect(message = '') {
   clearTimeout(c.timeout);
   clearTimeout(c.retryTimer);
   c.reconnecting = null;
+  coopResumeClear();
   if (game?.coopEnd?.cash && !coopBank(game.coopEnd)) {
     c.offline = true;
     c.socket.onclose = c.socket.onerror = c.socket.onmessage = null;
@@ -652,6 +655,7 @@ function coopStart() {
   // Partenaire récent : 20 envois par seconde (par différences) ; sinon 15, comme avant.
   c.netTimer = setInterval(coopNetwork, coopPartnerNet(c) >= 3 ? 50 : 66);
   coopNetwork();
+  coopResumeSave(c);
   $('#coopPause').onclick = () => c.events.push('pause');
   $('#coopInventory').onclick = () => c.events.push('inventory');
   $('#coopExit').onclick = () =>
@@ -1195,6 +1199,136 @@ function coopRejoined(c) {
   c.uiKey = '';
   coopToast('Connexion rétablie : la partie reprend.');
 }
+// ---------- Retour après un rechargement de la page (invité) ----------
+// La page de l'invité peut se recharger en pleine partie : touche F5, ou téléphone qui
+// recharge la page au retour d'une autre application (fréquent sur iPhone).
+// Le jeton de reprise, gardé en mémoire, partait avec elle, et l'invité perdait l'expédition.
+// Un « billet de retour » est maintenant gardé dans le stockage de session de l'onglet (pour
+// cet onglet seulement, jamais dans le stockage durable) : au rechargement, la page revient
+// d'elle-même dans la partie, comme après une coupure du réseau. Le serveur ne change pas.
+const COOP_RESUME = 'echoesCoopResumeV1',
+  COOP_RESUME_MS = 60000; // au-delà, le serveur a fermé la partie (30 s après la coupure)
+function coopResumeStore() {
+  try {
+    return globalThis.sessionStorage || null;
+  } catch {
+    return null; // stockage refusé (navigation privée stricte) : pas de retour possible
+  }
+}
+/** Garde ou retire le billet de l'invité. gone : la page s'en va ou passe à l'arrière-plan. */
+function coopResumeSave(c, gone = false) {
+  const store = coopResumeStore();
+  if (!store) return;
+  try {
+    if (!c || c.role !== 'guest' || !coopCanRejoin(c)) store.removeItem(COOP_RESUME);
+    else
+      store.setItem(
+        COOP_RESUME,
+        JSON.stringify({
+          v: 1,
+          url: c.url,
+          code: c.code,
+          token: c.token,
+          features: c.features,
+          profiles: c.profiles,
+          localProfile: c.localProfile,
+          seq: c.seq,
+          at: Date.now(),
+          gone,
+        }),
+      );
+  } catch {
+    /* stockage plein ou refusé : la partie continue, sans retour possible */
+  }
+}
+function coopResumeClear() {
+  try {
+    coopResumeStore()?.removeItem(COOP_RESUME);
+  } catch {
+    /* rien à effacer */
+  }
+}
+/** Le billet laissé par la page précédente, s'il est récent et valable. Il ne sert qu'une fois. */
+function coopResumeTicket(now = Date.now()) {
+  let t = null;
+  try {
+    t = JSON.parse(coopResumeStore()?.getItem(COOP_RESUME) || 'null');
+  } catch {
+    t = null;
+  }
+  coopResumeClear();
+  const ok =
+    !!t &&
+    t.v === 1 &&
+    t.gone === true &&
+    now - t.at >= 0 &&
+    now - t.at < COOP_RESUME_MS &&
+    typeof t.url === 'string' &&
+    /^wss?:\/\//.test(t.url) &&
+    typeof t.code === 'string' &&
+    /^[0-9A-F]{10}$/.test(t.code) &&
+    typeof t.token === 'string' &&
+    /^[\w-]{8,128}$/.test(t.token) &&
+    Array.isArray(t.features) &&
+    t.features.includes('rejoin') &&
+    Array.isArray(t.profiles) &&
+    t.profiles.length === 2 &&
+    t.profiles.every(p => p && typeof p === 'object');
+  return ok ? t : null;
+}
+/** Au démarrage : une partie coop attend cet onglet ? On y retourne aussitôt. */
+function coopResumeLanding() {
+  const t = coop ? null : coopResumeTicket();
+  if (!t) return false;
+  let socket;
+  try {
+    socket = new WebSocket(t.url);
+  } catch {
+    return false;
+  }
+  const now = performance.now(),
+    c = (coop = {
+      socket,
+      url: t.url,
+      token: t.token,
+      features: t.features.filter(f => COOP_CAPS.includes(f)),
+      chat: [],
+      active: false,
+      role: 'guest',
+      profiles: t.profiles.map(coopProfile),
+      localProfile: coopProfile(t.localProfile || t.profiles[1]),
+      code: t.code,
+      local: 1,
+      ready: true,
+      events: [],
+      inputs: [{}, {}],
+      lastMessage: now,
+      // L'hôte ignore des touches plus anciennes que les dernières reçues : on reprend plus loin.
+      seq: (Number.isSafeInteger(t.seq) && t.seq > 0 ? t.seq : 0) + 1000,
+      lastSeq: -1,
+      lastSend: 0,
+      lastFrame: now,
+      uiKey: '',
+      pauseOwner: null,
+      reconnecting: { since: now, tries: 1 },
+    });
+  coopStart();
+  showModal(
+    `<h2>Retour dans l’expédition coop</h2><p>Reconnexion au salon ${coopEscape(c.code)}…</p><p class="coop-wait">La page s’est rechargée : la partie t’attend.</p><button id="coopGiveUp" class="button-quiet">Quitter l’expédition</button>`,
+  );
+  $('#coopGiveUp').onclick = () =>
+    coopDisconnect('Tu as quitté l’expédition coop. L’or non encaissé est perdu.');
+  coopWire(c, socket, () =>
+    coopSend({ type: 'rejoin', protocol: COOP_PROTOCOL, code: c.code, token: c.token }),
+  );
+  return true;
+}
+// Le billet suit la page : présente, cachée (autre application, autre onglet) ou qui s'en va.
+window.addEventListener('pagehide', () => coop?.active && coopResumeSave(coop, true));
+window.addEventListener('pageshow', () => coop?.active && coopResumeSave(coop, false));
+document.addEventListener('visibilitychange', () => {
+  if (coop?.active) coopResumeSave(coop, document.visibilityState === 'hidden');
+});
 // ---------- Discussion (salon et partie) ----------
 const COOP_CHAT_MAX = 40,
   COOP_CHAT_LIVE = 12000; // durée d'affichage d'un message par-dessus la partie (ms)
