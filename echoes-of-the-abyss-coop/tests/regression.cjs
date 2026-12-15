@@ -5105,6 +5105,16 @@ test('bestiary: the end of a run announces each new card once', () => {
   t.game.stats.creatures = { thorn: 2 };
   t.game.gameOver();
   assert.doesNotMatch(el('#modalCard').innerHTML, /codex-news/);
+  // L'encaissement (après un gardien déjà connu) l'annonce dans son message, après le score.
+  storage.setItem(t.META, JSON.stringify({ profile: { guardians: { 0: 1 } } }));
+  t.startGame();
+  bossRoom(t.game).die();
+  t.game.stats.creatures = { oracle: 1 };
+  t.game.cashOut();
+  assert.match(
+    el('#modalCard').innerHTML,
+    /encaissés\. Score : [^<]+ Bestiaire : nouvelle fiche \(Œil-oracle\)\.<\/p>/,
+  );
 });
 test('bestiary: the tab shows each known creature with its card, the others as silhouettes', () => {
   fresh({ profile: { kills: 40, creatures: { slime: 3, bat: 1 }, guardians: { 1: 2 } } });
